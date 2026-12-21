@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Company ledger</title>
+<meta name="claude:search" content="A shared company ledger app for recording credits (money in) and debits (money out). Team members type entries by hand or upload an invoice photo or PDF that Claude reads to fill in the entry, with amount, date, section, counterparty, payment method and reference; see the balance, monthly totals and a breakdown by section; void entries instead of deleting them; and review a full audit trail of who changed what. Clean white bookkeeping layout with a green balance band, like an accounting cash book or expense tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#eef5f1);--mute:light-dark(#5b6168,#9fb2a8);--line:light-dark(#e4e7ea,#1d3328);--mist:light-dark(#eafaf2,#0d2419);--card:light-dark(#fff,#0b1c14);--green:light-dark(#00a862,#2fd08a);--band:light-dark(#00a862,#00814b);--red:light-dark(#d12c2c,#ff7b7b);--amber:light-dark(#a86400,#ffc069);--bar:light-dark(#0b0b10,#0b0b10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+.cur{font-size:.4em;font-weight:500;margin-left:.25em;opacity:.9}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,4vw,env(safe-area-inset-left,0px));padding-right:max(16px,4vw,env(safe-area-inset-right,0px))}
+.scroll{overflow-x:auto}
+/* app bar */
+.bar{background:var(--bar);color:#fff}
+.bar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding-block:10px}
+.brand{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:18px;margin-right:auto;display:flex;align-items:center;gap:10px;background:none;border:0;color:#fff;padding:0;min-height:44px}
+.brand svg{flex:none}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:#fff;text-decoration:none;padding:10px 12px;border-radius:8px;font-size:15px;font-weight:500;opacity:.8}
+nav a[aria-current=page]{opacity:1;background:#ffffff22}
+nav a:focus-visible{outline:2px solid #2fd08a}
+.newbtn{background:#00a862;color:#fff;border:0;font-weight:600}
+/* hero */
+.hero{background:var(--band);color:#fff;padding:24px 0 28px}
+.hero h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0}
+.sync{font-size:14px;opacity:.92;margin:6px 0 0}
+.kpis{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));gap:16px;margin-top:20px;align-items:end}
+.kpis span{display:block;font-size:14px;opacity:.92}
+.kpis .num{font-size:clamp(20px,2.6vw,28px);font-weight:700;line-height:1.1;overflow-wrap:anywhere}
+.kpis .big .num{font-size:clamp(40px,6.5vw,64px)}
+@media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}.kpis .big{grid-column:1/-1}}
+main{padding:28px 0 64px}
+section[data-view]{display:none}section[data-view].on{display:block}
+h2{font-size:24px;line-height:1.1;margin:0 0 14px}
+h3{font-size:18px;margin:0 0 12px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+/* controls */
+input,select,button,textarea{font:inherit;font-size:16px;color:var(--ink)}
+input,select,textarea{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);width:100%}
+button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px 14px;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+label{font-size:14px;font-weight:600;display:grid;gap:4px}
+.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.ghost{background:none}
+.small{min-height:34px;padding:4px 10px;font-size:14px}
+/* month bars */
+.months{display:grid;gap:10px}
+.mrow{display:grid;grid-template-columns:5.5em minmax(0,1fr) 7.5em;gap:10px;align-items:center;font-size:14px}
+.mbars{display:grid;gap:3px}
+.mbars i{display:block;height:11px;border-radius:3px;min-width:2px}
+.mbars .c{background:var(--green)}.mbars .d{background:var(--red)}
+.mrow b{font-family:"Space Grotesk",sans-serif;text-align:end;white-space:nowrap}
+.key{display:flex;gap:16px;font-size:14px;color:var(--mute);margin:10px 0 0}
+.key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--green)}
+.key span.d::before{background:var(--red)}
+.srow{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;width:100%;background:none;border:0;border-radius:6px;padding:6px 4px;text-align:start;min-height:40px}
+.srow:hover{background:var(--mist)}
+.sbar{height:12px;background:var(--line);border-radius:6px;display:flex;overflow:hidden}
+.sbar i{display:block;height:100%}.sbar .c{background:var(--green)}.sbar .d{background:var(--red)}
+.srow b{font-family:"Space Grotesk",sans-serif;white-space:nowrap}
+/* table */
+.filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(4,minmax(0,1fr));gap:10px;margin-bottom:10px;align-items:end}
+@media(max-width:900px){.filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.filters .q{grid-column:1/-1}}
+.custom{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:10px;max-width:420px}
+.sum{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px;color:var(--mute);padding:12px 0;border-top:2px solid var(--ink);align-items:center}
+.sum strong{color:var(--ink);font-family:"Space Grotesk",sans-serif}
+.sum .right{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:start;font-size:13px;color:var(--mute);font-weight:600;padding:8px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:end;font-family:"Space Grotesk",sans-serif;white-space:nowrap}
+td.cr{color:var(--green);font-weight:700}td.db{color:var(--red);font-weight:700}
+.ref{font-family:"Space Grotesk",sans-serif;font-size:13px;color:var(--mute);white-space:nowrap}
+.sub{font-size:13px;color:var(--mute)}
+tr.void td{text-decoration:line-through;color:var(--mute)}
+tr.void td.acts,tr.void td:first-child{text-decoration:none}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap;text-decoration:none}
+.tag.p{color:var(--amber)}.tag.v{color:var(--red)}.tag.ok{color:var(--green)}
+td.acts{white-space:nowrap}
+.empty{padding:40px 0;color:var(--mute);text-align:center}
+.empty b{display:block;color:var(--ink);font-size:20px;font-family:"Space Grotesk",sans-serif;margin-bottom:4px}
+.more{margin:14px auto 0;display:block}
+/* sections view */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:8px;background:var(--card)}
+.card h3{margin:0;display:flex;justify-content:space-between;gap:8px}
+.card .net{font-family:"Space Grotesk",sans-serif;font-size:26px;font-weight:700;line-height:1.1}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0;font-size:14px}
+.card dt{color:var(--mute)}.card dd{margin:0;text-align:end;font-family:"Space Grotesk",sans-serif}
+.addsec{display:flex;gap:10px;max-width:460px;margin-bottom:18px}
+/* audit */
+ol.audit{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+ol.audit li{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:4px 14px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+@media(max-width:600px){ol.audit li{grid-template-columns:minmax(0,1fr)}}
+.act{font-weight:600}
+/* dialog */
+dialog{border:0;border-radius:16px;padding:0;width:min(640px,calc(100% - 24px));background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#0b0b1080}
+.dlg{padding:20px;display:grid;gap:12px}
+.dlg header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dlg h2{margin:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;font-weight:600;background:var(--card)}
+.seg button[aria-pressed=true].cr{background:#00a862;color:#fff}
+.seg button[aria-pressed=true].db{background:#d12c2c;color:#fff}
+.f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+@media(max-width:520px){.f2{grid-template-columns:minmax(0,1fr)}}
+.err{color:var(--red);font-size:14px;margin:0}
+.foot{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.hist{font-size:13px;color:var(--mute);margin:0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:9;max-width:calc(100% - 32px)}
+.toast.on{display:flex}
+.toast button{background:none;color:var(--bg);border-color:var(--bg);min-height:36px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:14px;display:grid;gap:6px;text-align:center;background:var(--mist)}
+.drop.over{border-color:var(--green)}
+.drop p{margin:0;font-size:14px;color:var(--mute)}
+.drop .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.att{display:flex;gap:10px;align-items:center;font-size:14px;flex-wrap:wrap}
+.att a{color:var(--green);font-weight:600}
+.att img{max-height:72px;border-radius:6px;border:1px solid var(--line)}
+.status{font-size:14px;margin:0;color:var(--ink)}
+.status.warn{color:var(--amber)}
+.clip{color:var(--green);font-size:13px;font-weight:600;text-decoration:none}
+.ro{background:var(--mist);border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:14px}
+@media(max-width:700px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td.n{text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mute);font-family:Inter,sans-serif;font-weight:400;font-size:13px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="brand" href="#overview" style="text-decoration:none"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="6" fill="#00a862"/><path d="M7 15l4-4 3 3 5-6" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="coName">Company ledger</span></a>
+  <nav aria-label="Main">
+    <a href="#overview">Overview</a><a href="#ledger">Ledger</a><a href="#sections">Sections</a><a href="#audit">Audit log</a><a href="#settings">Settings</a>
+  </nav>
+  <button type="button" id="upBtn" class="small" style="min-height:44px;background:#ffffff14;color:#fff;border-color:#ffffff40">Upload invoice</button>
+  <button type="button" class="newbtn" id="newBtn">+ New entry</button>
+</div></div>
+
+<div class="hero"><div class="wrap">
+  <h1 id="heroTitle">Cash position</h1>
+  <p class="sync" id="sync">Connecting to the company ledger…</p>
+  <div class="kpis">
+    <div class="big"><span>Balance</span><div class="num" id="kBal">0.00</div></div>
+    <div><span>Credit (money in)</span><div class="num" id="kCr">0.00</div></div>
+    <div><span>Debit (money out)</span><div class="num" id="kDb">0.00</div></div>
+    <div><span>Pending</span><div class="num" id="kPend">0</div></div>
+  </div>
+</div></div>
+
+<main class="wrap">
+  <p class="ro" id="roNote" hidden>You have view-only access. Ask the ledger owner to make you an editor to add entries.</p>
+
+  <section data-view="overview" aria-labelledby="ovh">
+    <h2 id="ovh" hidden>Overview</h2>
+    <div class="grid2">
+      <div><h3>Last 6 months</h3><div class="months" id="months"></div><p class="key"><span>Credit</span><span class="d">Debit</span></p></div>
+      <div><h3>By section, this month</h3><div id="secBars"></div></div>
+    </div>
+    <h3 style="margin-top:32px">Latest entries</h3>
+    <div class="scroll"><table class="stack" id="recent"></table></div>
+    <button type="button" class="more ghost" id="seeAll">Open full ledger</button>
+  </section>
+
+  <section data-view="ledger" aria-labelledby="lh">
+    <h2 id="lh">Ledger</h2>
+    <div class="filters">
+      <label class="q">Search<input id="q" type="search" placeholder="Reference, counterparty, note, amount"></label>
+      <label>Period<select id="period"><option value="all">All time</option><option value="tm">This month</option><option value="lm">Last month</option><option value="ty">This year</option><option value="custom">Custom range</option></select></label>
+      <label>Section<select id="fSec"></select></label>
+      <label>Type<select id="fType"><option value="">All</option><option value="credit">Credit</option><option value="debit">Debit</option></select></label>
+      <label>Status<select id="fStat"><option value="">Active</option><option value="cleared">Cleared</option><option value="pending">Pending</option><option value="void">Voided</option><option value="any">Everything</option></select></label>
+    </div>
+    <div class="custom" id="customRow" hidden>
+      <label>From<input id="from" type="date"></label>
+      <label>To<input id="to" type="date"></label>
+    </div>
+    <div class="sum" id="lsum"></div>
+    <div class="scroll"><table class="stack" id="ltable"></table></div>
+    <button type="button" class="more ghost" id="loadMore" hidden>Show more</button>
+  </section>
+
+  <section data-view="sections" aria-labelledby="sch">
+    <h2 id="sch">Sections</h2>
+    <form class="addsec" id="secForm"><input id="secName" placeholder="New section name" maxlength="40" aria-label="New section name"><button class="primary" type="submit">Add</button></form>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section data-view="audit" aria-labelledby="ah">
+    <h2 id="ah">Audit log</h2>
+    <p class="sub" style="margin-top:-6px">Every entry created, edited, voided or restored, with who did it and when.</p>
+    <ol class="audit" id="audit"></ol>
+    <button type="button" class="more ghost" id="auditMore" hidden>Show more</button>
+  </section>
+
+  <section data-view="settings" aria-labelledby="seth">
+    <h2 id="seth">Settings</h2>
+    <form id="setForm" style="display:grid;gap:12px;max-width:460px">
+      <label>Company name<input id="sName" maxlength="60" placeholder="Your company"></label>
+      <label>Currency<select id="sCur"></select></label>
+      <p class="sub" style="margin:0">One currency for the whole ledger keeps totals exact. Amounts are stored to the cent.</p>
+      <div><button class="primary" type="submit" id="sSave">Save settings</button></div>
+      <p class="sub" id="sMsg" style="margin:0"></p>
+    </form>
+    <h3 style="margin-top:32px">Export</h3>
+    <p class="sub" style="margin-top:0">Download every entry (including voided ones) as a CSV file for Excel or your accountant.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" id="dlCsv">Download CSV</button><button type="button" id="cpCsv" class="ghost">Copy CSV</button></div>
+  </section>
+</main>
+
+<dialog id="dlg" aria-labelledby="dh">
+  <form class="dlg" id="ef" novalidate>
+    <header><h2 id="dh">New entry</h2><button type="button" class="ghost small" id="dClose" aria-label="Close">Close</button></header>
+    <div class="drop" id="drop">
+      <div class="row"><button type="button" id="pickFile">Upload invoice or receipt</button></div>
+      <p id="dropHint">Photo, scan or PDF. Claude reads it and fills in the form; you check and save. Or just type the details by hand below.</p>
+      <input type="file" id="file" accept="image/*,application/pdf" hidden>
+      <div class="att" id="att" hidden></div>
+      <p class="status" id="readStat" role="status" hidden></p>
+    </div>
+    <div class="seg" role="group" aria-label="Entry type">
+      <button type="button" class="cr" id="tCr" aria-pressed="false">Credit (money in)</button>
+      <button type="button" class="db" id="tDb" aria-pressed="true">Debit (money out)</button>
+    </div>
+    <div class="f2">
+      <label>Amount<input id="eAmt" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
+      <label>Date<input id="eDate" type="date"></label>
+      <label>Section<select id="eSec"></select></label>
+      <label>Payment method<select id="eMeth"></select></label>
+      <label>Counterparty<input id="eParty" list="parties" maxlength="80" placeholder="Customer, supplier or person"></label>
+      <label>Invoice / doc no.<input id="eDoc" maxlength="40" placeholder="Optional"></label>
+    </div>
+    <datalist id="parties"></datalist>
+    <label>Description<input id="eNote" maxlength="160" placeholder="What is this payment for?"></label>
+    <label>Status<select id="eStat"><option value="cleared">Cleared (money has moved)</option><option value="pending">Pending (expected / not yet cleared)</option></select></label>
+    <p class="hist" id="eHist"></p>
+    <p class="err" id="eErr" hidden></p>
+    <div class="foot">
+      <button type="button" id="eVoid" class="ghost" hidden>Void entry</button>
+      <button type="submit" class="primary" id="eSave">Save entry</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="vdlg" aria-labelledby="vh">
+  <form class="dlg" id="vf">
+    <h2 id="vh">Void this entry?</h2>
+    <p style="margin:0">Voided entries stay in the ledger and audit log but no longer count in any total. You can restore it later.</p>
+    <label>Reason<input id="vReason" maxlength="120" placeholder="e.g. Duplicate entry"></label>
+    <div class="foot"><button type="button" class="ghost" id="vCancel">Keep entry</button><button type="submit" class="primary">Void entry</button></div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status"><span id="tMsg"></span></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DEF_SECS=['Sales','Salaries','Rent','Utilities','Suppliers','Transport','Marketing','Taxes','Bank charges','Other'];
+const METHODS=['Bank transfer','Cash','Card','Cheque','Online payment','Other'];
+const CURS=['USD','EUR','GBP','AED','SAR','QAR','KWD','PKR','INR','MAD','EGP','TRY','CAD','AUD','NGN','KES'];
+const LS='companyLedger.v1';
+const S={entries:new Map(),audit:[],secs:[],settings:{name:'',currency:'USD'},db:null,user:null,me:null,canWrite:true,names:{},type:'debit',editing:null,limit:100,auditLimit:100,live:false};
+
+/* ---------- money: whole cents only, so every total is exact ---------- */
+const toCents=s=>{s=String(s).trim().replace(/[,\s]/g,'');if(!/^\d+(\.\d{0,2})?$/.test(s))return null;const[a,b='']=s.split('.');const v=Number(a)*100+Number((b+'00').slice(0,2));return Number.isSafeInteger(v)?v:null};
+const fmt=c=>{const n=c<0;c=Math.abs(c);return(n?'−':'')+Math.floor(c/100).toLocaleString('en-US')+'.'+String(c%100).padStart(2,'0')};
+const cur=()=>S.settings.currency||'USD';
+const money=c=>fmt(c)+' '+cur();
+/* ---------- dates: local calendar dates as YYYY-MM-DD ---------- */
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ymd(new Date());
+const pDate=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const nice=s=>pDate(s).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+const stamp=ms=>new Date(ms).toLocaleString(undefined,{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const mLabel=k=>{const[y,m]=k.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString(undefined,{month:'short',year:'2-digit'})};
+const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const mkRef=(type,date)=>(type==='credit'?'CR':'DB')+'-'+date.replace(/-/g,'').slice(2)+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+const who=id=>!id?'—':id==='local'?'You (this browser)':(S.names[id]||'Team member');
+
+/* ---------- storage layer: shared company db, or this browser as fallback ---------- */
+const local={load(){try{return JSON.parse(localStorage.getItem(LS)||'null')}catch{return null}},save(){if(S.db)return;try{localStorage.setItem(LS,JSON.stringify({entries:[...S.entries.values()],audit:S.audit,secs:S.secs,settings:S.settings}))}catch{}}};
+async function write(path,data){if(!S.db){local.save();return true}try{await S.db.doc(path).set(data);return true}catch(e){toast(e?.code==='permission-denied'||/permission/i.test(e?.message||'')?'You do not have permission to change the ledger.':'Could not save. Check your connection and try again.');return false}}
+async function logAudit(action,e,detail){const a={id:rid(),at:Date.now(),by:S.me,action,ref:e.ref,entryId:e.id,detail};S.audit.unshift(a);await write('audit/'+a.id,a)}
+async function saveEntry(e,action,detail){S.entries.set(e.id,e);renderAll();const ok=await write('entries/'+e.id,e);if(ok)await logAudit(action,e,detail);local.save();return ok}
+
+/* ---------- derived data ---------- */
+const active=e=>!e.void;
+function totals(list){let cr=0,db=0;for(const e of list)if(active(e))e.type==='credit'?cr+=e.cents:db+=e.cents;return{cr,db,net:cr-db}}
+function sorted(){return[...S.entries.values()].sort((a,b)=>a.date.localeCompare(b.date)||a.createdAt-b.createdAt)}
+function withRunning(){let r=0;const out=sorted().map(e=>{if(active(e))r+=e.type==='credit'?e.cents:-e.cents;return{...e,run:r}});return out.reverse()}
+function allSecs(){return[...new Set([...DEF_SECS,...S.secs,...[...S.entries.values()].map(e=>e.section)])]}
+function periodRange(){const p=$('period').value,d=new Date(),y=d.getFullYear(),m=d.getMonth();
+  if(p==='tm')return[ymd(new Date(y,m,1)),ymd(new Date(y,m+1,0))];
+  if(p==='lm')return[ymd(new Date(y,m-1,1)),ymd(new Date(y,m,0))];
+  if(p==='ty')return[y+'-01-01',y+'-12-31'];
+  if(p==='custom')return[$('from').value||'0000-01-01',$('to').value||'9999-12-31'];
+  return['0000-01-01','9999-12-31']}
+
+/* ---------- rendering ---------- */
+const head='<thead><tr><th>Date</th><th>Reference</th><th>Description</th><th>Section</th><th class="n">Credit</th><th class="n">Debit</th><th class="n">Balance</th><th>Status</th><th></th></tr></thead>';
+function rowHtml(e){const st=e.void?'<span class="tag v">Voided</span>':e.status==='pending'?'<span class="tag p">Pending</span>':'<span class="tag ok">Cleared</span>';
+  const desc=`${esc(e.note||e.party||'—')}${e.party&&e.note?`<div class="sub">${esc(e.party)}</div>`:''}<div class="sub">${esc(e.method)}${e.doc?' · '+esc(e.doc):''}</div>${e.file?.id?`<a class="clip" href="/_blob/${encodeURIComponent(e.file.id)}" target="_blank" rel="noopener">View invoice</a>`:''}`;
+  const act=S.canWrite?(e.void?`<button type="button" class="small" data-a="restore" data-id="${esc(e.id)}">Restore</button>`:`<button type="button" class="small" data-a="edit" data-id="${esc(e.id)}">Open</button>`):`<button type="button" class="small" data-a="view" data-id="${esc(e.id)}">View</button>`;
+  return`<tr class="${e.void?'void':''}"><td>${esc(nice(e.date))}</td><td class="ref">${esc(e.ref)}</td><td>${desc}</td><td>${esc(e.section)}</td><td class="n cr">${e.type==='credit'?fmt(e.cents):''}</td><td class="n db">${e.type==='debit'?fmt(e.cents):''}</td><td class="n">${e.void?'':fmt(e.run)}</td><td>${st}</td><td class="acts">${act}</td></tr>`}
+
+function renderHero(){const all=[...S.entries.values()],T=totals(all);
+  $('kBal').innerHTML=esc(fmt(T.net))+'<span class="cur">'+esc(cur())+'</span>';$('kCr').textContent=fmt(T.cr);$('kDb').textContent=fmt(T.db);
+  const pend=all.filter(e=>active(e)&&e.status==='pending');$('kPend').textContent=pend.length?`${pend.length} · ${fmt(totals(pend).net)}`:'None';
+  $('coName').textContent=S.settings.name||'Company ledger';$('heroTitle').textContent=S.settings.name?S.settings.name+' — cash position':'Cash position';document.title=(S.settings.name?S.settings.name+' ledger':'Company ledger')}
+
+function renderOverview(){const all=[...S.entries.values()];const d=new Date();
+  const months=[];for(let i=5;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);months.push(ymd(x).slice(0,7))}
+  const mt=months.map(k=>({k,...totals(all.filter(e=>e.date.startsWith(k)))}));const mx=Math.max(1,...mt.map(m=>Math.max(m.cr,m.db)));
+  $('months').innerHTML=mt.map(m=>`<div class="mrow"><span>${esc(mLabel(m.k))}</span><div class="mbars" aria-label="In ${fmt(m.cr)}, out ${fmt(m.db)}"><i class="c" style="width:${m.cr/mx*100}%"></i><i class="d" style="width:${m.db/mx*100}%"></i></div><b>${fmt(m.net)}</b></div>`).join('');
+  const k=months[5],cm=all.filter(e=>e.date.startsWith(k));
+  const per=allSecs().map(s=>({s,...totals(cm.filter(e=>e.section===s))})).filter(x=>x.cr||x.db).sort((a,b)=>(b.cr+b.db)-(a.cr+a.db));const sm=Math.max(1,...per.map(x=>x.cr+x.db));
+  $('secBars').innerHTML=per.length?per.map(x=>`<button type="button" class="srow" data-sec="${esc(x.s)}"><span>${esc(x.s)}</span><span class="sbar"><i class="c" style="width:${x.cr/sm*100}%"></i><i class="d" style="width:${x.db/sm*100}%"></i></span><b>${fmt(x.net)}</b></button>`).join(''):'<p class="sub">No entries this month yet.</p>';
+  const rec=withRunning().slice(0,8);
+  $('recent').innerHTML=rec.length?head+'<tbody>'+rec.map(rowHtml).join('')+'</tbody>':`<tbody><tr><td class="empty" colspan="9"><b>The ledger is empty</b>${S.canWrite?'Record your first credit or debit with “+ New entry”.':'Entries will appear here once your team adds them.'}</td></tr></tbody>`}
+
+function filtered(){const[a,b]=periodRange(),sec=$('fSec').value,ty=$('fType').value,stt=$('fStat').value,q=$('q').value.trim().toLowerCase();
+  return withRunning().filter(e=>e.date>=a&&e.date<=b&&(!sec||e.section===sec)&&(!ty||e.type===ty)&&
+    (stt==='any'||(stt==='void'?e.void:!e.void&&(!stt||e.status===stt)))&&
+    (!q||[e.ref,e.note,e.party,e.doc,e.section,e.method,fmt(e.cents),(e.cents/100).toFixed(2)].join(' ').toLowerCase().includes(q)))}
+function renderLedger(){const rows=filtered(),T=totals(rows);
+  $('lsum').innerHTML=`<span><strong>${rows.length}</strong> entries</span><span>In <strong>${fmt(T.cr)}</strong></span><span>Out <strong>${fmt(T.db)}</strong></span><span>Net <strong>${esc(money(T.net))}</strong></span>`;
+  $('ltable').innerHTML=rows.length?head+'<tbody>'+rows.slice(0,S.limit).map(rowHtml).join('')+'</tbody>':`<tbody><tr><td class="empty" colspan="9"><b>No entries match</b>Try another period or clear the search.</td></tr></tbody>`;
+  $('loadMore').hidden=rows.length<=S.limit;$('loadMore').textContent=`Show more (${rows.length-S.limit} left)`}
+
+function renderSections(){const all=[...S.entries.values()];
+  $('cards').innerHTML=allSecs().map(s=>{const l=all.filter(e=>e.section===s),T=totals(l),last=l.filter(active).sort((a,b)=>b.date.localeCompare(a.date))[0];
+    return`<article class="card"><h3><span>${esc(s)}</span><span class="sub">${l.filter(active).length} entries</span></h3><div class="net" style="color:${T.net<0?'var(--red)':T.net>0?'var(--green)':'inherit'}">${esc(money(T.net))}</div><dl><dt>Credit</dt><dd>${fmt(T.cr)}</dd><dt>Debit</dt><dd>${fmt(T.db)}</dd><dt>Last entry</dt><dd>${last?esc(nice(last.date)):'—'}</dd></dl><button type="button" class="small" data-sec="${esc(s)}">Open in ledger</button></article>`}).join('');
+  $('secForm').hidden=!S.canWrite}
+
+const ACT={create:'Created',edit:'Edited',void:'Voided',restore:'Restored'};
+function renderAudit(){const l=[...S.audit].sort((a,b)=>b.at-a.at);
+  $('audit').innerHTML=l.length?l.slice(0,S.auditLimit).map(a=>`<li><span class="sub">${esc(stamp(a.at))}</span><span><span class="act">${esc(ACT[a.action]||a.action)}</span> <span class="ref">${esc(a.ref)}</span> by ${esc(who(a.by))}${a.detail?`<div class="sub">${esc(a.detail)}</div>`:''}</span></li>`).join(''):'<li class="empty" style="display:block"><b>No activity yet</b>Changes to the ledger will be recorded here.</li>';
+  $('auditMore').hidden=l.length<=S.auditLimit}
+
+function renderSelects(){const secs=allSecs();for(const[id,first]of[['fSec','<option value="">All sections</option>'],['eSec','']]){const el=$(id),v=el.value;el.innerHTML=first+secs.map(s=>`<option>${esc(s)}</option>`).join('');if(v&&[...el.options].some(o=>o.value===v))el.value=v}
+  $('parties').innerHTML=[...new Set([...S.entries.values()].map(e=>e.party).filter(Boolean))].sort().map(p=>`<option value="${esc(p)}">`).join('')}
+
+function renderAll(){renderSelects();renderHero();renderOverview();renderLedger();renderSections();renderAudit();
+  $('newBtn').hidden=!S.canWrite;$('roNote').hidden=S.canWrite;$('setForm').querySelectorAll('input,select,button').forEach(x=>x.disabled=!S.canWrite);resolveNames()}
+
+let nameBusy=false;async function resolveNames(){if(!S.user||nameBusy)return;const ids=[...new Set([...S.audit.map(a=>a.by),...[...S.entries.values()].flatMap(e=>[e.createdBy,e.updatedBy])])].filter(i=>i&&i!=='local'&&!(i in S.names));if(!ids.length)return;nameBusy=true;try{const ps=await S.user.profiles(ids);for(const i of ids)S.names[i]=ps?.[i]?.name||'';}catch{}nameBusy=false;renderAudit()}
+
+/* ---------- routing ---------- */
+const VIEWS=['overview','ledger','sections','audit','settings'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'overview';document.querySelectorAll('section[data-view]').forEach(s=>s.classList.toggle('on',s.dataset.view===v));document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
+addEventListener('hashchange',route);
+const go=v=>{location.hash=v;route()};
+
+/* ---------- entry dialog ---------- */
+function setType(t){S.type=t;$('tCr').setAttribute('aria-pressed',t==='credit');$('tDb').setAttribute('aria-pressed',t==='debit')}
+$('tCr').addEventListener('click',()=>setType('credit'));$('tDb').addEventListener('click',()=>setType('debit'));
+$('eMeth').innerHTML=METHODS.map(m=>`<option>${m}</option>`).join('');
+function openEntry(id,readOnly){const e=id&&S.entries.get(id);S.editing=e?e.id:null;$('eErr').hidden=true;
+  if(e){setType(e.type);$('eAmt').value=(e.cents/100).toFixed(2);$('eDate').value=e.date;$('eSec').value=e.section;$('eMeth').value=e.method;$('eParty').value=e.party||'';$('eDoc').value=e.doc||'';$('eNote').value=e.note||'';$('eStat').value=e.status||'cleared';
+    $('dh').textContent=(readOnly?'':'Edit ')+e.ref;$('eHist').textContent=`Created ${stamp(e.createdAt)} by ${who(e.createdBy)}`+(e.updatedAt&&e.updatedAt!==e.createdAt?` · last edited ${stamp(e.updatedAt)} by ${who(e.updatedBy)}`:'')}
+  else{$('ef').reset();setType(S.type);$('eDate').value=today();$('eStat').value='cleared';$('eMeth').value=prefs.meth||'Bank transfer';if(prefs.sec&&allSecs().includes(prefs.sec))$('eSec').value=prefs.sec;$('dh').textContent='New entry';$('eHist').textContent=''}
+  S.file=e?.file||null;showAtt(readOnly);$('readStat').hidden=true;$('drop').hidden=!!readOnly&&!S.file;$('pickFile').hidden=!!readOnly;$('dropHint').hidden=!!readOnly;
+  $('eVoid').hidden=!e||readOnly;$('eSave').hidden=!!readOnly;$('ef').querySelectorAll('input,select,.seg button').forEach(x=>x.disabled=!!readOnly);
+  $('dlg').showModal();if(!readOnly)$('eAmt').focus()}
+const prefs={};try{Object.assign(prefs,JSON.parse(localStorage.getItem(LS+'.prefs')||'{}'))}catch{}
+const savePrefs=()=>{try{localStorage.setItem(LS+'.prefs',JSON.stringify(prefs))}catch{}};
+$('newBtn').addEventListener('click',()=>openEntry(null));
+$('dClose').addEventListener('click',()=>$('dlg').close());
+$('ef').addEventListener('submit',async ev=>{ev.preventDefault();const err=m=>{$('eErr').textContent=m;$('eErr').hidden=false};
+  const c=toCents($('eAmt').value);if(c===null||c<=0)return err('Enter an amount greater than zero, like 1250 or 49.99 (max 2 decimals).');
+  const date=$('eDate').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return err('Choose a date.');
+  if(!$('eNote').value.trim()&&!$('eParty').value.trim())return err('Add a description or a counterparty so the entry can be identified later.');
+  const prev=S.editing&&S.entries.get(S.editing),now=Date.now();
+  const e={id:prev?.id||rid(),ref:prev?.ref||mkRef(S.type,date),type:S.type,cents:c,date,section:$('eSec').value||'Other',method:$('eMeth').value,party:$('eParty').value.trim(),doc:$('eDoc').value.trim(),note:$('eNote').value.trim(),status:$('eStat').value,file:S.file||null,source:S.file?(prev?.source||'invoice'):(prev?.source||'manual'),void:false,voidReason:'',createdAt:prev?.createdAt||now,createdBy:prev?.createdBy||S.me,updatedAt:now,updatedBy:S.me};
+  let detail='';
+  if(prev){const ch=[];const L={type:'type',cents:'amount',date:'date',section:'section',method:'method',party:'counterparty',doc:'doc no.',note:'description',status:'status'};
+    if((prev.file?.id||'')!==(e.file?.id||''))ch.push(e.file?'invoice attached':'invoice removed');
+    for(const k in L)if(prev[k]!==e[k])ch.push(k==='cents'?`amount ${fmt(prev.cents)} → ${fmt(e.cents)}`:`${L[k]} “${prev[k]||'—'}” → “${e[k]||'—'}”`);
+    if(!ch.length){$('dlg').close();return}detail=ch.join('; ')}
+  else detail=`${e.type==='credit'?'Credit':'Debit'} ${money(e.cents)} · ${e.section}${e.file?' · from uploaded invoice':' · entered by hand'}`;
+  prefs.sec=e.section;prefs.meth=e.method;savePrefs();
+  $('dlg').close();const ok=await saveEntry(e,prev?'edit':'create',detail);if(ok)toast(prev?`${e.ref} updated`:`${e.ref} saved`)});
+$('eVoid').addEventListener('click',()=>{$('vReason').value='';$('vdlg').showModal();$('vReason').focus()});
+$('vCancel').addEventListener('click',()=>$('vdlg').close());
+$('vf').addEventListener('submit',async ev=>{ev.preventDefault();const prev=S.entries.get(S.editing);if(!prev)return;const r=$('vReason').value.trim();
+  const e={...prev,void:true,voidReason:r,updatedAt:Date.now(),updatedBy:S.me};$('vdlg').close();$('dlg').close();
+  if(await saveEntry(e,'void',`${money(e.cents)}${r?' · reason: '+r:''}`))toast(`${e.ref} voided`)});
+
+/* ---------- list actions & filters ---------- */
+document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-a],[data-sec]');if(!b)return;
+  if(b.dataset.sec!==undefined){$('fSec').value=b.dataset.sec;$('period').value=b.closest('#secBars')?'tm':'all';syncCustom();S.limit=100;go('ledger');renderLedger();return}
+  const id=b.dataset.id,a=b.dataset.a;
+  if(a==='edit')openEntry(id);else if(a==='view')openEntry(id,true);
+  else if(a==='restore'){const p=S.entries.get(id);if(!p)return;const e={...p,void:false,voidReason:'',updatedAt:Date.now(),updatedBy:S.me};if(await saveEntry(e,'restore',money(e.cents)))toast(`${e.ref} restored`)}});
+const syncCustom=()=>{$('customRow').hidden=$('period').value!=='custom'};
+for(const id of['q','period','fSec','fType','fStat','from','to'])$(id).addEventListener(id==='q'?'input':'change',()=>{syncCustom();S.limit=100;renderLedger()});
+$('loadMore').addEventListener('click',()=>{S.limit+=100;renderLedger()});
+$('auditMore').addEventListener('click',()=>{S.auditLimit+=100;renderAudit()});
+$('seeAll').addEventListener('click',()=>go('ledger'));
+
+/* ---------- sections & settings ---------- */
+$('secForm').addEventListener('submit',async ev=>{ev.preventDefault();const n=$('secName').value.trim();if(!n)return;if(allSecs().some(s=>s.toLowerCase()===n.toLowerCase()))return toast('That section already exists');S.secs.push(n);$('secName').value='';renderAll();await write('sections/'+rid(),{name:n,createdBy:S.me,at:Date.now()});local.save();toast(`Section “${n}” added`)});
+$('sCur').innerHTML=CURS.map(c=>`<option>${c}</option>`).join('');
+function fillSettings(){if(document.activeElement?.closest?.('#setForm'))return;$('sName').value=S.settings.name||'';$('sCur').value=S.settings.currency||'USD'}
+$('setForm').addEventListener('submit',async ev=>{ev.preventDefault();S.settings={name:$('sName').value.trim(),currency:$('sCur').value};renderAll();if(await write('settings/main',{...S.settings,updatedBy:S.me,updatedAt:Date.now()})){local.save();$('sMsg').textContent='Saved.';toast('Settings saved')}});
+
+/* ---------- export ---------- */
+function csv(){const q=v=>{v=String(v??'');return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const rows=[['Date','Reference','Type','Amount','Currency','Section','Counterparty','Description','Method','Doc no.','Entered via','Invoice file','Status','Voided','Void reason','Running balance','Created','Created by','Last edited','Edited by']];
+  for(const e of withRunning().reverse())rows.push([e.date,e.ref,e.type==='credit'?'Credit':'Debit',(e.type==='credit'?'':'-')+(e.cents/100).toFixed(2),cur(),e.section,e.party,e.note,e.method,e.doc,e.source==='invoice'?'Invoice upload':'By hand',e.file?.id?location.origin+'/_blob/'+e.file.id:'',e.status,e.void?'Yes':'No',e.voidReason,(e.run/100).toFixed(2),stamp(e.createdAt),who(e.createdBy),e.updatedAt?stamp(e.updatedAt):'',who(e.updatedBy)]);
+  return rows.map(r=>r.map(q).join(',')).join('\n')}
+$('dlCsv').addEventListener('click',async()=>{let dl=null;try{dl=await window.claude?.use?.('downloads')}catch{}
+  if(!dl){toast('Download is not available here — use Copy CSV instead');return}
+  try{await dl.save({filename:`ledger-${today()}.csv`,data:csv()})}catch{toast('Download was cancelled')}});
+$('cpCsv').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(csv());toast('CSV copied — paste it into Excel or Sheets')}catch{toast('Copy was blocked by the browser')}});
+
+addEventListener('claude:export',ev=>ev.detail.setRows('#ltable',withRunning().map(e=>({Date:e.date,Reference:e.ref,Type:e.type==='credit'?'Credit':'Debit',Amount:(e.cents/100).toFixed(2),Currency:cur(),Section:e.section,Counterparty:e.party,Description:e.note,Method:e.method,Status:e.void?'Voided':e.status,'Running balance':(e.run/100).toFixed(2)}))));
+
+let tT;function toast(m){$('tMsg').textContent=m;$('toast').classList.add('on');clearTimeout(tT);tT=setTimeout(()=>$('toast').classList.remove('on'),3500)}
+
+/* ---------- invoice upload + reading ---------- */
+S.file=null;let readCtl=null;
+function showAtt(readOnly){const a=$('att');if(!S.file){a.hidden=true;a.innerHTML='';return}a.hidden=false;
+  const u=S.file.id?'/_blob/'+encodeURIComponent(S.file.id):S.file.local||'';
+  a.innerHTML=`${S.file.kind==='image'&&u?`<img src="${esc(u)}" alt="Invoice preview">`:''}<span>${esc(S.file.name)}</span>${S.file.id?`<a href="${esc(u)}" target="_blank" rel="noopener">Open</a>`:'<span class="sub">(not stored — upload unavailable here)</span>'}${readOnly?'':'<button type="button" class="small ghost" id="rmFile">Remove</button>'}`;
+  $('rmFile')?.addEventListener('click',()=>{S.file=null;showAtt()})}
+function stat(m,warn){const r=$('readStat');r.textContent=m;r.hidden=!m;r.classList.toggle('warn',!!warn)}
+$('pickFile').addEventListener('click',()=>$('file').click());
+$('upBtn').addEventListener('click',()=>{openEntry(null);$('file').click()});
+$('file').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)handleFile(f)});
+const dz=$('drop');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});
+dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');const f=e.dataTransfer.files[0];if(f)handleFile(f)});
+
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+let pdfReady=null;
+function pdfLib(){return pdfReady||=(async()=>{await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js');return window.pdfjsLib})()}
+function canvasBlob(c){return new Promise(r=>c.toBlob(r,'image/jpeg',.88))}
+async function imageToJpeg(file){const url=URL.createObjectURL(file);try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});const k=Math.min(1,1800/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return await canvasBlob(c)}finally{URL.revokeObjectURL(url)}}
+async function pdfToJpegs(file){const lib=await pdfLib();const doc=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false}).promise;const out=[];
+  for(let p=1;p<=Math.min(doc.numPages,3);p++){const pg=await doc.getPage(p);const v0=pg.getViewport({scale:1});const vp=pg.getViewport({scale:Math.min(2.5,1800/Math.max(v0.width,v0.height))});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:ctx,viewport:vp}).promise;out.push(await canvasBlob(c))}
+  return out}
+
+async function handleFile(f){
+  const isPdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name),isImg=f.type.startsWith('image/');
+  if(!isPdf&&!isImg)return stat('Please upload an image (JPG, PNG, photo) or a PDF.',true);
+  if(f.size>32*1024*1024)return stat('That file is larger than 32 MB.',true);
+  readCtl?.abort();const ctl=readCtl=new AbortController();
+  S.file={name:f.name.slice(0,120),kind:isPdf?'pdf':'image',type:f.type||'application/pdf',local:isImg?URL.createObjectURL(f):''};showAtt();
+  $('eSave').disabled=true;stat('Storing invoice…');
+  // 1. keep the original file with the entry
+  try{const assets=await window.claude?.use?.('assets');if(assets){const r=await assets.upload(f);if(ctl.signal.aborted)return;S.file={...S.file,id:r.id,local:''};showAtt()}}catch(err){stat(err?.code==='unsupported_type'?err.message:'Could not store the file; you can still save the entry.',true)}
+  // 2. let Claude read it
+  try{
+    let sample=null;try{sample=await window.claude?.use?.('sample')}catch{}
+    if(!sample){stat('Invoice attached. Automatic reading is not available here — please fill in the details by hand.',true);return}
+    stat(isPdf?'Opening PDF…':'Preparing image…');
+    const imgs=isPdf?await pdfToJpegs(f):[await imageToJpeg(f)];
+    if(ctl.signal.aborted)return;
+    stat('Claude is reading the invoice…');
+    const secs=allSecs();
+    const prompt=`You read invoices and receipts for a company bookkeeping ledger. Our company is "${S.settings.name||'(name not set)'}", ledger currency ${cur()}.
+Return ONLY a JSON object with these keys:
+"type": "credit" if this is money coming IN to our company (we issued the invoice to a customer, or it is a receipt of payment received), "debit" if money goes OUT (a supplier/vendor bill, purchase receipt, expense). If unsure, "debit".
+"amount": the final total payable/paid including tax, as a plain number string with 2 decimals and no thousands separators, e.g. "1250.00".
+"currency": ISO 4217 code shown on the document, or "" if not shown.
+"date": invoice/receipt date as YYYY-MM-DD, or "" if not shown.
+"counterparty": the OTHER party's business or person name (not our company).
+"invoice_number": the invoice/receipt/bill number, or "".
+"description": a short description (max 80 characters) of what was bought or sold.
+"section": the best match from this exact list: ${JSON.stringify(secs)}.
+"method": best match from ${JSON.stringify(METHODS)} if the payment method is shown, else "".
+"confidence": "high", "medium" or "low" for how clearly the total amount was readable.`;
+    const r=await sample.json(prompt,{images:imgs,signal:ctl.signal,modelTier:'default'});
+    if(ctl.signal.aborted)return;
+    const notes=[];
+    if(r?.type==='credit'||r?.type==='debit')setType(r.type);
+    const c=toCents(String(r?.amount??'').replace(/[^\d.]/g,''));if(c)$('eAmt').value=(c/100).toFixed(2);else notes.push('amount not found');
+    if(/^\d{4}-\d{2}-\d{2}$/.test(r?.date||''))$('eDate').value=r.date;else notes.push('date not found');
+    if(r?.counterparty)$('eParty').value=String(r.counterparty).slice(0,80);
+    if(r?.invoice_number)$('eDoc').value=String(r.invoice_number).slice(0,40);
+    if(r?.description)$('eNote').value=String(r.description).slice(0,160);
+    if(secs.includes(r?.section))$('eSec').value=r.section;
+    if(METHODS.includes(r?.method))$('eMeth').value=r.method;
+    if(r?.currency&&String(r.currency).toUpperCase()!==cur())notes.push(`invoice is in ${String(r.currency).toUpperCase().slice(0,3)}, ledger is in ${cur()} — convert the amount before saving`);
+    if(r?.confidence==='low')notes.push('the total was hard to read');
+    stat(notes.length?'Filled from the invoice — please check: '+notes.join('; ')+'.':'Filled from the invoice. Check the details, then save.',notes.length>0);
+  }catch(err){if(ctl.signal.aborted)return;stat(err?.code==='not_granted'?'Invoice attached. Automatic reading was not allowed — fill in the details by hand.':err?.code==='rate_limited'?'Invoice attached. Reading limit reached for now — fill in the details by hand or try again later.':'Invoice attached, but it could not be read automatically. Please fill in the details by hand.',true)}
+  finally{if(readCtl===ctl)$('eSave').disabled=false}
+}
+$('dlg').addEventListener('close',()=>{readCtl?.abort();$('eSave').disabled=false});
+(async()=>{let a=null,sm=null;try{[a,sm]=await Promise.all([window.claude?.use?.('assets'),window.claude?.use?.('sample')])}catch{}if(!a&&!sm)$('dropHint').textContent='Attach a photo or PDF of the invoice for reference, and type the details by hand below.'})();
+
+/* ---------- boot ---------- */
+function bootLocal(msg){const d=local.load();S.me='local';S.entries=new Map((d?.entries||[]).map(e=>[e.id,e]));S.audit=d?.audit||[];S.secs=d?.secs||[];S.settings=d?.settings||S.settings;$('sync').textContent=msg;fillSettings();renderAll()}
+route();renderAll();
+(async()=>{
+  let db=null,user=null;
+  const timer=setTimeout(()=>{if(!S.live)$('sync').textContent='Still connecting… if this persists, reload the page.'},10000);
+  try{[db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')])}catch{}
+  if(!db){clearTimeout(timer);return bootLocal('Offline mode: entries are saved in this browser only. Open the ledger from claude.ai while signed in to share it with your team.')}
+  S.db=db;S.user=user;
+  try{S.me=(await user?.id?.())||null}catch{}
+  try{const cw=await user?.can?.('data.write');S.canWrite=cw!==false}catch{}
+  const fail=()=>{clearTimeout(timer);$('sync').textContent='Could not reach the company ledger. Check your connection and reload.'};
+  db.collection('entries').onSnapshot(s=>{clearTimeout(timer);S.live=true;const m=new Map();for(const d of s.docs){const e=d.data();if(e&&Number.isSafeInteger(e.cents))m.set(d.id,{...e,id:d.id})}S.entries=m;
+    $('sync').textContent=s.metadata?.fromCache?'Syncing with the company ledger…':'Live — shared with your team and saved to the company ledger.';renderAll()},fail);
+  db.collection('audit').onSnapshot(s=>{S.audit=s.docs.map(d=>({...d.data(),id:d.id}));renderAudit();resolveNames()},()=>{});
+  db.collection('sections').onSnapshot(s=>{S.secs=s.docs.map(d=>d.data().name).filter(Boolean);renderAll()},()=>{});
+  db.doc('settings/main').onSnapshot(s=>{if(s.exists){const v=s.data();S.settings={name:v.name||'',currency:v.currency||'USD'}}fillSettings();renderAll()},()=>{});
+})();
+}
+</script>
+</body>
+</html>
