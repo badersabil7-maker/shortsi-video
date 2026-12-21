@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Company ledger</title>
-<meta name="claude:search" content="A shared company bookkeeping app for recording credits (money in) and debits (money out) across bank and cash accounts. Team members type entries by hand or upload an invoice photo or PDF that Claude reads to fill in the entry; entries carry sections, VAT, counterparties, due dates and attachments. It has approvals for large payments, payables and receivables, profit and loss reports, section budgets, month-end locking, bank CSV import, an audit trail and CSV export. A clean sidebar accounting layout with a green cash band, like a small-business accounting or cash book app.">
+<meta name="claude:search" content="A shared company bookkeeping app for recording credits (money in) and debits (money out) across bank and cash accounts. Team members type entries by hand or upload an invoice photo or PDF that Claude reads to fill in the entry; entries carry sections, VAT, company names that are grouped into per-company statements, due dates and attachments. It has approvals for large payments, payables and receivables, profit and loss reports, section budgets, month-end locking, bank CSV import, an audit trail and CSV export. A clean sidebar accounting layout with a green cash band, like a small-business accounting or cash book app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -81,7 +81,7 @@ a.srow:hover,button.srow:hover{background:var(--mist)}
 .meter{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
 .meter i{display:block;height:100%;background:var(--green)}
 .meter.over i{background:var(--red)}.meter.near i{background:var(--amber)}
-.filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(5,minmax(0,1fr));gap:10px;margin-bottom:10px;align-items:end}
+.filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(6,minmax(0,1fr));gap:10px;margin-bottom:10px;align-items:end}
 @media(max-width:1100px){.filters{grid-template-columns:repeat(3,minmax(0,1fr))}.filters .q{grid-column:1/-1}}
 @media(max-width:560px){.filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .custom{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:10px;max-width:420px}
@@ -104,6 +104,15 @@ td.acts{white-space:nowrap;text-align:end}
 .empty b{display:block;color:var(--ink);font-size:20px;font-family:"Space Grotesk",sans-serif;margin-bottom:4px}
 .more{margin:14px auto 0;display:block}
 .clip{color:var(--green);font-size:13px;font-weight:600}
+.lnk{background:none;border:0;padding:0;min-height:0;color:inherit;font:inherit;text-decoration:underline;text-decoration-color:var(--mute);text-underline-offset:3px;cursor:pointer;text-align:start;border-radius:3px}
+.lnk:hover{color:var(--green);text-decoration-color:var(--green)}
+.cofil{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:10px;align-items:end}
+@media(max-width:560px){.cofil{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cofil .q{grid-column:1/-1}}
+.codet{margin-top:26px;border:2px solid var(--ink);border-radius:16px;padding:20px}
+.codet header{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:start;margin-bottom:14px}
+.codet h3{font-size:clamp(22px,2.6vw,28px);margin:0;line-height:1.1}
+.hint{font-size:13px;margin:-6px 0 0;color:var(--mute)}
+.hint.m{color:var(--green);font-weight:600}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
 .card{border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:8px;background:var(--card);align-content:start}
 .card h3{margin:0;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
@@ -168,6 +177,7 @@ kbd{font-family:inherit;font-size:12px;border:1px solid var(--line);border-radiu
   <nav aria-label="Main">
     <a href="#dashboard">Dashboard</a>
     <a href="#transactions">Transactions</a>
+    <a href="#companies">Companies</a>
     <a href="#bills">Payables &amp; receivables <span class="badge r" id="nOver" hidden></span></a>
     <a href="#approvals">Approvals <span class="badge" id="nAppr" hidden></span></a>
     <a href="#reports">Reports</a>
@@ -218,6 +228,7 @@ kbd{font-family:inherit;font-size:12px;border:1px solid var(--line);border-radiu
       <label class="q">Search<input id="q" type="search" placeholder="Reference, counterparty, note, invoice no., amount"></label>
       <label>Period<select id="period" class="per"></select></label>
       <label>Account<select id="fAcc"></select></label>
+      <label>Company<select id="fCo"></select></label>
       <label>Section<select id="fSec"></select></label>
       <label>Type<select id="fType"><option value="">All</option><option value="credit">Credit</option><option value="debit">Debit</option><option value="transfer">Transfer</option></select></label>
       <label>Status<select id="fStat"><option value="">Active</option><option value="cleared">Cleared</option><option value="pending">Pending</option><option value="awaiting">Awaiting approval</option><option value="void">Voided / rejected</option><option value="any">Everything</option></select></label>
@@ -226,6 +237,24 @@ kbd{font-family:inherit;font-size:12px;border:1px solid var(--line);border-radiu
     <div class="sum" id="lsum"></div>
     <div class="scroll"><table class="stack" id="ltable"></table></div>
     <button type="button" class="more ghost" id="loadMore" hidden>Show more</button>
+  </section>
+
+  <section data-view="companies" aria-labelledby="h-co">
+    <div class="pagehead"><div><h2 id="h-co">Companies</h2><p>Every credit and debit with the same company name is grouped here. Names are matched ignoring capitals, spaces, punctuation and endings like Ltd, LLC or Inc.</p></div>
+      <div class="btns"><button type="button" class="small" id="coCsv">Export list (CSV)</button></div></div>
+    <form class="inline" id="coForm" data-write>
+      <label>Company name<input id="coName2" maxlength="80" placeholder="e.g. Gulf Supplies LLC"></label>
+      <label>Kind<select id="coKind2"><option>Customer</option><option>Supplier</option><option>Customer &amp; supplier</option></select></label>
+      <button class="primary" type="submit">Add company</button>
+    </form>
+    <div class="cofil">
+      <label class="q">Search<input id="coQ" type="search" placeholder="Company name"></label>
+      <label>Kind<select id="coK"><option value="">All</option><option>Customer</option><option>Supplier</option><option>Customer &amp; supplier</option></select></label>
+      <label>Period<select id="coPer" class="per"></select></label>
+    </div>
+    <div class="sum" id="coSum"></div>
+    <div class="scroll"><table class="stack" id="coT"></table></div>
+    <div class="codet" id="coDetail" hidden></div>
   </section>
 
   <section data-view="bills" aria-labelledby="h-bills">
@@ -354,6 +383,7 @@ kbd{font-family:inherit;font-size:12px;border:1px solid var(--line);border-radiu
       <label>Status<select id="eStat"><option value="cleared">Paid / cleared</option><option value="pending">Pending (not paid yet)</option></select></label>
     </div>
     <datalist id="parties"></datalist>
+    <p class="hint" id="coHint" hidden></p>
     <div class="f2">
       <label>Description<input id="eNote" maxlength="160" placeholder="What is this payment for?"></label>
       <label id="lDue" hidden>Due date<input id="eDue" type="date"></label>
@@ -397,7 +427,7 @@ const DEF_ACCTS=[{id:'bank',name:'Bank account',kind:'Bank',openingCents:0},{id:
 const METHODS=['Bank transfer','Cash','Card','Cheque','Online payment','Direct debit','Other'];
 const CURS=['USD','EUR','GBP','AED','SAR','QAR','KWD','BHD','OMR','PKR','INR','BDT','MAD','DZD','TND','EGP','TRY','NGN','KES','ZAR','CAD','AUD','CHF','JPY','CNY','MYR','IDR'];
 const LS='companyLedger.v2';
-const S={entries:new Map(),audit:[],secDocs:new Map(),accDocs:new Map(),settings:{name:'',currency:'USD',taxRate:0,approvalLimitCents:0,lockDate:''},
+const S={entries:new Map(),audit:[],secDocs:new Map(),accDocs:new Map(),coDocs:new Map(),coSel:'',forceMerge:false,settings:{name:'',currency:'USD',taxRate:0,approvalLimitCents:0,lockDate:''},
   db:null,user:null,me:'local',canWrite:true,isAdmin:true,names:{},type:'debit',editing:null,limit:100,auditLimit:100,live:false,file:null,forceSave:false,forceCur:false};
 
 /* money: whole cents only, so every total is exact */
@@ -432,11 +462,31 @@ function allSections(){const m=new Map(DEF_SECS.map(n=>[slug(n),{id:slug(n),name
 const sections=()=>allSections().filter(s=>!s.archived);
 const secNames=()=>sections().map(s=>s.name);
 
+/* companies: same name (ignoring case, spacing, punctuation, legal endings) = one group */
+const LEGAL=new Set(['ltd','limited','llc','llp','inc','incorporated','corp','corporation','co','fze','fzco','fzc','fzllc','gmbh','plc','pvt','pte','pty','sarl','sa','bv','ag','srl','spa','wll']);
+const normMemo=new Map();
+function norm(s){s=String(s||'');if(normMemo.has(s))return normMemo.get(s);let t=s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' and ').replace(/[.'’`]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();const w=t?t.split(' '):[];while(w.length>1&&LEGAL.has(w[w.length-1]))w.pop();t=w.join(' ');if(normMemo.size>5000)normMemo.clear();normMemo.set(s,t);return t}
+const KINDS=['Customer','Supplier','Customer & supplier'];
+function companies(){const m=new Map();for(const[id,c]of S.coDocs){const k=norm(c.name);if(k&&!m.has(k))m.set(k,{key:k,id,name:c.name,kind:c.kind||'',note:c.note||'',saved:true})}
+  for(const e of sortedAsc()){const k=norm(e.party);if(!k)continue;if(!m.has(k))m.set(k,{key:k,id:'',name:'',kind:'',note:'',saved:false});const c=m.get(k);if(!c.saved)c.name=e.party.trim()}
+  return[...m.values()].sort((a,b)=>a.name.localeCompare(b.name))}
+const coByKey=k=>companies().find(c=>c.key===k);
+const canon=n=>{n=String(n||'').trim().replace(/\s+/g,' ');const c=n&&coByKey(norm(n));return c?c.name:n};
+function coStats(k,a,b){a=a||'0000-01-01';b=b||'9999-12-31';const l=[...S.entries.values()].filter(e=>norm(e.party)===k);const lp=l.filter(e=>e.date>=a&&e.date<=b);const T=totals(lp);
+  const pend=l.filter(e=>statusOf(e)==='pending');const rec=pend.filter(e=>e.type==='credit').reduce((s,e)=>s+e.cents,0),pay=pend.filter(e=>e.type==='debit').reduce((s,e)=>s+e.cents,0);
+  const hasC=l.some(e=>isPL(e)&&e.type==='credit'),hasD=l.some(e=>isPL(e)&&e.type==='debit');
+  return{...T,rec,pay,n:lp.filter(counts).length,all:l,list:lp,last:l.filter(counts).map(e=>e.date).sort().pop()||'',inferred:hasC&&hasD?'Customer & supplier':hasC?'Customer':hasD?'Supplier':''}}
+async function ensureCompany(name,type){const k=norm(name);if(!k)return;const c=[...S.coDocs].find(([,d])=>norm(d.name)===k);const want=type==='credit'?'Customer':'Supplier';
+  if(!c){const id=slug(k)+'-'+rid().slice(-4);const d={name,kind:want,note:'',createdBy:S.me,at:Date.now()};S.coDocs.set(id,d);await write('companies/'+id,d);return}
+  const[id,d]=c;if(d.kind&&d.kind!==want&&d.kind!=='Customer & supplier'){const n={...d,kind:'Customer & supplier'};S.coDocs.set(id,n);await write('companies/'+id,n)}}
+const coLink=n=>n?`<button type="button" class="lnk" data-co="${esc(norm(n))}">${esc(n)}</button>`:'';
+
 /* storage */
 const local={load(){try{return JSON.parse(localStorage.getItem(LS)||'null')}catch{return null}},
-  save(){if(S.db)return;try{localStorage.setItem(LS,JSON.stringify({entries:[...S.entries.values()],audit:S.audit,secs:[...S.secDocs],accs:[...S.accDocs],settings:S.settings}))}catch{}}};
+  save(){if(S.db)return;try{localStorage.setItem(LS,JSON.stringify({entries:[...S.entries.values()],audit:S.audit,secs:[...S.secDocs],accs:[...S.accDocs],cos:[...S.coDocs],settings:S.settings}))}catch{}}};
 async function write(path,data){if(!S.db){local.save();return true}
   try{await S.db.doc(path).set(data);return true}catch(e){toast(/permission/i.test((e?.code||'')+(e?.message||''))?'You do not have permission to make this change.':'Could not save. Check your connection and try again.');return false}}
+async function del(path){if(!S.db){local.save();return true}try{await S.db.doc(path).delete();return true}catch{toast('Could not delete. Check your connection and permissions.');return false}}
 async function logAudit(action,ref,detail,entryId){const a={id:rid(),at:Date.now(),by:S.me,action,ref,entryId:entryId||'',detail:detail||''};S.audit.unshift(a);await write('audit/'+a.id,a);local.save()}
 async function saveEntry(e,action,detail){S.entries.set(e.id,e);renderAll();const ok=await write('entries/'+e.id,e);if(ok)await logAudit(action,e.ref,detail,e.id);return ok}
 
@@ -467,7 +517,7 @@ const periodLabel=(p,a,b)=>p==='all'?'All time':p==='custom'?`${a.startsWith('00
 function tags(e){const s=statusOf(e);const t={void:'<span class="tag v">Voided</span>',rejected:'<span class="tag v">Rejected</span>',awaiting:'<span class="tag a">Awaiting approval</span>',pending:`<span class="tag p">${isOverdue(e)?'Overdue':'Pending'}</span>`,cleared:'<span class="tag ok">Cleared</span>'}[s];
   return t+(locked(e.date)?'<span class="tag x">Locked</span>':'')}
 function descHtml(e){if(e.type==='transfer')return`${esc(e.note||'Transfer')}<div class="sub">${esc(accName(e.account))} → ${esc(accName(e.toAccount))}</div>`;
-  return`${esc(e.note||e.party||'—')}${e.party&&e.note?`<div class="sub">${esc(e.party)}</div>`:''}<div class="sub">${esc(accName(e.account))} · ${esc(e.method||'')}${e.doc?' · '+esc(e.doc):''}${e.taxCents?' · tax '+fmt(e.taxCents):''}${e.dueDate&&e.status==='pending'?' · due '+esc(nice(e.dueDate)):''}</div>${e.file?.id?`<a class="clip" href="/_blob/${encodeURIComponent(e.file.id)}" target="_blank" rel="noopener">View invoice</a>`:''}`}
+  return`${e.note?esc(e.note):e.party?coLink(e.party):'—'}${e.party&&e.note?`<div class="sub">${coLink(e.party)}</div>`:''}<div class="sub">${esc(accName(e.account))} · ${esc(e.method||'')}${e.doc?' · '+esc(e.doc):''}${e.taxCents?' · tax '+fmt(e.taxCents):''}${e.dueDate&&e.status==='pending'?' · due '+esc(nice(e.dueDate)):''}</div>${e.file?.id?`<a class="clip" href="/_blob/${encodeURIComponent(e.file.id)}" target="_blank" rel="noopener">View invoice</a>`:''}`}
 const head='<thead><tr><th>Date</th><th>Reference</th><th>Description</th><th>Section</th><th class="n">Credit</th><th class="n">Debit</th><th class="n">Balance</th><th>Status</th><th></th></tr></thead>';
 function rowHtml(e){const tr=e.type==='transfer';
   return`<tr class="${e.void||e.approval==='rejected'?'void':''}"><td>${esc(nice(e.date))}</td><td class="ref">${esc(e.ref)}</td><td>${descHtml(e)}</td><td>${tr?'Transfer':esc(e.section)}</td><td class="n cr">${e.type==='credit'?fmt(e.cents):''}</td><td class="n db">${e.type==='debit'?fmt(e.cents):''}${tr?`<span class="sub">${fmt(e.cents)}</span>`:''}</td><td class="n">${counts(e)&&e.status!=='pending'&&!tr?fmt(e.run):''}</td><td>${tags(e)}</td><td class="acts"><button type="button" class="small" data-a="open" data-id="${esc(e.id)}">Open</button></td></tr>`}
@@ -502,8 +552,8 @@ function renderDashboard(){const all=[...S.entries.values()],d=new Date();
   const rec=withRunning().slice(0,8);
   $('recent').innerHTML=rec.length?head+'<tbody>'+rec.map(rowHtml).join('')+'</tbody>':emptyRow(9,'The ledger is empty',S.canWrite?'Add your first entry with “+ New entry”, or upload an invoice.':'Entries will appear here once your team adds them.')}
 
-function txFiltered(){const[a,b]=range($('period').value,$('from').value,$('to').value),acc=$('fAcc').value,sec=$('fSec').value,ty=$('fType').value,stt=$('fStat').value,q=$('q').value.trim().toLowerCase();
-  return withRunning().filter(e=>{const s=statusOf(e);return e.date>=a&&e.date<=b&&(!acc||e.account===acc||e.toAccount===acc)&&(!sec||e.section===sec)&&(!ty||e.type===ty)&&
+function txFiltered(){const[a,b]=range($('period').value,$('from').value,$('to').value),acc=$('fAcc').value,co=$('fCo').value,sec=$('fSec').value,ty=$('fType').value,stt=$('fStat').value,q=$('q').value.trim().toLowerCase();
+  return withRunning().filter(e=>{const s=statusOf(e);return e.date>=a&&e.date<=b&&(!acc||e.account===acc||e.toAccount===acc)&&(!co||norm(e.party)===co)&&(!sec||e.section===sec)&&(!ty||e.type===ty)&&
     (stt==='any'||(stt==='void'?(s==='void'||s==='rejected'):stt?s===stt:(s!=='void'&&s!=='rejected')))&&
     (!q||[e.ref,e.note,e.party,e.doc,e.section,e.method,accName(e.account),fmt(e.cents),dec(e.cents)].join(' ').toLowerCase().includes(q))})}
 function renderTx(){const rows=txFiltered(),T=totals(rows);
@@ -513,7 +563,7 @@ function renderTx(){const rows=txFiltered(),T=totals(rows);
 
 function billTable(list,kind){if(!list.length)return emptyRow(5,'All settled',kind==='credit'?'Nothing waiting to be received.':'No unpaid bills.');
   return'<thead><tr><th>Due</th><th>Counterparty</th><th class="n">Amount</th><th>Status</th><th></th></tr></thead><tbody>'+list.map(e=>{const dd=e.dueDate?daysBetween(today(),e.dueDate):null;
-    return`<tr><td>${e.dueDate?esc(nice(e.dueDate)):'<span class="sub">No due date</span>'}${dd!==null?`<div class="sub">${dd<0?-dd+' days overdue':dd===0?'Due today':'in '+dd+' days'}</div>`:''}</td><td>${esc(e.party||e.note||'—')}<div class="sub">${esc(e.ref)}${e.doc?' · '+esc(e.doc):''}</div></td><td class="n ${kind==='credit'?'cr':'db'}">${fmt(e.cents)}</td><td>${tags(e)}</td><td class="acts">${S.canWrite&&!locked(e.date)?`<button type="button" class="small" data-a="paid" data-id="${esc(e.id)}">Mark ${kind==='credit'?'received':'paid'}</button> `:''}<button type="button" class="small" data-a="open" data-id="${esc(e.id)}">Open</button></td></tr>`}).join('')+'</tbody>'}
+    return`<tr><td>${e.dueDate?esc(nice(e.dueDate)):'<span class="sub">No due date</span>'}${dd!==null?`<div class="sub">${dd<0?-dd+' days overdue':dd===0?'Due today':'in '+dd+' days'}</div>`:''}</td><td>${e.party?coLink(e.party):esc(e.note||'—')}<div class="sub">${esc(e.ref)}${e.doc?' · '+esc(e.doc):''}</div></td><td class="n ${kind==='credit'?'cr':'db'}">${fmt(e.cents)}</td><td>${tags(e)}</td><td class="acts">${S.canWrite&&!locked(e.date)?`<button type="button" class="small" data-a="paid" data-id="${esc(e.id)}">Mark ${kind==='credit'?'received':'paid'}</button> `:''}<button type="button" class="small" data-a="open" data-id="${esc(e.id)}">Open</button></td></tr>`}).join('')+'</tbody>'}
 function renderBills(){const p=[...S.entries.values()].filter(e=>statusOf(e)==='pending').sort((a,b)=>(a.dueDate||'9999').localeCompare(b.dueDate||'9999'));
   const r=p.filter(e=>e.type==='credit'),y=p.filter(e=>e.type==='debit');
   $('recT').innerHTML=billTable(r,'credit');$('payT').innerHTML=billTable(y,'debit');
@@ -545,9 +595,47 @@ function renderReports(){const p=$('rPeriod').value;$('rCustom').hidden=p!=='cus
   const bud=sections().filter(s=>s.budgetCents>0);
   $('budT').innerHTML=bud.length?'<thead><tr><th>Section</th><th class="n">Budget</th><th class="n">Actual</th><th class="n">Difference</th></tr></thead><tbody>'+bud.map(s=>{const bg=s.budgetCents*nM,act=totals(list.filter(e=>e.section===s.name)).db;return`<tr><td>${esc(s.name)}</td><td class="n">${fmt(bg)}</td><td class="n">${fmt(act)}</td><td class="n ${act>bg?'db':'cr'}">${act>bg?'over ':'under '}${fmt(Math.abs(bg-act))}</td></tr>`}).join('')+'</tbody>':emptyRow(4,'No budgets','Set monthly budgets under Sections & budgets.');
   $('monT').innerHTML=ms.length?'<thead><tr><th>Month</th><th class="n">Income</th><th class="n">Expenses</th><th class="n">Net</th><th class="n">Net tax</th></tr></thead><tbody>'+ms.map(k=>{const t=totals(list.filter(e=>e.date.startsWith(k)));return`<tr><td>${esc(mLabel(k))}</td><td class="n cr">${fmt(t.cr)}</td><td class="n db">${fmt(t.db)}</td><td class="n">${fmt(t.net)}</td><td class="n">${fmt(t.tin-t.tout)}</td></tr>`}).join('')+`<tr class="tot"><td>Total</td><td class="n">${fmt(T.cr)}</td><td class="n">${fmt(T.db)}</td><td class="n">${fmt(T.net)}</td><td class="n">${fmt(T.tin-T.tout)}</td></tr></tbody>`:emptyRow(5,'No data','No entries in this period.');
-  const cp=new Map();for(const e of list)if(isPL(e)&&e.party){const k=e.party.trim();const v=cp.get(k)||{cr:0,db:0,n:0};if(e.type==='credit')v.cr+=e.cents;else v.db+=e.cents;v.n++;cp.set(k,v)}
+  const cp=new Map();for(const e of list)if(isPL(e)&&norm(e.party)){const k=norm(e.party);const v=cp.get(k)||{cr:0,db:0,n:0};if(e.type==='credit')v.cr+=e.cents;else v.db+=e.cents;v.n++;cp.set(k,v)}
   const top=[...cp].sort((x,y)=>(y[1].cr+y[1].db)-(x[1].cr+x[1].db)).slice(0,10);
-  $('cpT').innerHTML=top.length?'<thead><tr><th>Counterparty</th><th class="n">Received</th><th class="n">Paid</th><th class="n">Entries</th></tr></thead><tbody>'+top.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n cr">${v.cr?fmt(v.cr):''}</td><td class="n db">${v.db?fmt(v.db):''}</td><td class="n">${v.n}</td></tr>`).join('')+'</tbody>':emptyRow(4,'No counterparties','Add counterparties to entries to see who you trade with most.')}
+  $('cpT').innerHTML=top.length?'<thead><tr><th>Counterparty</th><th class="n">Received</th><th class="n">Paid</th><th class="n">Entries</th></tr></thead><tbody>'+top.map(([k,v])=>`<tr><td>${coLink(coByKey(k)?.name||k)}</td><td class="n cr">${v.cr?fmt(v.cr):''}</td><td class="n db">${v.db?fmt(v.db):''}</td><td class="n">${v.n}</td></tr>`).join('')+'</tbody>':emptyRow(4,'No counterparties','Add counterparties to entries to see who you trade with most.')}
+
+function renderCompanies(){const p=$('coPer').value,[a,b]=range(p),q=norm($('coQ').value),kf=$('coK').value;
+  const rows=companies().map(c=>({...c,st:coStats(c.key,a,b)})).map(c=>({...c,k:c.kind||c.st.inferred})).filter(c=>(!q||c.key.includes(q))&&(!kf||c.k===kf)&&(c.saved||c.st.all.length))
+    .sort((x,y)=>(y.st.cr+y.st.db)-(x.st.cr+x.st.db)||x.name.localeCompare(y.name));
+  const R=rows.reduce((s,c)=>({cr:s.cr+c.st.cr,db:s.db+c.st.db,rec:s.rec+c.st.rec,pay:s.pay+c.st.pay}),{cr:0,db:0,rec:0,pay:0});
+  $('coSum').innerHTML=`<span><strong>${rows.length}</strong> companies</span><span>Received <strong>${fmt(R.cr)}</strong></span><span>Paid <strong>${fmt(R.db)}</strong></span><span>Still to receive <strong>${fmt(R.rec)}</strong></span><span>Still to pay <strong>${fmt(R.pay)}</strong></span>`;
+  $('coT').innerHTML=rows.length?'<thead><tr><th>Company</th><th>Kind</th><th class="n">Received (credit)</th><th class="n">Paid (debit)</th><th class="n">Net</th><th class="n">Outstanding</th><th class="n">Entries</th><th>Last entry</th><th></th></tr></thead><tbody>'+rows.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.k||'—')}</td><td class="n cr">${c.st.cr?fmt(c.st.cr):''}</td><td class="n db">${c.st.db?fmt(c.st.db):''}</td><td class="n">${fmt(c.st.net)}</td><td class="n">${c.st.rec?`<span class="sub">to receive</span> ${fmt(c.st.rec)}`:''}${c.st.rec&&c.st.pay?'<br>':''}${c.st.pay?`<span class="sub">to pay</span> ${fmt(c.st.pay)}`:''}</td><td class="n">${c.st.n}</td><td>${esc(nice(c.st.last))}</td><td class="acts"><button type="button" class="small" data-co="${esc(c.key)}">View group</button></td></tr>`).join('')+'</tbody>'
+    :emptyRow(9,'No companies yet','Type a company name in the Counterparty box of any credit or debit, or add one above. Entries with the same name are grouped here automatically.');
+  renderCoDetail()}
+function renderCoDetail(){const box=$('coDetail'),c=S.coSel&&coByKey(S.coSel);if(!c){box.hidden=true;box.innerHTML='';return}
+  const p=$('coPer').value,[a,b]=range(p),st=coStats(c.key,a,b);let run=0;
+  const rows=[...st.list].sort((x,y)=>x.date.localeCompare(y.date)||x.createdAt-y.createdAt).map(e=>{if(counts(e)&&e.status!=='pending'&&e.type!=='transfer')run+=e.type==='credit'?e.cents:-e.cents;return{...e,run}}).reverse();
+  const names=[...new Set(st.all.map(e=>e.party.trim()))].filter(n=>n!==c.name);
+  box.hidden=false;box.innerHTML=`<header><div><h3>${esc(c.name)}</h3><div class="sub">${esc(c.kind||st.inferred||'Company')} · ${esc(p==='all'?'All time':periodLabel(p,a,b))}${c.note?' · '+esc(c.note):''}</div>${names.length?`<div class="sub">Also written as: ${names.map(esc).join(', ')}</div>`:''}</div>
+    <div class="btns">${S.canWrite?`<button type="button" class="small go" data-a="coNew" data-t="credit">+ Credit</button><button type="button" class="small" data-a="coNew" data-t="debit" style="color:var(--red)">+ Debit</button>`:''}<button type="button" class="small" data-a="coStmt">Export statement</button>${S.isAdmin?'<button type="button" class="small" data-a="coEdit">Rename / merge</button>':''}<button type="button" class="small ghost" data-a="coClose">Close</button></div></header>
+    <div class="big3"><div class="pos"><span>Received from them</span><div class="num">${esc(fmt(st.cr))}</div></div><div class="neg"><span>Paid to them</span><div class="num">${esc(fmt(st.db))}</div></div><div><span>Outstanding</span><div class="num" style="font-size:20px">${st.rec?'To receive '+esc(fmt(st.rec)):''}${st.rec&&st.pay?'<br>':''}${st.pay?'To pay '+esc(fmt(st.pay)):''}${!st.rec&&!st.pay?'Nothing open':''}</div></div></div>
+    <div class="scroll"><table class="stack">${rows.length?head.replace('>Balance<','>Running net<')+'<tbody>'+rows.map(rowHtml).join('')+'</tbody>':emptyRow(9,'No entries in this period','Choose a longer period above.')}</table></div>`}
+function openCo(k){S.coSel=k;go('companies');renderCompanies();requestAnimationFrame(()=>$('coDetail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}))}
+function editCo(){const c=coByKey(S.coSel);if(!c)return;S.forceMerge=false;
+  openSmall('Rename or merge company',[{id:'xName',label:'Company name',value:c.name},{id:'xKind',label:'Kind',type:'select',opts:KINDS,value:c.kind||coStats(c.key).inferred||'Customer'},{id:'xNote',label:'Note (optional)',value:c.note}],async()=>{
+    const n=$('xName').value.trim().replace(/\s+/g,' ');if(!norm(n))return'Enter a company name.';const nk=norm(n);
+    const target=nk!==c.key?coByKey(nk):null;
+    if(target&&!S.forceMerge){S.forceMerge=true;return`“${target.name}” already exists. Press Save again to merge both into one group named “${target.name}”.`}
+    const finalName=target?target.name:n;const ents=[...S.entries.values()].filter(e=>norm(e.party)===c.key&&e.party!==finalName);
+    $('adlg').close();
+    const d={name:finalName,kind:$('xKind').value,note:$('xNote').value.trim().slice(0,120)};
+    if(target){if(target.id)S.coDocs.set(target.id,{...S.coDocs.get(target.id),kind:target.kind||d.kind});else{const id=slug(nk)+'-'+rid().slice(-4);S.coDocs.set(id,d);await write('companies/'+id,d)}if(c.id){S.coDocs.delete(c.id);await del('companies/'+c.id)}}
+    else{const id=c.id||slug(nk)+'-'+rid().slice(-4);S.coDocs.set(id,d);await write('companies/'+id,d)}
+    let k=0;for(const e of ents){const x={...e,party:finalName,updatedAt:Date.now(),updatedBy:S.me};S.entries.set(x.id,x);if(await write('entries/'+x.id,x))k++}
+    await logAudit('company',finalName,target?`merged “${c.name}” into “${finalName}” · ${k} entries moved`:c.name!==finalName?`renamed “${c.name}” → “${finalName}” · ${k} entries updated`:`details updated`);
+    S.coSel=nk;renderAll();toast(target?`Merged into ${finalName}`:'Company saved')})}
+function coCsvRows(){const rows=[['Company','Kind','Received (credit)','Paid (debit)','Net','To receive','To pay','Entries','Last entry']];for(const c of companies()){const st=coStats(c.key);if(!c.saved&&!st.all.length)continue;rows.push([c.name,c.kind||st.inferred,dec(st.cr),dec(st.db),dec(st.net),dec(st.rec),dec(st.pay),st.n,st.last])}return toCsv(rows)}
+$('coCsv').addEventListener('click',()=>download(`companies-${today()}.csv`,coCsvRows()));
+for(const id of['coQ','coK','coPer'])$(id).addEventListener(id==='coQ'?'input':'change',renderCompanies);
+$('coForm').addEventListener('submit',async ev=>{ev.preventDefault();const n=$('coName2').value.trim().replace(/\s+/g,' ');if(!norm(n))return toast('Enter a company name');
+  const ex=coByKey(norm(n));if(ex){toast(`“${ex.name}” already exists`);return openCo(ex.key)}
+  const id=slug(norm(n))+'-'+rid().slice(-4);const d={name:n,kind:$('coKind2').value,note:'',createdBy:S.me,at:Date.now()};S.coDocs.set(id,d);$('coForm').reset();renderAll();
+  if(await write('companies/'+id,d))await logAudit('company',n,'added');toast(`“${n}” added`)});
 
 function renderAccounts(){$('accCards').innerHTML=accounts().map(a=>{const bal=accBalance(a.id);const n=[...S.entries.values()].filter(e=>counts(e)&&(e.account===a.id||e.toAccount===a.id));const pend=n.filter(e=>e.status==='pending'&&e.type!=='transfer'&&e.account===a.id).reduce((s,e)=>s+(e.type==='credit'?e.cents:-e.cents),0);
   return`<article class="card"><h3><span>${esc(a.name)}</span><span class="sub">${esc(a.kind||'')}</span></h3><div class="net" style="color:${bal<0?'var(--red)':'inherit'}">${esc(money(bal))}</div><dl class="kv"><dt>Opening balance</dt><dd>${fmt(a.openingCents||0)}</dd><dt>Pending</dt><dd>${fmt(pend)}</dd><dt>After pending</dt><dd>${fmt(bal+pend)}</dd><dt>Entries</dt><dd>${n.length}</dd></dl><div class="btns"><button type="button" class="small" data-acc="${esc(a.id)}">Transactions</button>${S.isAdmin?`<button type="button" class="small" data-a="editAcc" data-id="${esc(a.id)}">Edit</button>`:''}</div></article>`}).join('')}
@@ -556,7 +644,7 @@ function renderSections(){const all=[...S.entries.values()];const[ma,mb]=range('
   $('secCards').innerHTML=sections().map(s=>{const l=all.filter(e=>e.section===s.name),T=totals(l),M=totals(l.filter(e=>e.date>=ma&&e.date<=mb));const p=s.budgetCents?M.db/s.budgetCents:0;
     return`<article class="card"><h3><span>${esc(s.name)}</span><span class="sub">${l.filter(counts).length} entries</span></h3><div class="net" style="color:${T.net<0?'var(--red)':T.net>0?'var(--green)':'inherit'}">${esc(money(T.net))}</div><dl class="kv"><dt>Credit, all time</dt><dd>${fmt(T.cr)}</dd><dt>Debit, all time</dt><dd>${fmt(T.db)}</dd><dt>Spent this month</dt><dd>${fmt(M.db)}</dd><dt>Monthly budget</dt><dd>${s.budgetCents?fmt(s.budgetCents):'—'}</dd></dl>${s.budgetCents?`<div class="meter ${p>1?'over':p>.85?'near':''}"><i style="width:${Math.min(100,p*100)}%"></i></div>`:''}<div class="btns"><button type="button" class="small" data-sec="${esc(s.name)}" data-per="all">Transactions</button>${S.isAdmin?`<button type="button" class="small" data-a="editSec" data-id="${esc(s.id)}">Edit</button>`:''}</div></article>`}).join('')}
 
-const ACT={create:'Created',edit:'Edited',void:'Voided',restore:'Restored',approve:'Approved',reject:'Rejected',paid:'Marked paid',settings:'Changed settings',account:'Account',section:'Section',import:'Imported'};
+const ACT={company:'Company',create:'Created',edit:'Edited',void:'Voided',restore:'Restored',approve:'Approved',reject:'Rejected',paid:'Marked paid',settings:'Changed settings',account:'Account',section:'Section',import:'Imported'};
 function renderAudit(){const q=$('aq').value.trim().toLowerCase();const l=[...S.audit].sort((a,b)=>b.at-a.at).filter(a=>!q||[ACT[a.action]||a.action,a.ref,a.detail,who(a.by)].join(' ').toLowerCase().includes(q));
   $('audit').innerHTML=l.length?l.slice(0,S.auditLimit).map(a=>`<li><span class="sub">${esc(stamp(a.at))}</span><span><span class="act">${esc(ACT[a.action]||a.action)}</span> <span class="ref">${esc(a.ref)}</span> by ${esc(who(a.by))}${a.detail?`<div class="sub">${esc(a.detail)}</div>`:''}</span></li>`).join(''):'<li class="empty" style="display:block"><b>No activity</b>Changes to the ledger will be recorded here.</li>';
   $('auditMore').hidden=l.length<=S.auditLimit}
@@ -566,12 +654,13 @@ function renderSelects(){const sn=secNames(),ac=accounts();
   fill('fSec','<option value="">All sections</option>',sn.map(s=>[s,s]));fill('impSec','',sn.map(s=>[s,s]));
   fill('fAcc','<option value="">All accounts</option>',ac.map(a=>[a.id,a.name]));fill('impAcc','',ac.map(a=>[a.id,a.name]));
   if(!$('dlg').open){fill('eSec','',sn.map(s=>[s,s]));fill('eAcc','',ac.map(a=>[a.id,a.name]));fill('eTo','',ac.map(a=>[a.id,a.name]))}
-  $('parties').innerHTML=[...new Set([...S.entries.values()].map(e=>e.party).filter(Boolean))].sort().map(p=>`<option value="${esc(p)}">`).join('')}
+  const cos=companies();fill('fCo','<option value="">All companies</option>',cos.map(c=>[c.key,c.name]));
+  $('parties').innerHTML=cos.map(c=>`<option value="${esc(c.name)}">`).join('')}
 
 function fillSettings(){if(document.activeElement?.closest?.('#setForm'))return;const s=S.settings;$('sName').value=s.name||'';$('sCur').value=s.currency||'USD';$('sTax').value=s.taxRate||'';$('sLimit').value=s.approvalLimitCents?dec(s.approvalLimitCents):'';$('sLock').value=s.lockDate||''}
 
 function renderAll(){renderSelects();renderHero();const v=view();
-  ({dashboard:renderDashboard,transactions:renderTx,bills:renderBills,approvals:renderApprovals,reports:renderReports,accounts:renderAccounts,sections:renderSections,audit:renderAudit,settings:fillSettings})[v]?.();
+  ({dashboard:renderDashboard,transactions:renderTx,companies:renderCompanies,bills:renderBills,approvals:renderApprovals,reports:renderReports,accounts:renderAccounts,sections:renderSections,audit:renderAudit,settings:fillSettings})[v]?.();
   $('newBtn').hidden=$('upBtn').hidden=!S.canWrite;$('roNote').hidden=S.canWrite;
   $('accForm').hidden=$('secForm').hidden=!S.isAdmin;
   $('setForm').querySelectorAll('input,select,button').forEach(x=>x.disabled=!S.isAdmin);
@@ -583,14 +672,14 @@ function renderAll(){renderSelects();renderHero();const v=view();
 let nameBusy=false;async function resolveNames(){if(!S.user||nameBusy)return;const ids=[...new Set([...S.audit.map(a=>a.by),...[...S.entries.values()].flatMap(e=>[e.createdBy,e.updatedBy,e.approvedBy])])].filter(i=>i&&i!=='local'&&!(i in S.names));if(!ids.length)return;nameBusy=true;try{const ps=await S.user.profiles(ids);for(const i of ids)S.names[i]=ps?.[i]?.name||''}catch{for(const i of ids)S.names[i]=''}nameBusy=false;const v=view();if(v==='audit')renderAudit();if(v==='approvals')renderApprovals()}
 
 /* routing */
-const VIEWS=['dashboard','transactions','bills','approvals','reports','accounts','sections','audit','settings'];
+const VIEWS=['dashboard','transactions','companies','bills','approvals','reports','accounts','sections','audit','settings'];
 const view=()=>VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'dashboard';
 function route(){const v=view();document.querySelectorAll('section[data-view]').forEach(s=>s.classList.toggle('on',s.dataset.view===v));document.querySelectorAll('aside nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});renderAll()}
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 const go=v=>{if(location.hash==='#'+v)route();else location.hash=v};
 
 /* entry dialog */
-function setType(t){S.type=t;document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));const tr=t==='transfer';$('nonTr').hidden=tr;$('lTo').hidden=!tr;$('lAccT').textContent=tr?'From account':'Account';syncDue()}
+function setType(t){S.type=t;document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));const tr=t==='transfer';$('nonTr').hidden=tr;if($('coHint'))coHint();$('lTo').hidden=!tr;$('lAccT').textContent=tr?'From account':'Account';syncDue()}
 document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>setType(b.dataset.t)));
 function syncDue(){$('lDue').hidden=S.type==='transfer'||$('eStat').value!=='pending'}
 $('eStat').addEventListener('change',syncDue);
@@ -606,18 +695,21 @@ function openEntry(id,copy){renderSelects();const e=id&&S.entries.get(id);const 
     $('eHist').textContent=copy?'':`Created ${stamp(e.createdAt)} by ${who(e.createdBy)}`+(e.updatedAt&&e.updatedAt!==e.createdAt?` · edited ${stamp(e.updatedAt)} by ${who(e.updatedBy)}`:'')+(e.approvedBy?` · ${e.approval==='rejected'?'rejected':'approved'} by ${who(e.approvedBy)}`:'')+(e.void?` · voided${e.voidReason?': '+e.voidReason:''}`:'')+(locked(e.date)?' · in a locked period':'')}
   else{setType(prefs.type==='credit'?'credit':'debit');$('eDate').value=today();if(prefs.acc&&accounts().some(a=>a.id===prefs.acc))$('eAcc').value=prefs.acc;if(prefs.meth)$('eMeth').value=prefs.meth;if(prefs.sec&&secNames().includes(prefs.sec))$('eSec').value=prefs.sec;$('dh').textContent='New entry';$('eHist').textContent=''}
   S.file=e&&!copy?e.file||null:null;showAtt(ro);stat('');$('drop').hidden=ro&&!S.file;$('pickFile').hidden=ro;$('dropHint').hidden=ro;
-  $('eVoid').hidden=!e||!!copy||ro;$('eVoid').textContent='Void';$('eDup').hidden=!e||!!copy||!S.canWrite;
+  coHint();$('eVoid').hidden=!e||!!copy||ro;$('eVoid').textContent='Void';$('eDup').hidden=!e||!!copy||!S.canWrite;
   if(e&&!copy&&S.canWrite&&!locked(e.date)&&(e.void||e.approval==='rejected')){$('eVoid').hidden=false;$('eVoid').textContent='Restore'}
   $('eSave').hidden=ro;$('ef').querySelectorAll('input,select,.seg button,#calcTax').forEach(x=>x.disabled=ro);syncDue();
   $('dlg').showModal();if(!ro)$('eAmt').focus()}
 $('newBtn').addEventListener('click',()=>openEntry(null));
 $('dClose').addEventListener('click',()=>$('dlg').close());
 $('eDup').addEventListener('click',()=>{const id=S.editing;$('dlg').close();openEntry(id,true)});
+function coHint(){const v=$('eParty').value.trim(),h=$('coHint');if(!v||S.type==='transfer'){h.hidden=true;return}const c=coByKey(norm(v));
+  if(c){const n=coStats(c.key).n;h.textContent=c.name!==v?`Will be grouped with “${c.name}” (${n} ${n===1?'entry':'entries'})`:`Existing company · ${n} ${n===1?'entry':'entries'}`;h.className='hint m'}else{h.textContent='New company — it will be added to Companies';h.className='hint'}h.hidden=false}
+$('eParty').addEventListener('input',coHint);
 for(const id of['eAmt','eDate','eParty','eDoc','eNote'])$(id).addEventListener('input',()=>{S.forceSave=false;$('eWarn').hidden=true});
 
 function findDup(e){if(e.type==='transfer')return'';for(const x of S.entries.values()){if(x.id===e.id||x.void||x.approval==='rejected')continue;
-  if(e.doc&&x.doc&&x.doc.toLowerCase()===e.doc.toLowerCase()&&(x.party||'').toLowerCase()===(e.party||'').toLowerCase())return`${x.ref} already has invoice no. “${x.doc}”${x.party?' from '+x.party:''}.`;
-  if(x.cents===e.cents&&x.date===e.date&&x.type===e.type&&(x.party||x.note||'').toLowerCase()===(e.party||e.note||'').toLowerCase())return`${x.ref} has the same amount, date and ${e.party?'counterparty':'description'}.`}return''}
+  if(e.doc&&x.doc&&x.doc.toLowerCase()===e.doc.toLowerCase()&&norm(x.party)===norm(e.party))return`${x.ref} already has invoice no. “${x.doc}”${x.party?' from '+x.party:''}.`;
+  if(x.cents===e.cents&&x.date===e.date&&x.type===e.type&&(e.party?norm(x.party)===norm(e.party):(x.note||'').toLowerCase()===(e.note||'').toLowerCase()))return`${x.ref} has the same amount, date and ${e.party?'counterparty':'description'}.`}return''}
 
 $('ef').addEventListener('submit',async ev=>{ev.preventDefault();const err=m=>{$('eErr').textContent=m;$('eErr').hidden=false};$('eErr').hidden=true;
   const c=posCents($('eAmt').value);if(!c)return err('Enter an amount greater than zero, like 1250 or 49.99 (up to 2 decimals).');
@@ -635,7 +727,7 @@ $('ef').addEventListener('submit',async ev=>{ev.preventDefault();const err=m=>{$
   if(needsAppr)approval=prev&&prev.approval==='approved'&&prev.cents>=c&&prev.type==='debit'?'approved':'awaiting';
   if(approval==='awaiting')approvedBy='';
   const e={id:prev?.id||rid(),ref:prev?.ref||mkRef(t,date),type:t,cents:c,taxCents:tr?0:tax,date,account:$('eAcc').value,toAccount:tr?$('eTo').value:'',
-    section:tr?'':($('eSec').value||'Other'),method:tr?'Transfer':$('eMeth').value,party:tr?'':$('eParty').value.trim(),doc:tr?'':$('eDoc').value.trim(),note:$('eNote').value.trim(),
+    section:tr?'':($('eSec').value||'Other'),method:tr?'Transfer':$('eMeth').value,party:tr?'':canon($('eParty').value),doc:tr?'':$('eDoc').value.trim(),note:$('eNote').value.trim(),
     status:pending?'pending':'cleared',dueDate:pending?$('eDue').value:'',paidAt:pending?'':(prev?.paidAt||''),approval,approvedBy,file:S.file?{id:S.file.id||'',name:S.file.name,kind:S.file.kind,type:S.file.type}:null,source:prev?.source||(S.file?'invoice':'manual'),
     void:false,voidReason:'',createdAt:prev?.createdAt||now,createdBy:prev?.createdBy||S.me,updatedAt:now,updatedBy:S.me};
   if(e.file&&!e.file.id)e.file=null;
@@ -648,7 +740,7 @@ $('ef').addEventListener('submit',async ev=>{ev.preventDefault();const err=m=>{$
     if(!ch.length){$('dlg').close();return}detail=ch.join('; ');if(approval==='awaiting'&&prev.approval!=='awaiting')detail+='; sent for approval'}
   else detail=`${TYPE[t]} ${money(c)}${tr?` · ${accName(e.account)} → ${accName(e.toAccount)}`:` · ${e.section} · ${accName(e.account)}`}${e.file?' · from uploaded invoice':' · entered by hand'}${approval==='awaiting'?' · sent for approval':''}`;
   Object.assign(prefs,{type:t,acc:e.account},tr?{}:{sec:e.section,meth:e.method});savePrefs();
-  $('dlg').close();if(await saveEntry(e,prev?'edit':'create',detail))toast(approval==='awaiting'?`${e.ref} saved — waiting for admin approval`:prev?`${e.ref} updated`:`${e.ref} saved`)});
+  $('dlg').close();if(e.party)ensureCompany(e.party,e.type);if(await saveEntry(e,prev?'edit':'create',detail))toast(approval==='awaiting'?`${e.ref} saved — waiting for admin approval`:prev?`${e.ref} updated`:`${e.ref} saved`)});
 
 $('eVoid').addEventListener('click',async()=>{const e=S.entries.get(S.editing);if(!e)return;
   if(e.void||e.approval==='rejected'){$('dlg').close();const n={...e,void:false,voidReason:'',approval:e.approval==='rejected'?(S.isAdmin?'approved':'awaiting'):e.approval,updatedAt:Date.now(),updatedBy:S.me};if(await saveEntry(n,'restore',money(n.cents)))toast(`${n.ref} restored`);return}
@@ -681,19 +773,24 @@ $('secForm').addEventListener('submit',async ev=>{ev.preventDefault();const n=$(
   if(await write('sections/'+id,d))await logAudit('section',n,`created${b?' · budget '+money(b):''}`);toast(`Section “${n}” added`)});
 
 /* clicks */
-document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-a],[data-sec],[data-acc],[data-go]');if(!b||b.closest('dialog'))return;
+document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-a],[data-sec],[data-acc],[data-go],[data-co]');if(!b||b.closest('dialog'))return;
+  if(b.dataset.co!==undefined)return openCo(b.dataset.co);
   if(b.dataset.go)return go(b.dataset.go);
-  if(b.dataset.sec!==undefined||b.dataset.acc!==undefined){renderSelects();$('fSec').value=b.dataset.sec||'';$('fAcc').value=b.dataset.acc||'';$('fType').value='';$('fStat').value='';$('q').value='';$('period').value=b.dataset.per||'all';$('customRow').hidden=true;S.limit=100;go('transactions');return}
+  if(b.dataset.sec!==undefined||b.dataset.acc!==undefined){renderSelects();$('fSec').value=b.dataset.sec||'';$('fAcc').value=b.dataset.acc||'';$('fCo').value='';$('fType').value='';$('fStat').value='';$('q').value='';$('period').value=b.dataset.per||'all';$('customRow').hidden=true;S.limit=100;go('transactions');return}
   const id=b.dataset.id,a=b.dataset.a;
   if(a==='open')return openEntry(id);
   if(a==='editAcc')return editAcc(id);
   if(a==='editSec')return editSec(id);
+  if(a==='coClose'){S.coSel='';return renderCoDetail()}
+  if(a==='coEdit')return editCo();
+  if(a==='coNew'){const c=coByKey(S.coSel);openEntry(null);setType(b.dataset.t);if(c){$('eParty').value=c.name;coHint()}$('eAmt').focus();return}
+  if(a==='coStmt'){const c=coByKey(S.coSel);if(!c)return;const[pa,pb]=range($('coPer').value);return download(`statement-${slug(c.name)}-${today()}.csv`,entriesCsv(coStats(c.key,pa,pb).list.sort((x,y)=>x.date.localeCompare(y.date))))}
   const e=S.entries.get(id);if(!e)return;
   if(a==='paid'){if(locked(e.date))return toast('This entry is in a locked period');const n={...e,status:'cleared',paidAt:today(),updatedAt:Date.now(),updatedBy:S.me};if(await saveEntry(n,'paid',`${money(n.cents)} on ${nice(today())}`))toast(`${n.ref} marked ${n.type==='credit'?'received':'paid'}`)}
   if((a==='approve'||a==='reject')&&S.isAdmin){const n={...e,approval:a==='approve'?'approved':'rejected',approvedBy:S.me,updatedAt:Date.now(),updatedBy:S.me};if(await saveEntry(n,a,money(n.cents)))toast(`${n.ref} ${a==='approve'?'approved':'rejected'}`)}});
 
 const syncCustom=()=>{$('customRow').hidden=$('period').value!=='custom'};
-for(const id of['q','period','fAcc','fSec','fType','fStat','from','to'])$(id).addEventListener(id==='q'?'input':'change',()=>{syncCustom();S.limit=100;renderTx()});
+for(const id of['q','period','fAcc','fCo','fSec','fType','fStat','from','to'])$(id).addEventListener(id==='q'?'input':'change',()=>{syncCustom();S.limit=100;renderTx()});
 for(const id of['rPeriod','rFrom','rTo'])$(id).addEventListener('change',renderReports);
 $('aq').addEventListener('input',()=>{S.auditLimit=100;renderAudit()});
 $('loadMore').addEventListener('click',()=>{S.limit+=100;renderTx()});
@@ -814,7 +911,7 @@ Return ONLY a JSON object with these keys:
     const tx=posCents(String(r?.tax??'').replace(/[^\d.]/g,''));if(tx&&(!c||tx<c))$('eTax').value=dec(tx);
     if(/^\d{4}-\d{2}-\d{2}$/.test(r?.date||''))$('eDate').value=r.date;else notes.push('date not found');
     if(r?.paid===false){$('eStat').value='pending';if(/^\d{4}-\d{2}-\d{2}$/.test(r?.due_date||''))$('eDue').value=r.due_date}else $('eStat').value='cleared';syncDue();
-    if(r?.counterparty)$('eParty').value=String(r.counterparty).slice(0,80);
+    if(r?.counterparty){$('eParty').value=canon(String(r.counterparty).slice(0,80));coHint()}
     if(r?.invoice_number)$('eDoc').value=String(r.invoice_number).slice(0,40);
     if(r?.description)$('eNote').value=String(r.description).slice(0,160);
     if(secs.includes(r?.section))$('eSec').value=r.section;
@@ -830,7 +927,7 @@ $('dlg').addEventListener('close',()=>{readCtl?.abort();$('eSave').disabled=fals
 let tT;function toast(m){$('tMsg').textContent=m;$('toast').classList.add('on');clearTimeout(tT);tT=setTimeout(()=>$('toast').classList.remove('on'),4000)}
 
 /* boot */
-function bootLocal(msg){const d=local.load();S.me='local';S.entries=new Map((d?.entries||[]).map(e=>[e.id,e]));S.audit=d?.audit||[];S.secDocs=new Map(d?.secs||[]);S.accDocs=new Map(d?.accs||[]);S.settings={...S.settings,...d?.settings};$('sync').textContent=msg;fillSettings();renderAll()}
+function bootLocal(msg){const d=local.load();S.me='local';S.entries=new Map((d?.entries||[]).map(e=>[e.id,e]));S.audit=d?.audit||[];S.secDocs=new Map(d?.secs||[]);S.accDocs=new Map(d?.accs||[]);S.coDocs=new Map(d?.cos||[]);S.settings={...S.settings,...d?.settings};$('sync').textContent=msg;fillSettings();renderAll()}
 route();
 (async()=>{
   let db=null,user=null;
@@ -846,6 +943,7 @@ route();
     $('sync').textContent=s.metadata?.fromCache?'Syncing with the company ledger…':'Live — shared with your team. Every change is saved and logged.';renderAll()},fail);
   db.collection('audit').onSnapshot(s=>{S.audit=s.docs.map(d=>({...d.data(),id:d.id}));if(view()==='audit')renderAudit();resolveNames()},()=>{});
   db.collection('sections').onSnapshot(s=>{S.secDocs=new Map(s.docs.map(d=>[d.id,d.data()]));renderAll()},()=>{});
+  db.collection('companies').onSnapshot(s=>{S.coDocs=new Map(s.docs.map(d=>[d.id,d.data()]));renderAll()},()=>{});
   db.collection('accounts').onSnapshot(s=>{S.accDocs=new Map(s.docs.map(d=>[d.id,d.data()]));renderAll()},()=>{});
   db.doc('settings/main').onSnapshot(s=>{if(s.exists){const v=s.data();S.settings={name:v.name||'',currency:v.currency||'USD',taxRate:Number(v.taxRate)||0,approvalLimitCents:v.approvalLimitCents||0,lockDate:v.lockDate||''}}fillSettings();renderAll()},()=>{});
 })();
