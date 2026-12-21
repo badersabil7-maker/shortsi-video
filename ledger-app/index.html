@@ -4,46 +4,52 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Company ledger</title>
-<meta name="claude:search" content="A shared company ledger app for recording credits (money in) and debits (money out). Team members type entries by hand or upload an invoice photo or PDF that Claude reads to fill in the entry, with amount, date, section, counterparty, payment method and reference; see the balance, monthly totals and a breakdown by section; void entries instead of deleting them; and review a full audit trail of who changed what. Clean white bookkeeping layout with a green balance band, like an accounting cash book or expense tracker.">
+<meta name="claude:search" content="A shared company bookkeeping app for recording credits (money in) and debits (money out) across bank and cash accounts. Team members type entries by hand or upload an invoice photo or PDF that Claude reads to fill in the entry; entries carry sections, VAT, counterparties, due dates and attachments. It has approvals for large payments, payables and receivables, profit and loss reports, section budgets, month-end locking, bank CSV import, an audit trail and CSV export. A clean sidebar accounting layout with a green cash band, like a small-business accounting or cash book app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#eef5f1);--mute:light-dark(#5b6168,#9fb2a8);--line:light-dark(#e4e7ea,#1d3328);--mist:light-dark(#eafaf2,#0d2419);--card:light-dark(#fff,#0b1c14);--green:light-dark(#00a862,#2fd08a);--band:light-dark(#00a862,#00814b);--red:light-dark(#d12c2c,#ff7b7b);--amber:light-dark(#a86400,#ffc069);--bar:light-dark(#0b0b10,#0b0b10)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#eef5f1);--mute:light-dark(#5b6168,#9fb2a8);--line:light-dark(#e4e7ea,#1d3328);--mist:light-dark(#eafaf2,#0d2419);--card:light-dark(#fff,#0b1c14);--green:light-dark(#00a862,#2fd08a);--band:light-dark(#00a862,#00814b);--red:light-dark(#d12c2c,#ff7b7b);--amber:light-dark(#a86400,#ffc069);--side:#0b0b10}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0}
+html,body{margin:0;height:100%}
 [hidden]{display:none!important}
-.cur{font-size:.4em;font-weight:500;margin-left:.25em;opacity:.9}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif}
-.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,4vw,env(safe-area-inset-left,0px));padding-right:max(16px,4vw,env(safe-area-inset-right,0px))}
 .scroll{overflow-x:auto}
-/* app bar */
-.bar{background:var(--bar);color:#fff}
-.bar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding-block:10px}
-.brand{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:18px;margin-right:auto;display:flex;align-items:center;gap:10px;background:none;border:0;color:#fff;padding:0;min-height:44px}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100%;background:linear-gradient(90deg,var(--side) 232px,transparent 232px)}
+aside{background:var(--side);color:#fff;padding:18px 12px;position:sticky;top:0;height:100vh;align-self:start;display:flex;flex-direction:column;gap:14px;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:17px;padding:4px 8px;color:#fff;text-decoration:none;line-height:1.2}
 .brand svg{flex:none}
-nav{display:flex;gap:4px;overflow-x:auto}
-nav a{flex:none;color:#fff;text-decoration:none;padding:10px 12px;border-radius:8px;font-size:15px;font-weight:500;opacity:.8}
-nav a[aria-current=page]{opacity:1;background:#ffffff22}
-nav a:focus-visible{outline:2px solid #2fd08a}
-.newbtn{background:#00a862;color:#fff;border:0;font-weight:600}
-/* hero */
-.hero{background:var(--band);color:#fff;padding:24px 0 28px}
-.hero h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0}
+aside nav{display:grid;gap:2px}
+aside nav a{color:#fff;text-decoration:none;padding:9px 10px;border-radius:8px;font-size:15px;opacity:.78;display:flex;justify-content:space-between;align-items:center;gap:8px}
+aside nav a[aria-current=page]{opacity:1;background:#ffffff1f}
+aside nav a:focus-visible{outline:2px solid #2fd08a}
+.badge{background:#00a862;color:#fff;border-radius:999px;font-size:12px;font-weight:600;padding:0 7px;line-height:20px}
+.badge.r{background:#d12c2c}
+.sideact{display:grid;gap:8px}
+.sideact button{width:100%}
+.me{margin-top:auto;font-size:13px;opacity:.75;padding:0 8px}
+@media(max-width:960px){.app{grid-template-columns:minmax(0,1fr);background:none}aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px max(16px,3vw)}aside nav{display:flex;overflow-x:auto;width:100%;order:3}aside nav a{flex:none}.sideact{display:flex;margin-left:auto}.sideact button{width:auto}.me{display:none}}
+.content{min-width:0}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,3.5vw);padding-right:max(16px,3.5vw)}
+.hero{background:var(--band);color:#fff;padding:22px 0 26px}
+.hero h1{font-size:clamp(28px,3.6vw,40px);line-height:1.05;margin:0}
 .sync{font-size:14px;opacity:.92;margin:6px 0 0}
-.kpis{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));gap:16px;margin-top:20px;align-items:end}
-.kpis span{display:block;font-size:14px;opacity:.92}
-.kpis .num{font-size:clamp(20px,2.6vw,28px);font-weight:700;line-height:1.1;overflow-wrap:anywhere}
-.kpis .big .num{font-size:clamp(40px,6.5vw,64px)}
-@media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}.kpis .big{grid-column:1/-1}}
-main{padding:28px 0 64px}
+.kpis{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(4,minmax(0,1fr));gap:16px;margin-top:18px;align-items:end}
+.kpis span{display:block;font-size:13px;opacity:.92}
+.kpis .num{font-size:clamp(19px,2.2vw,26px);font-weight:700;line-height:1.1;overflow-wrap:anywhere}
+.kpis .big .num{font-size:clamp(34px,4.4vw,56px);white-space:nowrap;overflow-wrap:normal}
+.cur{font-size:.4em;font-weight:500;margin-left:.25em;opacity:.9}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis .big{grid-column:1/-1}}
+.pagehead{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;justify-content:space-between;padding:26px 0 14px}
+.pagehead h2{margin:0;font-size:clamp(24px,3vw,32px);line-height:1.05}
+.pagehead p{margin:4px 0 0;color:var(--mute);font-size:15px}
+main{padding-bottom:64px}
 section[data-view]{display:none}section[data-view].on{display:block}
-h2{font-size:24px;line-height:1.1;margin:0 0 14px}
 h3{font-size:18px;margin:0 0 12px}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
 @media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
-/* controls */
+.panel{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--card)}
 input,select,button,textarea{font:inherit;font-size:16px;color:var(--ink)}
 input,select,textarea{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);width:100%}
 button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px 14px;cursor:pointer}
@@ -51,201 +57,312 @@ button:disabled{opacity:.5;cursor:not-allowed}
 :focus-visible{outline:3px solid var(--green);outline-offset:2px}
 label{font-size:14px;font-weight:600;display:grid;gap:4px}
 .primary{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.go{background:#00a862;color:#fff;border-color:#00a862;font-weight:600}
+.dark{background:#ffffff14;color:#fff;border-color:#ffffff40}
 .ghost{background:none}
+.danger{color:var(--red)}
 .small{min-height:34px;padding:4px 10px;font-size:14px}
-/* month bars */
-.months{display:grid;gap:10px}
-.mrow{display:grid;grid-template-columns:5.5em minmax(0,1fr) 7.5em;gap:10px;align-items:center;font-size:14px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.rows{display:grid;gap:10px}
+.mrow{display:grid;grid-template-columns:4.5em minmax(0,1fr) 7.5em;gap:10px;align-items:center;font-size:14px}
 .mbars{display:grid;gap:3px}
 .mbars i{display:block;height:11px;border-radius:3px;min-width:2px}
-.mbars .c{background:var(--green)}.mbars .d{background:var(--red)}
+.c{background:var(--green)}.d{background:var(--red)}
 .mrow b{font-family:"Space Grotesk",sans-serif;text-align:end;white-space:nowrap}
 .key{display:flex;gap:16px;font-size:14px;color:var(--mute);margin:10px 0 0}
 .key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--green)}
-.key span.d::before{background:var(--red)}
-.srow{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;width:100%;background:none;border:0;border-radius:6px;padding:6px 4px;text-align:start;min-height:40px}
-.srow:hover{background:var(--mist)}
+.key span.d{background:none}.key span.d::before{background:var(--red)}
+.srow{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;width:100%;background:none;border:0;border-radius:6px;padding:6px 4px;text-align:start;min-height:40px;color:inherit;text-decoration:none}
+a.srow:hover,button.srow:hover{background:var(--mist)}
 .sbar{height:12px;background:var(--line);border-radius:6px;display:flex;overflow:hidden}
-.sbar i{display:block;height:100%}.sbar .c{background:var(--green)}.sbar .d{background:var(--red)}
+.sbar i{display:block;height:100%}
+.srow .tag{justify-self:start}
 .srow b{font-family:"Space Grotesk",sans-serif;white-space:nowrap}
-/* table */
-.filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(4,minmax(0,1fr));gap:10px;margin-bottom:10px;align-items:end}
-@media(max-width:900px){.filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.filters .q{grid-column:1/-1}}
+.meter{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--green)}
+.meter.over i{background:var(--red)}.meter.near i{background:var(--amber)}
+.filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(5,minmax(0,1fr));gap:10px;margin-bottom:10px;align-items:end}
+@media(max-width:1100px){.filters{grid-template-columns:repeat(3,minmax(0,1fr))}.filters .q{grid-column:1/-1}}
+@media(max-width:560px){.filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .custom{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:10px;max-width:420px}
 .sum{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px;color:var(--mute);padding:12px 0;border-top:2px solid var(--ink);align-items:center}
 .sum strong{color:var(--ink);font-family:"Space Grotesk",sans-serif}
-.sum .right{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
 table{width:100%;border-collapse:collapse;font-size:15px}
-th{text-align:start;font-size:13px;color:var(--mute);font-weight:600;padding:8px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{text-align:start;font-size:13px;color:var(--mute);font-weight:600;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 td.n,th.n{text-align:end;font-family:"Space Grotesk",sans-serif;white-space:nowrap}
 td.cr{color:var(--green);font-weight:700}td.db{color:var(--red);font-weight:700}
+tr.tot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
 .ref{font-family:"Space Grotesk",sans-serif;font-size:13px;color:var(--mute);white-space:nowrap}
 .sub{font-size:13px;color:var(--mute)}
 tr.void td{text-decoration:line-through;color:var(--mute)}
-tr.void td.acts,tr.void td:first-child{text-decoration:none}
-.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap;text-decoration:none}
-.tag.p{color:var(--amber)}.tag.v{color:var(--red)}.tag.ok{color:var(--green)}
-td.acts{white-space:nowrap}
-.empty{padding:40px 0;color:var(--mute);text-align:center}
+tr.void td.acts{text-decoration:none}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap;margin:0 4px 2px 0}
+.tag.p{color:var(--amber)}.tag.v{color:var(--red)}.tag.ok{color:var(--green)}.tag.a{color:var(--amber)}.tag.x{color:var(--mute)}
+td.acts{white-space:nowrap;text-align:end}
+.empty{padding:40px 8px;color:var(--mute);text-align:center}
 .empty b{display:block;color:var(--ink);font-size:20px;font-family:"Space Grotesk",sans-serif;margin-bottom:4px}
 .more{margin:14px auto 0;display:block}
-/* sections view */
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
-.card{border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:8px;background:var(--card)}
-.card h3{margin:0;display:flex;justify-content:space-between;gap:8px}
+.clip{color:var(--green);font-size:13px;font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:8px;background:var(--card);align-content:start}
+.card h3{margin:0;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 .card .net{font-family:"Space Grotesk",sans-serif;font-size:26px;font-weight:700;line-height:1.1}
-.card dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0;font-size:14px}
-.card dt{color:var(--mute)}.card dd{margin:0;text-align:end;font-family:"Space Grotesk",sans-serif}
-.addsec{display:flex;gap:10px;max-width:460px;margin-bottom:18px}
-/* audit */
+dl.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0;font-size:14px}
+dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;text-align:end;font-family:"Space Grotesk",sans-serif}
+.inline{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:18px}
+.inline>*{flex:1 1 160px}.inline>button{flex:0 0 auto}
 ol.audit{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
 ol.audit li{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:4px 14px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
 @media(max-width:600px){ol.audit li{grid-template-columns:minmax(0,1fr)}}
 .act{font-weight:600}
-/* dialog */
-dialog{border:0;border-radius:16px;padding:0;width:min(640px,calc(100% - 24px));background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
+.pl td:first-child{padding-left:18px}.pl tr.h td{padding-left:8px;font-weight:700;background:var(--mist)}
+.big3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:22px}
+.big3>div{border-top:3px solid var(--ink);padding-top:8px}
+.big3 span{font-size:14px;color:var(--mute)}
+.big3 .num{font-size:clamp(22px,3vw,32px);font-weight:700;line-height:1.1;overflow-wrap:anywhere}
+.big3 .pos{border-color:#00a862}.big3 .neg{border-color:#d12c2c}
+@media(max-width:600px){.big3{grid-template-columns:minmax(0,1fr)}}
+dialog{border:0;border-radius:16px;padding:0;width:min(720px,calc(100% - 24px));max-height:calc(100% - 24px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
 dialog::backdrop{background:#0b0b1080}
 .dlg{padding:20px;display:grid;gap:12px}
 .dlg header{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.dlg h2{margin:0}
-.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.seg button{border:0;border-radius:0;font-weight:600;background:var(--card)}
+.dlg h2{margin:0;font-size:24px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;font-weight:600;background:var(--card);font-size:15px;padding:8px 6px}
 .seg button[aria-pressed=true].cr{background:#00a862;color:#fff}
 .seg button[aria-pressed=true].db{background:#d12c2c;color:#fff}
+.seg button[aria-pressed=true].tr{background:var(--ink);color:var(--bg)}
+.f3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-@media(max-width:520px){.f2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.f3,.f2{grid-template-columns:minmax(0,1fr)}}
 .err{color:var(--red);font-size:14px;margin:0}
-.foot{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.warn{color:var(--amber);font-size:14px;margin:0}
+.foot{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;align-items:center}
+.foot .left{margin-right:auto;display:flex;gap:8px;flex-wrap:wrap}
 .hist{font-size:13px;color:var(--mute);margin:0}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:9;max-width:calc(100% - 32px)}
-.toast.on{display:flex}
-.toast button{background:none;color:var(--bg);border-color:var(--bg);min-height:36px}
-.drop{border:2px dashed var(--line);border-radius:12px;padding:14px;display:grid;gap:6px;text-align:center;background:var(--mist)}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:12px;display:grid;gap:6px;text-align:center;background:var(--mist)}
 .drop.over{border-color:var(--green)}
 .drop p{margin:0;font-size:14px;color:var(--mute)}
-.drop .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.att{display:flex;gap:10px;align-items:center;font-size:14px;flex-wrap:wrap}
+.att{display:flex;gap:10px;align-items:center;justify-content:center;font-size:14px;flex-wrap:wrap}
 .att a{color:var(--green);font-weight:600}
 .att img{max-height:72px;border-radius:6px;border:1px solid var(--line)}
-.status{font-size:14px;margin:0;color:var(--ink)}
-.status.warn{color:var(--amber)}
-.clip{color:var(--green);font-size:13px;font-weight:600;text-decoration:none}
-.ro{background:var(--mist);border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:14px}
-@media(max-width:700px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td.n{text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mute);font-family:Inter,sans-serif;font-weight:400;font-size:13px}.stack td:empty{display:none}}
+.status{font-size:14px;margin:0}
+.status.w{color:var(--amber)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:9;max-width:calc(100% - 32px)}
+.toast.on{display:flex}
+.note{background:var(--mist);border-radius:10px;padding:10px 14px;font-size:14px;margin:14px 0 0}
+kbd{font-family:inherit;font-size:12px;border:1px solid var(--line);border-radius:4px;padding:0 5px}
+@media(max-width:700px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td.n,.stack td.acts{text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mute);font-family:Inter,sans-serif;font-weight:400;font-size:13px}.stack td:empty{display:none}.stack td.empty{padding-inline-start:0}.stack td.empty::before{display:none}}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0]?.cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<div class="bar"><div class="wrap">
-  <a class="brand" href="#overview" style="text-decoration:none"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="6" fill="#00a862"/><path d="M7 15l4-4 3 3 5-6" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="coName">Company ledger</span></a>
+<div class="app">
+<aside>
+  <a class="brand" href="#dashboard"><svg width="28" height="28" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="6" fill="#00a862"/><path d="M7 15l4-4 3 3 5-6" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="coName">Company ledger</span></a>
+  <div class="sideact">
+    <button type="button" class="go" id="newBtn">+ New entry</button>
+    <button type="button" class="dark" id="upBtn">Upload invoice</button>
+  </div>
   <nav aria-label="Main">
-    <a href="#overview">Overview</a><a href="#ledger">Ledger</a><a href="#sections">Sections</a><a href="#audit">Audit log</a><a href="#settings">Settings</a>
+    <a href="#dashboard">Dashboard</a>
+    <a href="#transactions">Transactions</a>
+    <a href="#bills">Payables &amp; receivables <span class="badge r" id="nOver" hidden></span></a>
+    <a href="#approvals">Approvals <span class="badge" id="nAppr" hidden></span></a>
+    <a href="#reports">Reports</a>
+    <a href="#accounts">Accounts</a>
+    <a href="#sections">Sections &amp; budgets</a>
+    <a href="#audit">Audit log</a>
+    <a href="#settings">Settings</a>
   </nav>
-  <button type="button" id="upBtn" class="small" style="min-height:44px;background:#ffffff14;color:#fff;border-color:#ffffff40">Upload invoice</button>
-  <button type="button" class="newbtn" id="newBtn">+ New entry</button>
-</div></div>
+  <div class="me" id="meLine"></div>
+</aside>
 
+<div class="content">
 <div class="hero"><div class="wrap">
   <h1 id="heroTitle">Cash position</h1>
   <p class="sync" id="sync">Connecting to the company ledger…</p>
   <div class="kpis">
-    <div class="big"><span>Balance</span><div class="num" id="kBal">0.00</div></div>
-    <div><span>Credit (money in)</span><div class="num" id="kCr">0.00</div></div>
-    <div><span>Debit (money out)</span><div class="num" id="kDb">0.00</div></div>
-    <div><span>Pending</span><div class="num" id="kPend">0</div></div>
+    <div class="big"><span>Cash in all accounts</span><div class="num" id="kCash">0.00</div></div>
+    <div><span>In this month</span><div class="num" id="kIn">0.00</div></div>
+    <div><span>Out this month</span><div class="num" id="kOut">0.00</div></div>
+    <div><span>To receive</span><div class="num" id="kRec">0.00</div></div>
+    <div><span>To pay</span><div class="num" id="kPay">0.00</div></div>
   </div>
 </div></div>
 
 <main class="wrap">
-  <p class="ro" id="roNote" hidden>You have view-only access. Ask the ledger owner to make you an editor to add entries.</p>
+  <p class="note" id="roNote" hidden>You have view-only access. Ask the ledger owner to give you edit access to add entries.</p>
 
-  <section data-view="overview" aria-labelledby="ovh">
-    <h2 id="ovh" hidden>Overview</h2>
+  <section data-view="dashboard" aria-labelledby="h-dash">
+    <div class="pagehead"><div><h2 id="h-dash">Dashboard</h2><p>Your company's money at a glance.</p></div></div>
     <div class="grid2">
-      <div><h3>Last 6 months</h3><div class="months" id="months"></div><p class="key"><span>Credit</span><span class="d">Debit</span></p></div>
+      <div><h3>Last 6 months</h3><div class="rows" id="months"></div><p class="key"><span>Credit</span><span class="d">Debit</span></p></div>
+      <div><h3>Accounts</h3><div class="rows" id="dAccts"></div>
+        <h3 style="margin-top:24px">Spending vs budget, this month</h3><div class="rows" id="dBudget"></div></div>
+    </div>
+    <div class="grid2" style="margin-top:28px">
+      <div><h3>Needs attention</h3><div id="attn"></div></div>
       <div><h3>By section, this month</h3><div id="secBars"></div></div>
     </div>
-    <h3 style="margin-top:32px">Latest entries</h3>
+    <h3 style="margin-top:28px">Latest entries</h3>
     <div class="scroll"><table class="stack" id="recent"></table></div>
-    <button type="button" class="more ghost" id="seeAll">Open full ledger</button>
+    <button type="button" class="more ghost" data-go="transactions">Open all transactions</button>
   </section>
 
-  <section data-view="ledger" aria-labelledby="lh">
-    <h2 id="lh">Ledger</h2>
+  <section data-view="transactions" aria-labelledby="h-tx">
+    <div class="pagehead"><div><h2 id="h-tx">Transactions</h2><p>Every credit, debit and transfer. Press <kbd>/</kbd> to search, <kbd>N</kbd> for a new entry.</p></div>
+      <div class="btns"><button type="button" class="small" id="txCsv">Export this view (CSV)</button></div></div>
     <div class="filters">
-      <label class="q">Search<input id="q" type="search" placeholder="Reference, counterparty, note, amount"></label>
-      <label>Period<select id="period"><option value="all">All time</option><option value="tm">This month</option><option value="lm">Last month</option><option value="ty">This year</option><option value="custom">Custom range</option></select></label>
+      <label class="q">Search<input id="q" type="search" placeholder="Reference, counterparty, note, invoice no., amount"></label>
+      <label>Period<select id="period" class="per"></select></label>
+      <label>Account<select id="fAcc"></select></label>
       <label>Section<select id="fSec"></select></label>
-      <label>Type<select id="fType"><option value="">All</option><option value="credit">Credit</option><option value="debit">Debit</option></select></label>
-      <label>Status<select id="fStat"><option value="">Active</option><option value="cleared">Cleared</option><option value="pending">Pending</option><option value="void">Voided</option><option value="any">Everything</option></select></label>
+      <label>Type<select id="fType"><option value="">All</option><option value="credit">Credit</option><option value="debit">Debit</option><option value="transfer">Transfer</option></select></label>
+      <label>Status<select id="fStat"><option value="">Active</option><option value="cleared">Cleared</option><option value="pending">Pending</option><option value="awaiting">Awaiting approval</option><option value="void">Voided / rejected</option><option value="any">Everything</option></select></label>
     </div>
-    <div class="custom" id="customRow" hidden>
-      <label>From<input id="from" type="date"></label>
-      <label>To<input id="to" type="date"></label>
-    </div>
+    <div class="custom" id="customRow" hidden><label>From<input id="from" type="date"></label><label>To<input id="to" type="date"></label></div>
     <div class="sum" id="lsum"></div>
     <div class="scroll"><table class="stack" id="ltable"></table></div>
     <button type="button" class="more ghost" id="loadMore" hidden>Show more</button>
   </section>
 
-  <section data-view="sections" aria-labelledby="sch">
-    <h2 id="sch">Sections</h2>
-    <form class="addsec" id="secForm"><input id="secName" placeholder="New section name" maxlength="40" aria-label="New section name"><button class="primary" type="submit">Add</button></form>
-    <div class="cards" id="cards"></div>
+  <section data-view="bills" aria-labelledby="h-bills">
+    <div class="pagehead"><div><h2 id="h-bills">Payables &amp; receivables</h2><p>Pending entries: money you expect to receive and bills you still have to pay. Mark them paid when the money moves.</p></div></div>
+    <div class="grid2">
+      <div><h3>To receive <span class="sub" id="recTot"></span></h3><div class="scroll"><table class="stack" id="recT"></table></div></div>
+      <div><h3>To pay <span class="sub" id="payTot"></span></h3><div class="scroll"><table class="stack" id="payT"></table></div></div>
+    </div>
   </section>
 
-  <section data-view="audit" aria-labelledby="ah">
-    <h2 id="ah">Audit log</h2>
-    <p class="sub" style="margin-top:-6px">Every entry created, edited, voided or restored, with who did it and when.</p>
+  <section data-view="approvals" aria-labelledby="h-appr">
+    <div class="pagehead"><div><h2 id="h-appr">Approvals</h2><p id="apprSub"></p></div></div>
+    <div class="scroll"><table class="stack" id="apprT"></table></div>
+  </section>
+
+  <section data-view="reports" aria-labelledby="h-rep">
+    <div class="pagehead"><div><h2 id="h-rep">Reports</h2><p id="repSub"></p></div>
+      <div class="btns" style="align-items:end"><label style="min-width:200px">Period<select id="rPeriod" class="per"></select></label><button type="button" id="repCsv">Export report (CSV)</button></div></div>
+    <div class="custom" id="rCustom" hidden><label>From<input id="rFrom" type="date"></label><label>To<input id="rTo" type="date"></label></div>
+    <div class="big3" id="plTop"></div>
+    <div class="grid2">
+      <div><h3>Profit and loss</h3><div class="scroll"><table class="pl" id="plT"></table></div></div>
+      <div><h3>Tax / VAT</h3><div class="scroll"><table id="taxT"></table></div>
+        <h3 style="margin-top:24px">Account movements (cleared)</h3><div class="scroll"><table id="accMovT"></table></div>
+        <h3 style="margin-top:24px">Budget vs actual</h3><div class="scroll"><table class="stack" id="budT"></table></div></div>
+    </div>
+    <h3 style="margin-top:28px">Month by month</h3>
+    <div class="scroll"><table id="monT"></table></div>
+    <h3 style="margin-top:28px">Top counterparties</h3>
+    <div class="scroll"><table class="stack" id="cpT"></table></div>
+  </section>
+
+  <section data-view="accounts" aria-labelledby="h-acc">
+    <div class="pagehead"><div><h2 id="h-acc">Accounts</h2><p>Bank accounts, cash boxes and cards. Balance = opening balance + cleared credits − cleared debits ± transfers.</p></div></div>
+    <form class="inline" id="accForm" data-admin>
+      <label>New account name<input id="accName" maxlength="40" placeholder="e.g. Business current account"></label>
+      <label>Kind<select id="accKind"><option>Bank</option><option>Cash</option><option>Card</option><option>Mobile wallet</option><option>Other</option></select></label>
+      <label>Opening balance<input id="accOpen" inputmode="decimal" placeholder="0.00"></label>
+      <button class="primary" type="submit">Add account</button>
+    </form>
+    <div class="cards" id="accCards"></div>
+  </section>
+
+  <section data-view="sections" aria-labelledby="h-sec">
+    <div class="pagehead"><div><h2 id="h-sec">Sections &amp; budgets</h2><p>Every payment belongs to a section. Set a monthly budget to track spending against it.</p></div></div>
+    <form class="inline" id="secForm" data-admin>
+      <label>New section<input id="secName" maxlength="40" placeholder="e.g. Software"></label>
+      <label>Monthly budget (optional)<input id="secBud" inputmode="decimal" placeholder="0.00"></label>
+      <button class="primary" type="submit">Add section</button>
+    </form>
+    <div class="cards" id="secCards"></div>
+  </section>
+
+  <section data-view="audit" aria-labelledby="h-aud">
+    <div class="pagehead"><div><h2 id="h-aud">Audit log</h2><p>Every change to the ledger, who made it and when.</p></div>
+      <label style="min-width:240px">Search<input id="aq" type="search" placeholder="Reference, person, action"></label></div>
     <ol class="audit" id="audit"></ol>
     <button type="button" class="more ghost" id="auditMore" hidden>Show more</button>
   </section>
 
-  <section data-view="settings" aria-labelledby="seth">
-    <h2 id="seth">Settings</h2>
-    <form id="setForm" style="display:grid;gap:12px;max-width:460px">
-      <label>Company name<input id="sName" maxlength="60" placeholder="Your company"></label>
-      <label>Currency<select id="sCur"></select></label>
-      <p class="sub" style="margin:0">One currency for the whole ledger keeps totals exact. Amounts are stored to the cent.</p>
-      <div><button class="primary" type="submit" id="sSave">Save settings</button></div>
-      <p class="sub" id="sMsg" style="margin:0"></p>
-    </form>
-    <h3 style="margin-top:32px">Export</h3>
-    <p class="sub" style="margin-top:0">Download every entry (including voided ones) as a CSV file for Excel or your accountant.</p>
-    <div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" id="dlCsv">Download CSV</button><button type="button" id="cpCsv" class="ghost">Copy CSV</button></div>
+  <section data-view="settings" aria-labelledby="h-set">
+    <div class="pagehead"><div><h2 id="h-set">Settings</h2><p id="setSub">Only ledger admins can change these.</p></div></div>
+    <div class="grid2">
+      <form id="setForm" class="panel" style="display:grid;gap:12px">
+        <h3 style="margin:0">Company</h3>
+        <label>Company name<input id="sName" maxlength="60" placeholder="Your company"></label>
+        <div class="f2">
+          <label>Currency<select id="sCur"></select></label>
+          <label>Default VAT / tax rate %<input id="sTax" inputmode="decimal" placeholder="0"></label>
+        </div>
+        <label>Approval needed for debits above<input id="sLimit" inputmode="decimal" placeholder="0.00 = no approvals"></label>
+        <p class="sub" style="margin:-6px 0 0">Debits above this amount entered by team members wait for an admin to approve them before they count.</p>
+        <label>Books locked up to and including<input id="sLock" type="date"></label>
+        <p class="sub" style="margin:-6px 0 0">Close a month once it's reconciled: entries on or before this date can't be added, edited or voided.</p>
+        <div><button class="primary" type="submit">Save settings</button></div>
+      </form>
+      <div style="display:grid;gap:20px;align-content:start">
+        <div class="panel" style="display:grid;gap:10px">
+          <h3 style="margin:0">Export</h3>
+          <p class="sub" style="margin:0">All entries, including voided ones, with every field and who entered them. Opens in Excel or Google Sheets.</p>
+          <div class="btns"><button type="button" id="dlCsv">Download all (CSV)</button><button type="button" id="cpCsv" class="ghost">Copy CSV</button></div>
+        </div>
+        <div class="panel" style="display:grid;gap:10px" data-write>
+          <h3 style="margin:0">Import bank statement</h3>
+          <p class="sub" style="margin:0">A CSV with a date column and either an amount column (negative = money out) or separate credit and debit columns. Lines already in the ledger are skipped.</p>
+          <div class="f2"><label>Into account<select id="impAcc"></select></label><label>Section<select id="impSec"></select></label></div>
+          <label>CSV file<input type="file" id="impFile" accept=".csv,text/csv"></label>
+          <p class="status" id="impStat" hidden></p>
+          <div class="scroll"><table id="impT"></table></div>
+          <div><button type="button" class="primary" id="impGo" hidden>Import</button></div>
+        </div>
+      </div>
+    </div>
   </section>
 </main>
+</div>
+</div>
 
 <dialog id="dlg" aria-labelledby="dh">
   <form class="dlg" id="ef" novalidate>
-    <header><h2 id="dh">New entry</h2><button type="button" class="ghost small" id="dClose" aria-label="Close">Close</button></header>
+    <header><h2 id="dh">New entry</h2><button type="button" class="ghost small" id="dClose">Close</button></header>
     <div class="drop" id="drop">
-      <div class="row"><button type="button" id="pickFile">Upload invoice or receipt</button></div>
-      <p id="dropHint">Photo, scan or PDF. Claude reads it and fills in the form; you check and save. Or just type the details by hand below.</p>
+      <div><button type="button" id="pickFile">Upload invoice or receipt</button></div>
+      <p id="dropHint">Photo, scan or PDF. Claude reads it and fills in the form; you check it and save. Or type the details by hand.</p>
       <input type="file" id="file" accept="image/*,application/pdf" hidden>
       <div class="att" id="att" hidden></div>
       <p class="status" id="readStat" role="status" hidden></p>
     </div>
     <div class="seg" role="group" aria-label="Entry type">
-      <button type="button" class="cr" id="tCr" aria-pressed="false">Credit (money in)</button>
-      <button type="button" class="db" id="tDb" aria-pressed="true">Debit (money out)</button>
+      <button type="button" class="cr" data-t="credit" aria-pressed="false">Credit (in)</button>
+      <button type="button" class="db" data-t="debit" aria-pressed="true">Debit (out)</button>
+      <button type="button" class="tr" data-t="transfer" aria-pressed="false">Transfer</button>
     </div>
-    <div class="f2">
-      <label>Amount<input id="eAmt" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
+    <div class="f3">
+      <label>Amount (total)<input id="eAmt" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
       <label>Date<input id="eDate" type="date"></label>
+      <label><span id="lAccT">Account</span><select id="eAcc"></select></label>
+      <label id="lTo" hidden>To account<select id="eTo"></select></label>
+    </div>
+    <div class="f3" id="nonTr">
       <label>Section<select id="eSec"></select></label>
       <label>Payment method<select id="eMeth"></select></label>
-      <label>Counterparty<input id="eParty" list="parties" maxlength="80" placeholder="Customer, supplier or person"></label>
+      <label>Tax / VAT included<span style="display:flex;gap:6px"><input id="eTax" inputmode="decimal" placeholder="0.00"><button type="button" class="small" id="calcTax" aria-label="Work out tax from the default rate">%</button></span></label>
+      <label>Counterparty<input id="eParty" list="parties" maxlength="80" placeholder="Customer or supplier"></label>
       <label>Invoice / doc no.<input id="eDoc" maxlength="40" placeholder="Optional"></label>
+      <label>Status<select id="eStat"><option value="cleared">Paid / cleared</option><option value="pending">Pending (not paid yet)</option></select></label>
     </div>
     <datalist id="parties"></datalist>
-    <label>Description<input id="eNote" maxlength="160" placeholder="What is this payment for?"></label>
-    <label>Status<select id="eStat"><option value="cleared">Cleared (money has moved)</option><option value="pending">Pending (expected / not yet cleared)</option></select></label>
+    <div class="f2">
+      <label>Description<input id="eNote" maxlength="160" placeholder="What is this payment for?"></label>
+      <label id="lDue" hidden>Due date<input id="eDue" type="date"></label>
+    </div>
     <p class="hist" id="eHist"></p>
+    <p class="warn" id="eWarn" hidden></p>
     <p class="err" id="eErr" hidden></p>
     <div class="foot">
-      <button type="button" id="eVoid" class="ghost" hidden>Void entry</button>
+      <div class="left"><button type="button" id="eVoid" class="ghost danger" hidden>Void</button><button type="button" id="eDup" class="ghost" hidden>Duplicate</button></div>
       <button type="submit" class="primary" id="eSave">Save entry</button>
     </div>
   </form>
@@ -254,9 +371,18 @@ dialog::backdrop{background:#0b0b1080}
 <dialog id="vdlg" aria-labelledby="vh">
   <form class="dlg" id="vf">
     <h2 id="vh">Void this entry?</h2>
-    <p style="margin:0">Voided entries stay in the ledger and audit log but no longer count in any total. You can restore it later.</p>
+    <p style="margin:0">Voided entries stay in the ledger and the audit log but stop counting in every total. You can restore it later.</p>
     <label>Reason<input id="vReason" maxlength="120" placeholder="e.g. Duplicate entry"></label>
     <div class="foot"><button type="button" class="ghost" id="vCancel">Keep entry</button><button type="submit" class="primary">Void entry</button></div>
+  </form>
+</dialog>
+
+<dialog id="adlg" aria-labelledby="ah2">
+  <form class="dlg" id="af">
+    <h2 id="ah2">Edit</h2>
+    <div id="aFields" style="display:grid;gap:12px"></div>
+    <p class="err" id="aErr" hidden></p>
+    <div class="foot"><button type="button" class="ghost" id="aCancel">Cancel</button><button type="submit" class="primary">Save</button></div>
   </form>
 </dialog>
 
@@ -266,260 +392,462 @@ dialog::backdrop{background:#0b0b1080}
 {
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const DEF_SECS=['Sales','Salaries','Rent','Utilities','Suppliers','Transport','Marketing','Taxes','Bank charges','Other'];
-const METHODS=['Bank transfer','Cash','Card','Cheque','Online payment','Other'];
-const CURS=['USD','EUR','GBP','AED','SAR','QAR','KWD','PKR','INR','MAD','EGP','TRY','CAD','AUD','NGN','KES'];
-const LS='companyLedger.v1';
-const S={entries:new Map(),audit:[],secs:[],settings:{name:'',currency:'USD'},db:null,user:null,me:null,canWrite:true,names:{},type:'debit',editing:null,limit:100,auditLimit:100,live:false};
+const DEF_SECS=['Sales','Other income','Salaries','Rent','Utilities','Suppliers','Transport','Marketing','Software','Taxes','Bank charges','Other'];
+const DEF_ACCTS=[{id:'bank',name:'Bank account',kind:'Bank',openingCents:0},{id:'cash',name:'Cash',kind:'Cash',openingCents:0}];
+const METHODS=['Bank transfer','Cash','Card','Cheque','Online payment','Direct debit','Other'];
+const CURS=['USD','EUR','GBP','AED','SAR','QAR','KWD','BHD','OMR','PKR','INR','BDT','MAD','DZD','TND','EGP','TRY','NGN','KES','ZAR','CAD','AUD','CHF','JPY','CNY','MYR','IDR'];
+const LS='companyLedger.v2';
+const S={entries:new Map(),audit:[],secDocs:new Map(),accDocs:new Map(),settings:{name:'',currency:'USD',taxRate:0,approvalLimitCents:0,lockDate:''},
+  db:null,user:null,me:'local',canWrite:true,isAdmin:true,names:{},type:'debit',editing:null,limit:100,auditLimit:100,live:false,file:null,forceSave:false,forceCur:false};
 
-/* ---------- money: whole cents only, so every total is exact ---------- */
-const toCents=s=>{s=String(s).trim().replace(/[,\s]/g,'');if(!/^\d+(\.\d{0,2})?$/.test(s))return null;const[a,b='']=s.split('.');const v=Number(a)*100+Number((b+'00').slice(0,2));return Number.isSafeInteger(v)?v:null};
-const fmt=c=>{const n=c<0;c=Math.abs(c);return(n?'−':'')+Math.floor(c/100).toLocaleString('en-US')+'.'+String(c%100).padStart(2,'0')};
+/* money: whole cents only, so every total is exact */
+const toCents=s=>{s=String(s??'').trim().replace(/[,\s]/g,'');let neg=false;if(/^\(.*\)$/.test(s)){neg=true;s=s.slice(1,-1)}if(s.startsWith('-')){neg=true;s=s.slice(1)}if(!/^\d+(\.\d{0,2})?$/.test(s))return null;const[a,b='']=s.split('.');const v=Number(a)*100+Number((b+'00').slice(0,2));return Number.isSafeInteger(v)?(neg?-v:v):null};
+const posCents=s=>{const v=toCents(s);return v!==null&&v>=0?v:null};
+const fmt=c=>{c=c||0;const n=c<0;c=Math.abs(c);return(n?'−':'')+Math.floor(c/100).toLocaleString('en-US')+'.'+String(c%100).padStart(2,'0')};
+const dec=c=>{c=c||0;return(c<0?'-':'')+Math.floor(Math.abs(c)/100)+'.'+String(Math.abs(c)%100).padStart(2,'0')};
 const cur=()=>S.settings.currency||'USD';
 const money=c=>fmt(c)+' '+cur();
-/* ---------- dates: local calendar dates as YYYY-MM-DD ---------- */
+const bigMoney=c=>esc(fmt(c))+'<span class="cur">'+esc(cur())+'</span>';
+/* dates */
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>ymd(new Date());
 const pDate=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
-const nice=s=>pDate(s).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
-const stamp=ms=>new Date(ms).toLocaleString(undefined,{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const nice=s=>s?pDate(s).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'';
+const stamp=ms=>ms?new Date(ms).toLocaleString(undefined,{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
 const mLabel=k=>{const[y,m]=k.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString(undefined,{month:'short',year:'2-digit'})};
+const daysBetween=(a,b)=>Math.round((pDate(b)-pDate(a))/864e5);
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const mkRef=(type,date)=>(type==='credit'?'CR':'DB')+'-'+date.replace(/-/g,'').slice(2)+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
-const who=id=>!id?'—':id==='local'?'You (this browser)':(S.names[id]||'Team member');
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||rid();
+const mkRef=(type,date)=>({credit:'CR',debit:'DB',transfer:'TR'}[type])+'-'+date.replace(/-/g,'').slice(2)+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+const who=id=>!id?'—':id==='local'?'You':(S.names[id]||'Team member');
+const TYPE={credit:'Credit',debit:'Debit',transfer:'Transfer'};
 
-/* ---------- storage layer: shared company db, or this browser as fallback ---------- */
-const local={load(){try{return JSON.parse(localStorage.getItem(LS)||'null')}catch{return null}},save(){if(S.db)return;try{localStorage.setItem(LS,JSON.stringify({entries:[...S.entries.values()],audit:S.audit,secs:S.secs,settings:S.settings}))}catch{}}};
-async function write(path,data){if(!S.db){local.save();return true}try{await S.db.doc(path).set(data);return true}catch(e){toast(e?.code==='permission-denied'||/permission/i.test(e?.message||'')?'You do not have permission to change the ledger.':'Could not save. Check your connection and try again.');return false}}
-async function logAudit(action,e,detail){const a={id:rid(),at:Date.now(),by:S.me,action,ref:e.ref,entryId:e.id,detail};S.audit.unshift(a);await write('audit/'+a.id,a)}
-async function saveEntry(e,action,detail){S.entries.set(e.id,e);renderAll();const ok=await write('entries/'+e.id,e);if(ok)await logAudit(action,e,detail);local.save();return ok}
+/* reference data */
+function allAccounts(){const m=new Map(DEF_ACCTS.map(a=>[a.id,{...a}]));for(const[id,a]of S.accDocs)m.set(id,{...m.get(id),...a,id});return[...m.values()]}
+const accounts=()=>allAccounts().filter(a=>!a.archived);
+const accName=id=>allAccounts().find(a=>a.id===id)?.name||'Unknown account';
+function allSections(){const m=new Map(DEF_SECS.map(n=>[slug(n),{id:slug(n),name:n,budgetCents:0}]));for(const[id,s]of S.secDocs)m.set(id,{...m.get(id),...s,id});
+  const names=new Set([...m.values()].map(s=>s.name));for(const e of S.entries.values())if(e.section&&!names.has(e.section)){names.add(e.section);m.set('x-'+slug(e.section),{id:'x-'+slug(e.section),name:e.section,budgetCents:0})}
+  return[...m.values()]}
+const sections=()=>allSections().filter(s=>!s.archived);
+const secNames=()=>sections().map(s=>s.name);
 
-/* ---------- derived data ---------- */
-const active=e=>!e.void;
-function totals(list){let cr=0,db=0;for(const e of list)if(active(e))e.type==='credit'?cr+=e.cents:db+=e.cents;return{cr,db,net:cr-db}}
-function sorted(){return[...S.entries.values()].sort((a,b)=>a.date.localeCompare(b.date)||a.createdAt-b.createdAt)}
-function withRunning(){let r=0;const out=sorted().map(e=>{if(active(e))r+=e.type==='credit'?e.cents:-e.cents;return{...e,run:r}});return out.reverse()}
-function allSecs(){return[...new Set([...DEF_SECS,...S.secs,...[...S.entries.values()].map(e=>e.section)])]}
-function periodRange(){const p=$('period').value,d=new Date(),y=d.getFullYear(),m=d.getMonth();
-  if(p==='tm')return[ymd(new Date(y,m,1)),ymd(new Date(y,m+1,0))];
-  if(p==='lm')return[ymd(new Date(y,m-1,1)),ymd(new Date(y,m,0))];
-  if(p==='ty')return[y+'-01-01',y+'-12-31'];
-  if(p==='custom')return[$('from').value||'0000-01-01',$('to').value||'9999-12-31'];
-  return['0000-01-01','9999-12-31']}
+/* storage */
+const local={load(){try{return JSON.parse(localStorage.getItem(LS)||'null')}catch{return null}},
+  save(){if(S.db)return;try{localStorage.setItem(LS,JSON.stringify({entries:[...S.entries.values()],audit:S.audit,secs:[...S.secDocs],accs:[...S.accDocs],settings:S.settings}))}catch{}}};
+async function write(path,data){if(!S.db){local.save();return true}
+  try{await S.db.doc(path).set(data);return true}catch(e){toast(/permission/i.test((e?.code||'')+(e?.message||''))?'You do not have permission to make this change.':'Could not save. Check your connection and try again.');return false}}
+async function logAudit(action,ref,detail,entryId){const a={id:rid(),at:Date.now(),by:S.me,action,ref,entryId:entryId||'',detail:detail||''};S.audit.unshift(a);await write('audit/'+a.id,a);local.save()}
+async function saveEntry(e,action,detail){S.entries.set(e.id,e);renderAll();const ok=await write('entries/'+e.id,e);if(ok)await logAudit(action,e.ref,detail,e.id);return ok}
 
-/* ---------- rendering ---------- */
+/* accounting rules */
+const counts=e=>!e.void&&e.approval!=='awaiting'&&e.approval!=='rejected';
+const isPL=e=>counts(e)&&e.type!=='transfer';
+function totals(list){let cr=0,db=0,tin=0,tout=0;for(const e of list)if(isPL(e)){if(e.type==='credit'){cr+=e.cents;tin+=e.taxCents||0}else{db+=e.cents;tout+=e.taxCents||0}}return{cr,db,net:cr-db,tin,tout}}
+function accBalance(id,upTo){let b=allAccounts().find(x=>x.id===id)?.openingCents||0;
+  for(const e of S.entries.values()){if(!counts(e)||e.status==='pending'||(upTo&&e.date>upTo))continue;
+    if(e.type==='transfer'){if(e.account===id)b-=e.cents;if(e.toAccount===id)b+=e.cents}else if(e.account===id)b+=e.type==='credit'?e.cents:-e.cents}return b}
+const cashTotal=()=>allAccounts().reduce((s,a)=>s+accBalance(a.id),0);
+const locked=d=>!!S.settings.lockDate&&!!d&&d<=S.settings.lockDate;
+function sortedAsc(){return[...S.entries.values()].sort((a,b)=>a.date.localeCompare(b.date)||a.createdAt-b.createdAt)}
+function withRunning(){let r=allAccounts().reduce((s,a)=>s+(a.openingCents||0),0);const out=sortedAsc().map(e=>{if(counts(e)&&e.status!=='pending'&&e.type!=='transfer')r+=e.type==='credit'?e.cents:-e.cents;return{...e,run:r}});return out.reverse()}
+const statusOf=e=>e.void?'void':e.approval==='rejected'?'rejected':e.approval==='awaiting'?'awaiting':e.status==='pending'?'pending':'cleared';
+const isOverdue=e=>statusOf(e)==='pending'&&!!e.dueDate&&e.dueDate<today();
+
+/* periods */
+const PERIODS=[['all','All time'],['tm','This month'],['lm','Last month'],['tq','This quarter'],['lq','Last quarter'],['ty','This year'],['ly','Last year'],['custom','Custom range']];
+document.querySelectorAll('select.per').forEach(s=>s.innerHTML=PERIODS.map(([v,l])=>`<option value="${v}">${l}</option>`).join(''));
+$('rPeriod').value='tm';
+function range(p,from,to){const d=new Date(),y=d.getFullYear(),m=d.getMonth(),q=Math.floor(m/3)*3;
+  const r={tm:[new Date(y,m,1),new Date(y,m+1,0)],lm:[new Date(y,m-1,1),new Date(y,m,0)],tq:[new Date(y,q,1),new Date(y,q+3,0)],lq:[new Date(y,q-3,1),new Date(y,q,0)],ty:[new Date(y,0,1),new Date(y,11,31)],ly:[new Date(y-1,0,1),new Date(y-1,11,31)]}[p];
+  if(r)return r.map(ymd);if(p==='custom')return[from||'0000-01-01',to||'9999-12-31'];return['0000-01-01','9999-12-31']}
+const periodLabel=(p,a,b)=>p==='all'?'All time':p==='custom'?`${a.startsWith('0000')?'Start':nice(a)} – ${b.startsWith('9999')?'today':nice(b)}`:PERIODS.find(x=>x[0]===p)[1]+` (${nice(a)} – ${nice(b)})`;
+
+/* rendering helpers */
+function tags(e){const s=statusOf(e);const t={void:'<span class="tag v">Voided</span>',rejected:'<span class="tag v">Rejected</span>',awaiting:'<span class="tag a">Awaiting approval</span>',pending:`<span class="tag p">${isOverdue(e)?'Overdue':'Pending'}</span>`,cleared:'<span class="tag ok">Cleared</span>'}[s];
+  return t+(locked(e.date)?'<span class="tag x">Locked</span>':'')}
+function descHtml(e){if(e.type==='transfer')return`${esc(e.note||'Transfer')}<div class="sub">${esc(accName(e.account))} → ${esc(accName(e.toAccount))}</div>`;
+  return`${esc(e.note||e.party||'—')}${e.party&&e.note?`<div class="sub">${esc(e.party)}</div>`:''}<div class="sub">${esc(accName(e.account))} · ${esc(e.method||'')}${e.doc?' · '+esc(e.doc):''}${e.taxCents?' · tax '+fmt(e.taxCents):''}${e.dueDate&&e.status==='pending'?' · due '+esc(nice(e.dueDate)):''}</div>${e.file?.id?`<a class="clip" href="/_blob/${encodeURIComponent(e.file.id)}" target="_blank" rel="noopener">View invoice</a>`:''}`}
 const head='<thead><tr><th>Date</th><th>Reference</th><th>Description</th><th>Section</th><th class="n">Credit</th><th class="n">Debit</th><th class="n">Balance</th><th>Status</th><th></th></tr></thead>';
-function rowHtml(e){const st=e.void?'<span class="tag v">Voided</span>':e.status==='pending'?'<span class="tag p">Pending</span>':'<span class="tag ok">Cleared</span>';
-  const desc=`${esc(e.note||e.party||'—')}${e.party&&e.note?`<div class="sub">${esc(e.party)}</div>`:''}<div class="sub">${esc(e.method)}${e.doc?' · '+esc(e.doc):''}</div>${e.file?.id?`<a class="clip" href="/_blob/${encodeURIComponent(e.file.id)}" target="_blank" rel="noopener">View invoice</a>`:''}`;
-  const act=S.canWrite?(e.void?`<button type="button" class="small" data-a="restore" data-id="${esc(e.id)}">Restore</button>`:`<button type="button" class="small" data-a="edit" data-id="${esc(e.id)}">Open</button>`):`<button type="button" class="small" data-a="view" data-id="${esc(e.id)}">View</button>`;
-  return`<tr class="${e.void?'void':''}"><td>${esc(nice(e.date))}</td><td class="ref">${esc(e.ref)}</td><td>${desc}</td><td>${esc(e.section)}</td><td class="n cr">${e.type==='credit'?fmt(e.cents):''}</td><td class="n db">${e.type==='debit'?fmt(e.cents):''}</td><td class="n">${e.void?'':fmt(e.run)}</td><td>${st}</td><td class="acts">${act}</td></tr>`}
+function rowHtml(e){const tr=e.type==='transfer';
+  return`<tr class="${e.void||e.approval==='rejected'?'void':''}"><td>${esc(nice(e.date))}</td><td class="ref">${esc(e.ref)}</td><td>${descHtml(e)}</td><td>${tr?'Transfer':esc(e.section)}</td><td class="n cr">${e.type==='credit'?fmt(e.cents):''}</td><td class="n db">${e.type==='debit'?fmt(e.cents):''}${tr?`<span class="sub">${fmt(e.cents)}</span>`:''}</td><td class="n">${counts(e)&&e.status!=='pending'&&!tr?fmt(e.run):''}</td><td>${tags(e)}</td><td class="acts"><button type="button" class="small" data-a="open" data-id="${esc(e.id)}">Open</button></td></tr>`}
+const emptyRow=(cols,title,msg)=>`<tbody><tr><td class="empty" colspan="${cols}"><b>${title}</b>${msg}</td></tr></tbody>`;
 
-function renderHero(){const all=[...S.entries.values()],T=totals(all);
-  $('kBal').innerHTML=esc(fmt(T.net))+'<span class="cur">'+esc(cur())+'</span>';$('kCr').textContent=fmt(T.cr);$('kDb').textContent=fmt(T.db);
-  const pend=all.filter(e=>active(e)&&e.status==='pending');$('kPend').textContent=pend.length?`${pend.length} · ${fmt(totals(pend).net)}`:'None';
-  $('coName').textContent=S.settings.name||'Company ledger';$('heroTitle').textContent=S.settings.name?S.settings.name+' — cash position':'Cash position';document.title=(S.settings.name?S.settings.name+' ledger':'Company ledger')}
+/* views */
+function renderHero(){const all=[...S.entries.values()];const[a,b]=range('tm');const T=totals(all.filter(e=>e.date>=a&&e.date<=b));
+  $('kCash').innerHTML=bigMoney(cashTotal());$('kIn').textContent=fmt(T.cr);$('kOut').textContent=fmt(T.db);
+  const pend=all.filter(e=>statusOf(e)==='pending');$('kRec').textContent=fmt(pend.filter(e=>e.type==='credit').reduce((s,e)=>s+e.cents,0));$('kPay').textContent=fmt(pend.filter(e=>e.type==='debit').reduce((s,e)=>s+e.cents,0));
+  const n=S.settings.name;$('coName').textContent=n||'Company ledger';$('heroTitle').textContent=n?n+' — cash position':'Cash position';document.title=n?n+' ledger':'Company ledger';
+  const over=pend.filter(isOverdue).length;$('nOver').textContent=over;$('nOver').hidden=!over;
+  const aw=all.filter(e=>statusOf(e)==='awaiting').length;$('nAppr').textContent=aw;$('nAppr').hidden=!aw}
 
-function renderOverview(){const all=[...S.entries.values()];const d=new Date();
-  const months=[];for(let i=5;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);months.push(ymd(x).slice(0,7))}
+function renderDashboard(){const all=[...S.entries.values()],d=new Date();
+  const months=[];for(let i=5;i>=0;i--)months.push(ymd(new Date(d.getFullYear(),d.getMonth()-i,1)).slice(0,7));
   const mt=months.map(k=>({k,...totals(all.filter(e=>e.date.startsWith(k)))}));const mx=Math.max(1,...mt.map(m=>Math.max(m.cr,m.db)));
   $('months').innerHTML=mt.map(m=>`<div class="mrow"><span>${esc(mLabel(m.k))}</span><div class="mbars" aria-label="In ${fmt(m.cr)}, out ${fmt(m.db)}"><i class="c" style="width:${m.cr/mx*100}%"></i><i class="d" style="width:${m.db/mx*100}%"></i></div><b>${fmt(m.net)}</b></div>`).join('');
-  const k=months[5],cm=all.filter(e=>e.date.startsWith(k));
-  const per=allSecs().map(s=>({s,...totals(cm.filter(e=>e.section===s))})).filter(x=>x.cr||x.db).sort((a,b)=>(b.cr+b.db)-(a.cr+a.db));const sm=Math.max(1,...per.map(x=>x.cr+x.db));
-  $('secBars').innerHTML=per.length?per.map(x=>`<button type="button" class="srow" data-sec="${esc(x.s)}"><span>${esc(x.s)}</span><span class="sbar"><i class="c" style="width:${x.cr/sm*100}%"></i><i class="d" style="width:${x.db/sm*100}%"></i></span><b>${fmt(x.net)}</b></button>`).join(''):'<p class="sub">No entries this month yet.</p>';
+  const accs=accounts().map(a=>({...a,bal:accBalance(a.id)}));const am=Math.max(1,...accs.map(a=>Math.abs(a.bal)));
+  $('dAccts').innerHTML=accs.map(a=>`<button type="button" class="srow" data-acc="${esc(a.id)}"><span>${esc(a.name)}</span><span class="sbar"><i class="${a.bal<0?'d':'c'}" style="width:${Math.abs(a.bal)/am*100}%"></i></span><b>${fmt(a.bal)}</b></button>`).join('');
+  const[ma,mb]=range('tm');const cm=all.filter(e=>e.date>=ma&&e.date<=mb);
+  const bud=sections().filter(s=>s.budgetCents>0).map(s=>({...s,spent:totals(cm.filter(e=>e.section===s.name)).db}));
+  $('dBudget').innerHTML=bud.length?bud.map(s=>{const p=s.spent/s.budgetCents;return`<div><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px"><span>${esc(s.name)}</span><span class="num">${fmt(s.spent)} / ${fmt(s.budgetCents)}</span></div><div class="meter ${p>1?'over':p>.85?'near':''}"><i style="width:${Math.min(100,p*100)}%"></i></div></div>`}).join(''):'<p class="sub" style="margin:0">No budgets set. Add monthly budgets under Sections &amp; budgets.</p>';
+  const per=secNames().map(s=>({s,...totals(cm.filter(e=>e.section===s))})).filter(x=>x.cr||x.db).sort((a,b)=>(b.cr+b.db)-(a.cr+a.db));const sm=Math.max(1,...per.map(x=>x.cr+x.db));
+  $('secBars').innerHTML=per.length?per.map(x=>`<button type="button" class="srow" data-sec="${esc(x.s)}" data-per="tm"><span>${esc(x.s)}</span><span class="sbar"><i class="c" style="width:${x.cr/sm*100}%"></i><i class="d" style="width:${x.db/sm*100}%"></i></span><b>${fmt(x.net)}</b></button>`).join(''):'<p class="sub">No entries this month yet.</p>';
+  const items=[],sum=l=>fmt(l.reduce((s,e)=>s+e.cents,0));const over=all.filter(isOverdue),aw=all.filter(e=>statusOf(e)==='awaiting'),soon=all.filter(e=>statusOf(e)==='pending'&&e.dueDate&&!isOverdue(e)&&daysBetween(today(),e.dueDate)<=7);
+  if(aw.length)items.push(`<a href="#approvals" class="srow"><span class="tag a">${aw.length}</span><span>${aw.length===1?'payment is':'payments are'} waiting for approval</span><b>${sum(aw)}</b></a>`);
+  if(over.length)items.push(`<a href="#bills" class="srow"><span class="tag v">${over.length}</span><span>overdue ${over.length===1?'item':'items'}</span><b>${sum(over)}</b></a>`);
+  if(soon.length)items.push(`<a href="#bills" class="srow"><span class="tag p">${soon.length}</span><span>due in the next 7 days</span><b>${sum(soon)}</b></a>`);
+  for(const s of bud.filter(s=>s.spent>s.budgetCents))items.push(`<div class="srow"><span class="tag v">Budget</span><span>${esc(s.name)} is over budget by</span><b>${fmt(s.spent-s.budgetCents)}</b></div>`);
+  for(const a of accs.filter(a=>a.bal<0))items.push(`<div class="srow"><span class="tag v">Account</span><span>${esc(a.name)} is overdrawn</span><b>${fmt(a.bal)}</b></div>`);
+  $('attn').innerHTML=items.length?items.join(''):'<p class="sub" style="margin:0">All clear: no overdue bills, pending approvals or overspent budgets.</p>';
   const rec=withRunning().slice(0,8);
-  $('recent').innerHTML=rec.length?head+'<tbody>'+rec.map(rowHtml).join('')+'</tbody>':`<tbody><tr><td class="empty" colspan="9"><b>The ledger is empty</b>${S.canWrite?'Record your first credit or debit with “+ New entry”.':'Entries will appear here once your team adds them.'}</td></tr></tbody>`}
+  $('recent').innerHTML=rec.length?head+'<tbody>'+rec.map(rowHtml).join('')+'</tbody>':emptyRow(9,'The ledger is empty',S.canWrite?'Add your first entry with “+ New entry”, or upload an invoice.':'Entries will appear here once your team adds them.')}
 
-function filtered(){const[a,b]=periodRange(),sec=$('fSec').value,ty=$('fType').value,stt=$('fStat').value,q=$('q').value.trim().toLowerCase();
-  return withRunning().filter(e=>e.date>=a&&e.date<=b&&(!sec||e.section===sec)&&(!ty||e.type===ty)&&
-    (stt==='any'||(stt==='void'?e.void:!e.void&&(!stt||e.status===stt)))&&
-    (!q||[e.ref,e.note,e.party,e.doc,e.section,e.method,fmt(e.cents),(e.cents/100).toFixed(2)].join(' ').toLowerCase().includes(q)))}
-function renderLedger(){const rows=filtered(),T=totals(rows);
-  $('lsum').innerHTML=`<span><strong>${rows.length}</strong> entries</span><span>In <strong>${fmt(T.cr)}</strong></span><span>Out <strong>${fmt(T.db)}</strong></span><span>Net <strong>${esc(money(T.net))}</strong></span>`;
-  $('ltable').innerHTML=rows.length?head+'<tbody>'+rows.slice(0,S.limit).map(rowHtml).join('')+'</tbody>':`<tbody><tr><td class="empty" colspan="9"><b>No entries match</b>Try another period or clear the search.</td></tr></tbody>`;
+function txFiltered(){const[a,b]=range($('period').value,$('from').value,$('to').value),acc=$('fAcc').value,sec=$('fSec').value,ty=$('fType').value,stt=$('fStat').value,q=$('q').value.trim().toLowerCase();
+  return withRunning().filter(e=>{const s=statusOf(e);return e.date>=a&&e.date<=b&&(!acc||e.account===acc||e.toAccount===acc)&&(!sec||e.section===sec)&&(!ty||e.type===ty)&&
+    (stt==='any'||(stt==='void'?(s==='void'||s==='rejected'):stt?s===stt:(s!=='void'&&s!=='rejected')))&&
+    (!q||[e.ref,e.note,e.party,e.doc,e.section,e.method,accName(e.account),fmt(e.cents),dec(e.cents)].join(' ').toLowerCase().includes(q))})}
+function renderTx(){const rows=txFiltered(),T=totals(rows);
+  $('lsum').innerHTML=`<span><strong>${rows.length}</strong> entries</span><span>In <strong>${fmt(T.cr)}</strong></span><span>Out <strong>${fmt(T.db)}</strong></span><span>Net <strong>${esc(money(T.net))}</strong></span>${T.tin||T.tout?`<span>Tax in / out <strong>${fmt(T.tin)} / ${fmt(T.tout)}</strong></span>`:''}`;
+  $('ltable').innerHTML=rows.length?head+'<tbody>'+rows.slice(0,S.limit).map(rowHtml).join('')+'</tbody>':emptyRow(9,'No entries match','Try another period or filter, or clear the search.');
   $('loadMore').hidden=rows.length<=S.limit;$('loadMore').textContent=`Show more (${rows.length-S.limit} left)`}
 
-function renderSections(){const all=[...S.entries.values()];
-  $('cards').innerHTML=allSecs().map(s=>{const l=all.filter(e=>e.section===s),T=totals(l),last=l.filter(active).sort((a,b)=>b.date.localeCompare(a.date))[0];
-    return`<article class="card"><h3><span>${esc(s)}</span><span class="sub">${l.filter(active).length} entries</span></h3><div class="net" style="color:${T.net<0?'var(--red)':T.net>0?'var(--green)':'inherit'}">${esc(money(T.net))}</div><dl><dt>Credit</dt><dd>${fmt(T.cr)}</dd><dt>Debit</dt><dd>${fmt(T.db)}</dd><dt>Last entry</dt><dd>${last?esc(nice(last.date)):'—'}</dd></dl><button type="button" class="small" data-sec="${esc(s)}">Open in ledger</button></article>`}).join('');
-  $('secForm').hidden=!S.canWrite}
+function billTable(list,kind){if(!list.length)return emptyRow(5,'All settled',kind==='credit'?'Nothing waiting to be received.':'No unpaid bills.');
+  return'<thead><tr><th>Due</th><th>Counterparty</th><th class="n">Amount</th><th>Status</th><th></th></tr></thead><tbody>'+list.map(e=>{const dd=e.dueDate?daysBetween(today(),e.dueDate):null;
+    return`<tr><td>${e.dueDate?esc(nice(e.dueDate)):'<span class="sub">No due date</span>'}${dd!==null?`<div class="sub">${dd<0?-dd+' days overdue':dd===0?'Due today':'in '+dd+' days'}</div>`:''}</td><td>${esc(e.party||e.note||'—')}<div class="sub">${esc(e.ref)}${e.doc?' · '+esc(e.doc):''}</div></td><td class="n ${kind==='credit'?'cr':'db'}">${fmt(e.cents)}</td><td>${tags(e)}</td><td class="acts">${S.canWrite&&!locked(e.date)?`<button type="button" class="small" data-a="paid" data-id="${esc(e.id)}">Mark ${kind==='credit'?'received':'paid'}</button> `:''}<button type="button" class="small" data-a="open" data-id="${esc(e.id)}">Open</button></td></tr>`}).join('')+'</tbody>'}
+function renderBills(){const p=[...S.entries.values()].filter(e=>statusOf(e)==='pending').sort((a,b)=>(a.dueDate||'9999').localeCompare(b.dueDate||'9999'));
+  const r=p.filter(e=>e.type==='credit'),y=p.filter(e=>e.type==='debit');
+  $('recT').innerHTML=billTable(r,'credit');$('payT').innerHTML=billTable(y,'debit');
+  $('recTot').textContent=r.length?'· '+money(r.reduce((s,e)=>s+e.cents,0)):'';$('payTot').textContent=y.length?'· '+money(y.reduce((s,e)=>s+e.cents,0)):''}
 
-const ACT={create:'Created',edit:'Edited',void:'Voided',restore:'Restored'};
-function renderAudit(){const l=[...S.audit].sort((a,b)=>b.at-a.at);
-  $('audit').innerHTML=l.length?l.slice(0,S.auditLimit).map(a=>`<li><span class="sub">${esc(stamp(a.at))}</span><span><span class="act">${esc(ACT[a.action]||a.action)}</span> <span class="ref">${esc(a.ref)}</span> by ${esc(who(a.by))}${a.detail?`<div class="sub">${esc(a.detail)}</div>`:''}</span></li>`).join(''):'<li class="empty" style="display:block"><b>No activity yet</b>Changes to the ledger will be recorded here.</li>';
+function renderApprovals(){const lim=S.settings.approvalLimitCents||0;
+  $('apprSub').textContent=lim?`Debits above ${money(lim)} entered by team members need an admin's approval before they count in any total.${S.isAdmin?'':' Only admins can approve.'}`:'Approvals are off. An admin can turn them on in Settings by setting an approval limit.';
+  const l=[...S.entries.values()].filter(e=>statusOf(e)==='awaiting').sort((a,b)=>a.createdAt-b.createdAt);
+  $('apprT').innerHTML=l.length?'<thead><tr><th>Date</th><th>Entry</th><th class="n">Amount</th><th>Requested by</th><th></th></tr></thead><tbody>'+l.map(e=>`<tr><td>${esc(nice(e.date))}</td><td>${descHtml(e)}<div class="ref">${esc(e.ref)} · ${esc(e.section)}</div></td><td class="n db">${fmt(e.cents)}</td><td>${esc(who(e.createdBy))}<div class="sub">${esc(stamp(e.createdAt))}</div></td><td class="acts">${S.isAdmin?`<button type="button" class="small go" data-a="approve" data-id="${esc(e.id)}">Approve</button> <button type="button" class="small danger" data-a="reject" data-id="${esc(e.id)}">Reject</button> `:''}<button type="button" class="small" data-a="open" data-id="${esc(e.id)}">Open</button></td></tr>`).join('')+'</tbody>':emptyRow(5,'Nothing to approve','New requests will appear here.')}
+
+let lastReport=[];
+function renderReports(){const p=$('rPeriod').value;$('rCustom').hidden=p!=='custom';const[a,b]=range(p,$('rFrom').value,$('rTo').value);
+  const list=[...S.entries.values()].filter(e=>e.date>=a&&e.date<=b);const T=totals(list);
+  $('repSub').textContent=periodLabel(p,a,b)+'. Voided, rejected and unapproved entries are left out; pending entries are included.';
+  $('plTop').innerHTML=`<div class="pos"><span>Income</span><div class="num">${esc(fmt(T.cr))}</div></div><div class="neg"><span>Expenses</span><div class="num">${esc(fmt(T.db))}</div></div><div class="${T.net<0?'neg':'pos'}"><span>${T.net<0?'Net loss':'Net profit'}</span><div class="num">${bigMoney(T.net)}</div></div>`;
+  const by=t=>secNames().concat(allSections().filter(s=>s.archived).map(s=>s.name)).map(s=>({s,v:list.filter(e=>isPL(e)&&e.type===t&&e.section===s).reduce((x,e)=>x+e.cents,0)})).filter(x=>x.v).sort((x,y)=>y.v-x.v);
+  const inc=by('credit'),exp=by('debit');lastReport=[['Profit and loss','',''],['Section','Kind','Amount']];
+  const pct=v=>T.cr?` <span class="sub">${Math.round(v/T.cr*100)}% of income</span>`:'';
+  $('plT').innerHTML='<tbody><tr class="h"><td>Income</td><td></td></tr>'+(inc.map(x=>(lastReport.push([x.s,'Income',dec(x.v)]),`<tr><td>${esc(x.s)}</td><td class="n">${fmt(x.v)}</td></tr>`)).join('')||'<tr><td class="sub">None</td><td></td></tr>')+`<tr class="tot"><td>Total income</td><td class="n">${fmt(T.cr)}</td></tr>`+
+    '<tr class="h"><td>Expenses</td><td></td></tr>'+(exp.map(x=>(lastReport.push([x.s,'Expense',dec(x.v)]),`<tr><td>${esc(x.s)}${pct(x.v)}</td><td class="n">${fmt(x.v)}</td></tr>`)).join('')||'<tr><td class="sub">None</td><td></td></tr>')+`<tr class="tot"><td>Total expenses</td><td class="n">${fmt(T.db)}</td></tr><tr class="tot"><td>${T.net<0?'Net loss':'Net profit'}</td><td class="n ${T.net<0?'db':'cr'}">${esc(money(T.net))}</td></tr></tbody>`;
+  lastReport.push(['Total income','',dec(T.cr)],['Total expenses','',dec(T.db)],['Net profit (loss)','',dec(T.net)],[],['Tax','',''],['Tax collected on credits','',dec(T.tin)],['Tax paid on debits','',dec(T.tout)],['Net tax payable (refundable)','',dec(T.tin-T.tout)],[],['Account','Opening / In / Out','Closing']);
+  $('taxT').innerHTML=`<tbody><tr><td>Tax collected on credits</td><td class="n">${fmt(T.tin)}</td></tr><tr><td>Tax paid on debits</td><td class="n">${fmt(T.tout)}</td></tr><tr class="tot"><td>${T.tin-T.tout>=0?'Net tax payable':'Net tax refundable'}</td><td class="n">${esc(money(Math.abs(T.tin-T.tout)))}</td></tr></tbody>`;
+  const dayBefore=a.startsWith('0000')?null:ymd(new Date(pDate(a).getFullYear(),pDate(a).getMonth(),pDate(a).getDate()-1));
+  $('accMovT').innerHTML='<thead><tr><th>Account</th><th class="n">Opening</th><th class="n">In</th><th class="n">Out</th><th class="n">Closing</th></tr></thead><tbody>'+accounts().map(ac=>{const op=dayBefore?accBalance(ac.id,dayBefore):(ac.openingCents||0);let i=0,o=0;
+    for(const e of list){if(!counts(e)||e.status==='pending')continue;if(e.type==='transfer'){if(e.toAccount===ac.id)i+=e.cents;if(e.account===ac.id)o+=e.cents}else if(e.account===ac.id){if(e.type==='credit')i+=e.cents;else o+=e.cents}}
+    lastReport.push([ac.name,`${dec(op)} / ${dec(i)} / ${dec(o)}`,dec(op+i-o)]);return`<tr><td>${esc(ac.name)}</td><td class="n">${fmt(op)}</td><td class="n cr">${fmt(i)}</td><td class="n db">${fmt(o)}</td><td class="n"><b>${fmt(op+i-o)}</b></td></tr>`}).join('')+'</tbody>';
+  const months=new Set();if(!a.startsWith('0000')){let d=pDate(a);const end=pDate(b>today()?today():b);while(d<=end){months.add(ymd(d).slice(0,7));d=new Date(d.getFullYear(),d.getMonth()+1,1)}}else list.forEach(e=>months.add(e.date.slice(0,7)));
+  const ms=[...months].sort();const nM=Math.max(1,ms.length);
+  const bud=sections().filter(s=>s.budgetCents>0);
+  $('budT').innerHTML=bud.length?'<thead><tr><th>Section</th><th class="n">Budget</th><th class="n">Actual</th><th class="n">Difference</th></tr></thead><tbody>'+bud.map(s=>{const bg=s.budgetCents*nM,act=totals(list.filter(e=>e.section===s.name)).db;return`<tr><td>${esc(s.name)}</td><td class="n">${fmt(bg)}</td><td class="n">${fmt(act)}</td><td class="n ${act>bg?'db':'cr'}">${act>bg?'over ':'under '}${fmt(Math.abs(bg-act))}</td></tr>`}).join('')+'</tbody>':emptyRow(4,'No budgets','Set monthly budgets under Sections & budgets.');
+  $('monT').innerHTML=ms.length?'<thead><tr><th>Month</th><th class="n">Income</th><th class="n">Expenses</th><th class="n">Net</th><th class="n">Net tax</th></tr></thead><tbody>'+ms.map(k=>{const t=totals(list.filter(e=>e.date.startsWith(k)));return`<tr><td>${esc(mLabel(k))}</td><td class="n cr">${fmt(t.cr)}</td><td class="n db">${fmt(t.db)}</td><td class="n">${fmt(t.net)}</td><td class="n">${fmt(t.tin-t.tout)}</td></tr>`}).join('')+`<tr class="tot"><td>Total</td><td class="n">${fmt(T.cr)}</td><td class="n">${fmt(T.db)}</td><td class="n">${fmt(T.net)}</td><td class="n">${fmt(T.tin-T.tout)}</td></tr></tbody>`:emptyRow(5,'No data','No entries in this period.');
+  const cp=new Map();for(const e of list)if(isPL(e)&&e.party){const k=e.party.trim();const v=cp.get(k)||{cr:0,db:0,n:0};if(e.type==='credit')v.cr+=e.cents;else v.db+=e.cents;v.n++;cp.set(k,v)}
+  const top=[...cp].sort((x,y)=>(y[1].cr+y[1].db)-(x[1].cr+x[1].db)).slice(0,10);
+  $('cpT').innerHTML=top.length?'<thead><tr><th>Counterparty</th><th class="n">Received</th><th class="n">Paid</th><th class="n">Entries</th></tr></thead><tbody>'+top.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n cr">${v.cr?fmt(v.cr):''}</td><td class="n db">${v.db?fmt(v.db):''}</td><td class="n">${v.n}</td></tr>`).join('')+'</tbody>':emptyRow(4,'No counterparties','Add counterparties to entries to see who you trade with most.')}
+
+function renderAccounts(){$('accCards').innerHTML=accounts().map(a=>{const bal=accBalance(a.id);const n=[...S.entries.values()].filter(e=>counts(e)&&(e.account===a.id||e.toAccount===a.id));const pend=n.filter(e=>e.status==='pending'&&e.type!=='transfer'&&e.account===a.id).reduce((s,e)=>s+(e.type==='credit'?e.cents:-e.cents),0);
+  return`<article class="card"><h3><span>${esc(a.name)}</span><span class="sub">${esc(a.kind||'')}</span></h3><div class="net" style="color:${bal<0?'var(--red)':'inherit'}">${esc(money(bal))}</div><dl class="kv"><dt>Opening balance</dt><dd>${fmt(a.openingCents||0)}</dd><dt>Pending</dt><dd>${fmt(pend)}</dd><dt>After pending</dt><dd>${fmt(bal+pend)}</dd><dt>Entries</dt><dd>${n.length}</dd></dl><div class="btns"><button type="button" class="small" data-acc="${esc(a.id)}">Transactions</button>${S.isAdmin?`<button type="button" class="small" data-a="editAcc" data-id="${esc(a.id)}">Edit</button>`:''}</div></article>`}).join('')}
+
+function renderSections(){const all=[...S.entries.values()];const[ma,mb]=range('tm');
+  $('secCards').innerHTML=sections().map(s=>{const l=all.filter(e=>e.section===s.name),T=totals(l),M=totals(l.filter(e=>e.date>=ma&&e.date<=mb));const p=s.budgetCents?M.db/s.budgetCents:0;
+    return`<article class="card"><h3><span>${esc(s.name)}</span><span class="sub">${l.filter(counts).length} entries</span></h3><div class="net" style="color:${T.net<0?'var(--red)':T.net>0?'var(--green)':'inherit'}">${esc(money(T.net))}</div><dl class="kv"><dt>Credit, all time</dt><dd>${fmt(T.cr)}</dd><dt>Debit, all time</dt><dd>${fmt(T.db)}</dd><dt>Spent this month</dt><dd>${fmt(M.db)}</dd><dt>Monthly budget</dt><dd>${s.budgetCents?fmt(s.budgetCents):'—'}</dd></dl>${s.budgetCents?`<div class="meter ${p>1?'over':p>.85?'near':''}"><i style="width:${Math.min(100,p*100)}%"></i></div>`:''}<div class="btns"><button type="button" class="small" data-sec="${esc(s.name)}" data-per="all">Transactions</button>${S.isAdmin?`<button type="button" class="small" data-a="editSec" data-id="${esc(s.id)}">Edit</button>`:''}</div></article>`}).join('')}
+
+const ACT={create:'Created',edit:'Edited',void:'Voided',restore:'Restored',approve:'Approved',reject:'Rejected',paid:'Marked paid',settings:'Changed settings',account:'Account',section:'Section',import:'Imported'};
+function renderAudit(){const q=$('aq').value.trim().toLowerCase();const l=[...S.audit].sort((a,b)=>b.at-a.at).filter(a=>!q||[ACT[a.action]||a.action,a.ref,a.detail,who(a.by)].join(' ').toLowerCase().includes(q));
+  $('audit').innerHTML=l.length?l.slice(0,S.auditLimit).map(a=>`<li><span class="sub">${esc(stamp(a.at))}</span><span><span class="act">${esc(ACT[a.action]||a.action)}</span> <span class="ref">${esc(a.ref)}</span> by ${esc(who(a.by))}${a.detail?`<div class="sub">${esc(a.detail)}</div>`:''}</span></li>`).join(''):'<li class="empty" style="display:block"><b>No activity</b>Changes to the ledger will be recorded here.</li>';
   $('auditMore').hidden=l.length<=S.auditLimit}
 
-function renderSelects(){const secs=allSecs();for(const[id,first]of[['fSec','<option value="">All sections</option>'],['eSec','']]){const el=$(id),v=el.value;el.innerHTML=first+secs.map(s=>`<option>${esc(s)}</option>`).join('');if(v&&[...el.options].some(o=>o.value===v))el.value=v}
+function renderSelects(){const sn=secNames(),ac=accounts();
+  const fill=(id,first,opts)=>{const el=$(id),v=el.value;el.innerHTML=first+opts.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');if(v&&[...el.options].some(o=>o.value===v))el.value=v};
+  fill('fSec','<option value="">All sections</option>',sn.map(s=>[s,s]));fill('impSec','',sn.map(s=>[s,s]));
+  fill('fAcc','<option value="">All accounts</option>',ac.map(a=>[a.id,a.name]));fill('impAcc','',ac.map(a=>[a.id,a.name]));
+  if(!$('dlg').open){fill('eSec','',sn.map(s=>[s,s]));fill('eAcc','',ac.map(a=>[a.id,a.name]));fill('eTo','',ac.map(a=>[a.id,a.name]))}
   $('parties').innerHTML=[...new Set([...S.entries.values()].map(e=>e.party).filter(Boolean))].sort().map(p=>`<option value="${esc(p)}">`).join('')}
 
-function renderAll(){renderSelects();renderHero();renderOverview();renderLedger();renderSections();renderAudit();
-  $('newBtn').hidden=!S.canWrite;$('roNote').hidden=S.canWrite;$('setForm').querySelectorAll('input,select,button').forEach(x=>x.disabled=!S.canWrite);resolveNames()}
+function fillSettings(){if(document.activeElement?.closest?.('#setForm'))return;const s=S.settings;$('sName').value=s.name||'';$('sCur').value=s.currency||'USD';$('sTax').value=s.taxRate||'';$('sLimit').value=s.approvalLimitCents?dec(s.approvalLimitCents):'';$('sLock').value=s.lockDate||''}
 
-let nameBusy=false;async function resolveNames(){if(!S.user||nameBusy)return;const ids=[...new Set([...S.audit.map(a=>a.by),...[...S.entries.values()].flatMap(e=>[e.createdBy,e.updatedBy])])].filter(i=>i&&i!=='local'&&!(i in S.names));if(!ids.length)return;nameBusy=true;try{const ps=await S.user.profiles(ids);for(const i of ids)S.names[i]=ps?.[i]?.name||'';}catch{}nameBusy=false;renderAudit()}
+function renderAll(){renderSelects();renderHero();const v=view();
+  ({dashboard:renderDashboard,transactions:renderTx,bills:renderBills,approvals:renderApprovals,reports:renderReports,accounts:renderAccounts,sections:renderSections,audit:renderAudit,settings:fillSettings})[v]?.();
+  $('newBtn').hidden=$('upBtn').hidden=!S.canWrite;$('roNote').hidden=S.canWrite;
+  $('accForm').hidden=$('secForm').hidden=!S.isAdmin;
+  $('setForm').querySelectorAll('input,select,button').forEach(x=>x.disabled=!S.isAdmin);
+  document.querySelectorAll('[data-write]').forEach(f=>f.hidden=!S.canWrite);
+  $('setSub').textContent=S.isAdmin?'Company-wide settings. Every change is recorded in the audit log.':'Only ledger admins can change these.';
+  $('meLine').textContent=S.db?`Signed in as ${S.isAdmin?'admin':S.canWrite?'team member':'viewer'}`:'Offline mode (this browser)';
+  resolveNames()}
 
-/* ---------- routing ---------- */
-const VIEWS=['overview','ledger','sections','audit','settings'];
-function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'overview';document.querySelectorAll('section[data-view]').forEach(s=>s.classList.toggle('on',s.dataset.view===v));document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
-addEventListener('hashchange',route);
-const go=v=>{location.hash=v;route()};
+let nameBusy=false;async function resolveNames(){if(!S.user||nameBusy)return;const ids=[...new Set([...S.audit.map(a=>a.by),...[...S.entries.values()].flatMap(e=>[e.createdBy,e.updatedBy,e.approvedBy])])].filter(i=>i&&i!=='local'&&!(i in S.names));if(!ids.length)return;nameBusy=true;try{const ps=await S.user.profiles(ids);for(const i of ids)S.names[i]=ps?.[i]?.name||''}catch{for(const i of ids)S.names[i]=''}nameBusy=false;const v=view();if(v==='audit')renderAudit();if(v==='approvals')renderApprovals()}
 
-/* ---------- entry dialog ---------- */
-function setType(t){S.type=t;$('tCr').setAttribute('aria-pressed',t==='credit');$('tDb').setAttribute('aria-pressed',t==='debit')}
-$('tCr').addEventListener('click',()=>setType('credit'));$('tDb').addEventListener('click',()=>setType('debit'));
+/* routing */
+const VIEWS=['dashboard','transactions','bills','approvals','reports','accounts','sections','audit','settings'];
+const view=()=>VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'dashboard';
+function route(){const v=view();document.querySelectorAll('section[data-view]').forEach(s=>s.classList.toggle('on',s.dataset.view===v));document.querySelectorAll('aside nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});renderAll()}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+const go=v=>{if(location.hash==='#'+v)route();else location.hash=v};
+
+/* entry dialog */
+function setType(t){S.type=t;document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));const tr=t==='transfer';$('nonTr').hidden=tr;$('lTo').hidden=!tr;$('lAccT').textContent=tr?'From account':'Account';syncDue()}
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>setType(b.dataset.t)));
+function syncDue(){$('lDue').hidden=S.type==='transfer'||$('eStat').value!=='pending'}
+$('eStat').addEventListener('change',syncDue);
 $('eMeth').innerHTML=METHODS.map(m=>`<option>${m}</option>`).join('');
-function openEntry(id,readOnly){const e=id&&S.entries.get(id);S.editing=e?e.id:null;$('eErr').hidden=true;
-  if(e){setType(e.type);$('eAmt').value=(e.cents/100).toFixed(2);$('eDate').value=e.date;$('eSec').value=e.section;$('eMeth').value=e.method;$('eParty').value=e.party||'';$('eDoc').value=e.doc||'';$('eNote').value=e.note||'';$('eStat').value=e.status||'cleared';
-    $('dh').textContent=(readOnly?'':'Edit ')+e.ref;$('eHist').textContent=`Created ${stamp(e.createdAt)} by ${who(e.createdBy)}`+(e.updatedAt&&e.updatedAt!==e.createdAt?` · last edited ${stamp(e.updatedAt)} by ${who(e.updatedBy)}`:'')}
-  else{$('ef').reset();setType(S.type);$('eDate').value=today();$('eStat').value='cleared';$('eMeth').value=prefs.meth||'Bank transfer';if(prefs.sec&&allSecs().includes(prefs.sec))$('eSec').value=prefs.sec;$('dh').textContent='New entry';$('eHist').textContent=''}
-  S.file=e?.file||null;showAtt(readOnly);$('readStat').hidden=true;$('drop').hidden=!!readOnly&&!S.file;$('pickFile').hidden=!!readOnly;$('dropHint').hidden=!!readOnly;
-  $('eVoid').hidden=!e||readOnly;$('eSave').hidden=!!readOnly;$('ef').querySelectorAll('input,select,.seg button').forEach(x=>x.disabled=!!readOnly);
-  $('dlg').showModal();if(!readOnly)$('eAmt').focus()}
+$('calcTax').addEventListener('click',()=>{const c=posCents($('eAmt').value),r=Number(S.settings.taxRate)||0;if(!r)return toast('Set a default tax rate in Settings first');if(!c)return toast('Enter the amount first');$('eTax').value=dec(Math.round(c*r/(100+r)))});
 const prefs={};try{Object.assign(prefs,JSON.parse(localStorage.getItem(LS+'.prefs')||'{}'))}catch{}
 const savePrefs=()=>{try{localStorage.setItem(LS+'.prefs',JSON.stringify(prefs))}catch{}};
+
+function openEntry(id,copy){renderSelects();const e=id&&S.entries.get(id);const ro=!!e&&!copy&&(!S.canWrite||locked(e.date)||e.void||e.approval==='rejected');
+  S.editing=e&&!copy?e.id:null;S.forceSave=false;$('eErr').hidden=$('eWarn').hidden=true;$('ef').reset();
+  if(e){setType(e.type);$('eAmt').value=dec(e.cents);$('eDate').value=copy?today():e.date;$('eAcc').value=e.account;if(e.toAccount)$('eTo').value=e.toAccount;if(e.section)$('eSec').value=e.section;$('eMeth').value=METHODS.includes(e.method)?e.method:'Other';$('eTax').value=e.taxCents?dec(e.taxCents):'';$('eParty').value=e.party||'';$('eDoc').value=copy?'':e.doc||'';$('eNote').value=e.note||'';$('eStat').value=copy?'cleared':e.status||'cleared';$('eDue').value=copy?'':e.dueDate||'';
+    $('dh').textContent=copy?'New entry (copy)':ro?e.ref:'Edit '+e.ref;
+    $('eHist').textContent=copy?'':`Created ${stamp(e.createdAt)} by ${who(e.createdBy)}`+(e.updatedAt&&e.updatedAt!==e.createdAt?` · edited ${stamp(e.updatedAt)} by ${who(e.updatedBy)}`:'')+(e.approvedBy?` · ${e.approval==='rejected'?'rejected':'approved'} by ${who(e.approvedBy)}`:'')+(e.void?` · voided${e.voidReason?': '+e.voidReason:''}`:'')+(locked(e.date)?' · in a locked period':'')}
+  else{setType(prefs.type==='credit'?'credit':'debit');$('eDate').value=today();if(prefs.acc&&accounts().some(a=>a.id===prefs.acc))$('eAcc').value=prefs.acc;if(prefs.meth)$('eMeth').value=prefs.meth;if(prefs.sec&&secNames().includes(prefs.sec))$('eSec').value=prefs.sec;$('dh').textContent='New entry';$('eHist').textContent=''}
+  S.file=e&&!copy?e.file||null:null;showAtt(ro);stat('');$('drop').hidden=ro&&!S.file;$('pickFile').hidden=ro;$('dropHint').hidden=ro;
+  $('eVoid').hidden=!e||!!copy||ro;$('eVoid').textContent='Void';$('eDup').hidden=!e||!!copy||!S.canWrite;
+  if(e&&!copy&&S.canWrite&&!locked(e.date)&&(e.void||e.approval==='rejected')){$('eVoid').hidden=false;$('eVoid').textContent='Restore'}
+  $('eSave').hidden=ro;$('ef').querySelectorAll('input,select,.seg button,#calcTax').forEach(x=>x.disabled=ro);syncDue();
+  $('dlg').showModal();if(!ro)$('eAmt').focus()}
 $('newBtn').addEventListener('click',()=>openEntry(null));
 $('dClose').addEventListener('click',()=>$('dlg').close());
-$('ef').addEventListener('submit',async ev=>{ev.preventDefault();const err=m=>{$('eErr').textContent=m;$('eErr').hidden=false};
-  const c=toCents($('eAmt').value);if(c===null||c<=0)return err('Enter an amount greater than zero, like 1250 or 49.99 (max 2 decimals).');
+$('eDup').addEventListener('click',()=>{const id=S.editing;$('dlg').close();openEntry(id,true)});
+for(const id of['eAmt','eDate','eParty','eDoc','eNote'])$(id).addEventListener('input',()=>{S.forceSave=false;$('eWarn').hidden=true});
+
+function findDup(e){if(e.type==='transfer')return'';for(const x of S.entries.values()){if(x.id===e.id||x.void||x.approval==='rejected')continue;
+  if(e.doc&&x.doc&&x.doc.toLowerCase()===e.doc.toLowerCase()&&(x.party||'').toLowerCase()===(e.party||'').toLowerCase())return`${x.ref} already has invoice no. “${x.doc}”${x.party?' from '+x.party:''}.`;
+  if(x.cents===e.cents&&x.date===e.date&&x.type===e.type&&(x.party||x.note||'').toLowerCase()===(e.party||e.note||'').toLowerCase())return`${x.ref} has the same amount, date and ${e.party?'counterparty':'description'}.`}return''}
+
+$('ef').addEventListener('submit',async ev=>{ev.preventDefault();const err=m=>{$('eErr').textContent=m;$('eErr').hidden=false};$('eErr').hidden=true;
+  const c=posCents($('eAmt').value);if(!c)return err('Enter an amount greater than zero, like 1250 or 49.99 (up to 2 decimals).');
   const date=$('eDate').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return err('Choose a date.');
-  if(!$('eNote').value.trim()&&!$('eParty').value.trim())return err('Add a description or a counterparty so the entry can be identified later.');
-  const prev=S.editing&&S.entries.get(S.editing),now=Date.now();
-  const e={id:prev?.id||rid(),ref:prev?.ref||mkRef(S.type,date),type:S.type,cents:c,date,section:$('eSec').value||'Other',method:$('eMeth').value,party:$('eParty').value.trim(),doc:$('eDoc').value.trim(),note:$('eNote').value.trim(),status:$('eStat').value,file:S.file||null,source:S.file?(prev?.source||'invoice'):(prev?.source||'manual'),void:false,voidReason:'',createdAt:prev?.createdAt||now,createdBy:prev?.createdBy||S.me,updatedAt:now,updatedBy:S.me};
+  const prev=S.editing&&S.entries.get(S.editing);
+  if(locked(date)||(prev&&locked(prev.date)))return err(`The books are locked up to ${nice(S.settings.lockDate)}. Choose a later date or ask an admin to unlock the period.`);
+  const t=S.type,tr=t==='transfer';
+  if(!$('eAcc').value)return err('Choose an account.');
+  if(tr&&$('eAcc').value===$('eTo').value)return err('Choose two different accounts for a transfer.');
+  let tax=0;if(!tr&&$('eTax').value.trim()){tax=posCents($('eTax').value);if(tax===null)return err('Tax must be an amount like 12.50.');if(tax>c)return err('Tax cannot be more than the total amount.')}
+  if(!tr&&!$('eNote').value.trim()&&!$('eParty').value.trim())return err('Add a description or a counterparty so the entry can be identified later.');
+  const now=Date.now(),pending=!tr&&$('eStat').value==='pending';
+  const lim=S.settings.approvalLimitCents||0,needsAppr=t==='debit'&&lim>0&&c>lim&&!S.isAdmin;
+  let approval='approved',approvedBy=prev?.approvedBy||'';
+  if(needsAppr)approval=prev&&prev.approval==='approved'&&prev.cents>=c&&prev.type==='debit'?'approved':'awaiting';
+  if(approval==='awaiting')approvedBy='';
+  const e={id:prev?.id||rid(),ref:prev?.ref||mkRef(t,date),type:t,cents:c,taxCents:tr?0:tax,date,account:$('eAcc').value,toAccount:tr?$('eTo').value:'',
+    section:tr?'':($('eSec').value||'Other'),method:tr?'Transfer':$('eMeth').value,party:tr?'':$('eParty').value.trim(),doc:tr?'':$('eDoc').value.trim(),note:$('eNote').value.trim(),
+    status:pending?'pending':'cleared',dueDate:pending?$('eDue').value:'',paidAt:pending?'':(prev?.paidAt||''),approval,approvedBy,file:S.file?{id:S.file.id||'',name:S.file.name,kind:S.file.kind,type:S.file.type}:null,source:prev?.source||(S.file?'invoice':'manual'),
+    void:false,voidReason:'',createdAt:prev?.createdAt||now,createdBy:prev?.createdBy||S.me,updatedAt:now,updatedBy:S.me};
+  if(e.file&&!e.file.id)e.file=null;
+  if(!S.forceSave){const d=findDup(e);if(d){$('eWarn').textContent='Possible duplicate: '+d+' Press Save again to save it anyway.';$('eWarn').hidden=false;S.forceSave=true;return}}
   let detail='';
-  if(prev){const ch=[];const L={type:'type',cents:'amount',date:'date',section:'section',method:'method',party:'counterparty',doc:'doc no.',note:'description',status:'status'};
+  if(prev){const ch=[];const L={type:'type',cents:'amount',taxCents:'tax',date:'date',account:'account',toAccount:'to account',section:'section',method:'method',party:'counterparty',doc:'doc no.',note:'description',status:'status',dueDate:'due date'};
+    const show=(k,v)=>k==='cents'||k==='taxCents'?fmt(v||0):k==='account'||k==='toAccount'?(v?accName(v):'—'):(v||'—');
     if((prev.file?.id||'')!==(e.file?.id||''))ch.push(e.file?'invoice attached':'invoice removed');
-    for(const k in L)if(prev[k]!==e[k])ch.push(k==='cents'?`amount ${fmt(prev.cents)} → ${fmt(e.cents)}`:`${L[k]} “${prev[k]||'—'}” → “${e[k]||'—'}”`);
-    if(!ch.length){$('dlg').close();return}detail=ch.join('; ')}
-  else detail=`${e.type==='credit'?'Credit':'Debit'} ${money(e.cents)} · ${e.section}${e.file?' · from uploaded invoice':' · entered by hand'}`;
-  prefs.sec=e.section;prefs.meth=e.method;savePrefs();
-  $('dlg').close();const ok=await saveEntry(e,prev?'edit':'create',detail);if(ok)toast(prev?`${e.ref} updated`:`${e.ref} saved`)});
-$('eVoid').addEventListener('click',()=>{$('vReason').value='';$('vdlg').showModal();$('vReason').focus()});
+    for(const k in L)if(String(prev[k]||'')!==String(e[k]||''))ch.push(`${L[k]} ${show(k,prev[k])} → ${show(k,e[k])}`);
+    if(!ch.length){$('dlg').close();return}detail=ch.join('; ');if(approval==='awaiting'&&prev.approval!=='awaiting')detail+='; sent for approval'}
+  else detail=`${TYPE[t]} ${money(c)}${tr?` · ${accName(e.account)} → ${accName(e.toAccount)}`:` · ${e.section} · ${accName(e.account)}`}${e.file?' · from uploaded invoice':' · entered by hand'}${approval==='awaiting'?' · sent for approval':''}`;
+  Object.assign(prefs,{type:t,acc:e.account},tr?{}:{sec:e.section,meth:e.method});savePrefs();
+  $('dlg').close();if(await saveEntry(e,prev?'edit':'create',detail))toast(approval==='awaiting'?`${e.ref} saved — waiting for admin approval`:prev?`${e.ref} updated`:`${e.ref} saved`)});
+
+$('eVoid').addEventListener('click',async()=>{const e=S.entries.get(S.editing);if(!e)return;
+  if(e.void||e.approval==='rejected'){$('dlg').close();const n={...e,void:false,voidReason:'',approval:e.approval==='rejected'?(S.isAdmin?'approved':'awaiting'):e.approval,updatedAt:Date.now(),updatedBy:S.me};if(await saveEntry(n,'restore',money(n.cents)))toast(`${n.ref} restored`);return}
+  $('vReason').value='';$('vdlg').showModal();$('vReason').focus()});
 $('vCancel').addEventListener('click',()=>$('vdlg').close());
-$('vf').addEventListener('submit',async ev=>{ev.preventDefault();const prev=S.entries.get(S.editing);if(!prev)return;const r=$('vReason').value.trim();
-  const e={...prev,void:true,voidReason:r,updatedAt:Date.now(),updatedBy:S.me};$('vdlg').close();$('dlg').close();
+$('vf').addEventListener('submit',async ev=>{ev.preventDefault();const p=S.entries.get(S.editing);if(!p)return;const r=$('vReason').value.trim();
+  const e={...p,void:true,voidReason:r,updatedAt:Date.now(),updatedBy:S.me};$('vdlg').close();$('dlg').close();
   if(await saveEntry(e,'void',`${money(e.cents)}${r?' · reason: '+r:''}`))toast(`${e.ref} voided`)});
 
-/* ---------- list actions & filters ---------- */
-document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-a],[data-sec]');if(!b)return;
-  if(b.dataset.sec!==undefined){$('fSec').value=b.dataset.sec;$('period').value=b.closest('#secBars')?'tm':'all';syncCustom();S.limit=100;go('ledger');renderLedger();return}
+/* small edit dialog */
+let aSubmit=null;
+function openSmall(title,fields,onSave){$('ah2').textContent=title;$('aErr').hidden=true;$('aFields').innerHTML=fields.map(f=>f.type==='check'?`<label style="display:flex;gap:10px;align-items:center;font-weight:500"><input type="checkbox" id="${f.id}" style="width:22px;min-height:22px"${f.value?' checked':''}>${esc(f.label)}</label>`:`<label>${esc(f.label)}${f.type==='select'?`<select id="${f.id}">${f.opts.map(o=>`<option${o===f.value?' selected':''}>${esc(o)}</option>`).join('')}</select>`:`<input id="${f.id}" value="${esc(f.value??'')}" ${f.num?'inputmode="decimal"':''} maxlength="60">`}</label>`).join('');aSubmit=onSave;$('adlg').showModal()}
+$('aCancel').addEventListener('click',()=>$('adlg').close());
+$('af').addEventListener('submit',async ev=>{ev.preventDefault();const m=await aSubmit?.();if(typeof m==='string'){$('aErr').textContent=m;$('aErr').hidden=false}else $('adlg').close()});
+function editAcc(id){const a=allAccounts().find(x=>x.id===id);if(!a)return;openSmall('Edit account',[{id:'xName',label:'Name',value:a.name},{id:'xKind',label:'Kind',type:'select',opts:['Bank','Cash','Card','Mobile wallet','Other'],value:a.kind},{id:'xOpen',label:'Opening balance',value:dec(a.openingCents||0),num:1},{id:'xArch',label:'Archive this account (its entries stay in the ledger)',type:'check',value:a.archived}],async()=>{
+  const n=$('xName').value.trim(),o=toCents($('xOpen').value);if(!n)return'Enter a name.';if(o===null)return'Opening balance must be an amount like 1500.00 (negative allowed).';
+  if(allAccounts().some(x=>x.id!==id&&x.name.toLowerCase()===n.toLowerCase()))return'Another account has that name.';
+  const d={name:n,kind:$('xKind').value,openingCents:o,archived:$('xArch').checked};S.accDocs.set(id,d);$('adlg').close();renderAll();if(await write('accounts/'+id,d))await logAudit('account',n,`opening ${money(o)}${d.archived?' · archived':''}`);toast('Account saved')})}
+function editSec(id){const s=allSections().find(x=>x.id===id);if(!s)return;openSmall('Edit section',[{id:'xName',label:'Name',value:s.name},{id:'xBud',label:'Monthly budget (0 = none)',value:dec(s.budgetCents||0),num:1},{id:'xArch',label:'Archive (hide from new entries; existing entries keep it)',type:'check',value:s.archived}],async()=>{
+  const n=$('xName').value.trim(),b=posCents($('xBud').value||'0');if(!n)return'Enter a name.';if(b===null)return'Budget must be an amount like 2500.00.';
+  if(n!==s.name&&[...S.entries.values()].some(e=>e.section===s.name))return'This section already has entries, so it can’t be renamed. Archive it and create a new one instead.';
+  if(n!==s.name&&allSections().some(x=>x.name.toLowerCase()===n.toLowerCase()))return'Another section has that name.';
+  const d={name:n,budgetCents:b,archived:$('xArch').checked};const docId=id.startsWith('x-')?id.slice(2):id;S.secDocs.set(docId,d);$('adlg').close();renderAll();if(await write('sections/'+docId,d))await logAudit('section',n,`budget ${money(b)}${d.archived?' · archived':''}`);toast('Section saved')})}
+
+$('accForm').addEventListener('submit',async ev=>{ev.preventDefault();const n=$('accName').value.trim();if(!n)return toast('Enter an account name');const o=$('accOpen').value.trim()?toCents($('accOpen').value):0;if(o===null)return toast('Opening balance must be an amount like 1500.00');
+  if(allAccounts().some(a=>a.name.toLowerCase()===n.toLowerCase()))return toast('That account already exists');const id=slug(n)+'-'+rid().slice(-4);const d={name:n,kind:$('accKind').value,openingCents:o,archived:false};S.accDocs.set(id,d);$('accForm').reset();renderAll();
+  if(await write('accounts/'+id,d))await logAudit('account',n,`created · opening ${money(o)}`);toast(`Account “${n}” added`)});
+$('secForm').addEventListener('submit',async ev=>{ev.preventDefault();const n=$('secName').value.trim();if(!n)return toast('Enter a section name');const b=$('secBud').value.trim()?posCents($('secBud').value):0;if(b===null)return toast('Budget must be an amount like 2500.00');
+  if(allSections().some(s=>s.name.toLowerCase()===n.toLowerCase()))return toast('That section already exists');const id=slug(n);const d={name:n,budgetCents:b,archived:false};S.secDocs.set(id,d);$('secForm').reset();renderAll();
+  if(await write('sections/'+id,d))await logAudit('section',n,`created${b?' · budget '+money(b):''}`);toast(`Section “${n}” added`)});
+
+/* clicks */
+document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-a],[data-sec],[data-acc],[data-go]');if(!b||b.closest('dialog'))return;
+  if(b.dataset.go)return go(b.dataset.go);
+  if(b.dataset.sec!==undefined||b.dataset.acc!==undefined){renderSelects();$('fSec').value=b.dataset.sec||'';$('fAcc').value=b.dataset.acc||'';$('fType').value='';$('fStat').value='';$('q').value='';$('period').value=b.dataset.per||'all';$('customRow').hidden=true;S.limit=100;go('transactions');return}
   const id=b.dataset.id,a=b.dataset.a;
-  if(a==='edit')openEntry(id);else if(a==='view')openEntry(id,true);
-  else if(a==='restore'){const p=S.entries.get(id);if(!p)return;const e={...p,void:false,voidReason:'',updatedAt:Date.now(),updatedBy:S.me};if(await saveEntry(e,'restore',money(e.cents)))toast(`${e.ref} restored`)}});
+  if(a==='open')return openEntry(id);
+  if(a==='editAcc')return editAcc(id);
+  if(a==='editSec')return editSec(id);
+  const e=S.entries.get(id);if(!e)return;
+  if(a==='paid'){if(locked(e.date))return toast('This entry is in a locked period');const n={...e,status:'cleared',paidAt:today(),updatedAt:Date.now(),updatedBy:S.me};if(await saveEntry(n,'paid',`${money(n.cents)} on ${nice(today())}`))toast(`${n.ref} marked ${n.type==='credit'?'received':'paid'}`)}
+  if((a==='approve'||a==='reject')&&S.isAdmin){const n={...e,approval:a==='approve'?'approved':'rejected',approvedBy:S.me,updatedAt:Date.now(),updatedBy:S.me};if(await saveEntry(n,a,money(n.cents)))toast(`${n.ref} ${a==='approve'?'approved':'rejected'}`)}});
+
 const syncCustom=()=>{$('customRow').hidden=$('period').value!=='custom'};
-for(const id of['q','period','fSec','fType','fStat','from','to'])$(id).addEventListener(id==='q'?'input':'change',()=>{syncCustom();S.limit=100;renderLedger()});
-$('loadMore').addEventListener('click',()=>{S.limit+=100;renderLedger()});
+for(const id of['q','period','fAcc','fSec','fType','fStat','from','to'])$(id).addEventListener(id==='q'?'input':'change',()=>{syncCustom();S.limit=100;renderTx()});
+for(const id of['rPeriod','rFrom','rTo'])$(id).addEventListener('change',renderReports);
+$('aq').addEventListener('input',()=>{S.auditLimit=100;renderAudit()});
+$('loadMore').addEventListener('click',()=>{S.limit+=100;renderTx()});
 $('auditMore').addEventListener('click',()=>{S.auditLimit+=100;renderAudit()});
-$('seeAll').addEventListener('click',()=>go('ledger'));
+addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea,dialog')||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='/'){e.preventDefault();go('transactions');setTimeout(()=>$('q').focus(),0)}
+  else if((e.key==='n'||e.key==='N')&&S.canWrite){e.preventDefault();openEntry(null)}});
 
-/* ---------- sections & settings ---------- */
-$('secForm').addEventListener('submit',async ev=>{ev.preventDefault();const n=$('secName').value.trim();if(!n)return;if(allSecs().some(s=>s.toLowerCase()===n.toLowerCase()))return toast('That section already exists');S.secs.push(n);$('secName').value='';renderAll();await write('sections/'+rid(),{name:n,createdBy:S.me,at:Date.now()});local.save();toast(`Section “${n}” added`)});
+/* settings */
 $('sCur').innerHTML=CURS.map(c=>`<option>${c}</option>`).join('');
-function fillSettings(){if(document.activeElement?.closest?.('#setForm'))return;$('sName').value=S.settings.name||'';$('sCur').value=S.settings.currency||'USD'}
-$('setForm').addEventListener('submit',async ev=>{ev.preventDefault();S.settings={name:$('sName').value.trim(),currency:$('sCur').value};renderAll();if(await write('settings/main',{...S.settings,updatedBy:S.me,updatedAt:Date.now()})){local.save();$('sMsg').textContent='Saved.';toast('Settings saved')}});
+$('setForm').addEventListener('submit',async ev=>{ev.preventDefault();if(!S.isAdmin)return;
+  const tax=Number(($('sTax').value||'0').replace(',','.'));if(!(tax>=0&&tax<100))return toast('Tax rate must be between 0 and 99.99');
+  const lim=$('sLimit').value.trim()?posCents($('sLimit').value):0;if(lim===null)return toast('Approval limit must be an amount like 5000.00');
+  const n={name:$('sName').value.trim(),currency:$('sCur').value,taxRate:Math.round(tax*100)/100,approvalLimitCents:lim,lockDate:$('sLock').value||''};
+  const LB={name:'company name',currency:'currency',taxRate:'tax rate',approvalLimitCents:'approval limit',lockDate:'locked up to'};
+  const ch=[];for(const k in LB)if(String(S.settings[k]??'')!==String(n[k]??''))ch.push(`${LB[k]} → ${k==='approvalLimitCents'?(n[k]?money(n[k]):'off'):k==='taxRate'?n[k]+'%':n[k]||'—'}`);
+  if(!ch.length)return toast('Nothing changed');
+  if(S.entries.size&&n.currency!==S.settings.currency&&!S.forceCur){S.forceCur=true;return toast('Changing currency relabels every amount (it does not convert them). Press Save again to confirm.')}
+  S.forceCur=false;S.settings=n;renderAll();if(await write('settings/main',{...n,updatedBy:S.me,updatedAt:Date.now()})){await logAudit('settings','Settings',ch.join('; '));toast('Settings saved')}});
 
-/* ---------- export ---------- */
-function csv(){const q=v=>{v=String(v??'');return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-  const rows=[['Date','Reference','Type','Amount','Currency','Section','Counterparty','Description','Method','Doc no.','Entered via','Invoice file','Status','Voided','Void reason','Running balance','Created','Created by','Last edited','Edited by']];
-  for(const e of withRunning().reverse())rows.push([e.date,e.ref,e.type==='credit'?'Credit':'Debit',(e.type==='credit'?'':'-')+(e.cents/100).toFixed(2),cur(),e.section,e.party,e.note,e.method,e.doc,e.source==='invoice'?'Invoice upload':'By hand',e.file?.id?location.origin+'/_blob/'+e.file.id:'',e.status,e.void?'Yes':'No',e.voidReason,(e.run/100).toFixed(2),stamp(e.createdAt),who(e.createdBy),e.updatedAt?stamp(e.updatedAt):'',who(e.updatedBy)]);
-  return rows.map(r=>r.map(q).join(',')).join('\n')}
-$('dlCsv').addEventListener('click',async()=>{let dl=null;try{dl=await window.claude?.use?.('downloads')}catch{}
-  if(!dl){toast('Download is not available here — use Copy CSV instead');return}
-  try{await dl.save({filename:`ledger-${today()}.csv`,data:csv()})}catch{toast('Download was cancelled')}});
-$('cpCsv').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(csv());toast('CSV copied — paste it into Excel or Sheets')}catch{toast('Copy was blocked by the browser')}});
+/* CSV */
+const csvCell=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v)&&!/^-?\d+(\.\d+)?$/.test(v))v="'"+v;return/[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+const toCsv=rows=>'\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
+function entriesCsv(list){const rows=[['Date','Reference','Type','Amount','Signed amount','Tax','Currency','Account','To account','Section','Counterparty','Description','Method','Doc no.','Status','Due date','Paid on','Approval','Voided','Void reason','Entered via','Invoice file','Created','Created by','Last edited','Edited by']];
+  for(const e of list)rows.push([e.date,e.ref,TYPE[e.type],dec(e.cents),e.type==='transfer'?'0.00':dec(e.type==='credit'?e.cents:-e.cents),dec(e.taxCents||0),cur(),accName(e.account),e.toAccount?accName(e.toAccount):'',e.section,e.party,e.note,e.method,e.doc,e.status,e.dueDate,e.paidAt,e.approval||'approved',e.void?'Yes':'No',e.voidReason,e.source==='invoice'?'Invoice upload':e.source==='import'?'Bank import':'By hand',e.file?.id?location.origin+'/_blob/'+e.file.id:'',stamp(e.createdAt),who(e.createdBy),stamp(e.updatedAt),who(e.updatedBy)]);
+  return toCsv(rows)}
+async function download(name,data){let dl=null;try{dl=await window.claude?.use?.('downloads')}catch{}
+  if(dl){try{await dl.save({filename:name,data});return}catch{return toast('Download was cancelled')}}
+  try{await navigator.clipboard.writeText(data);toast('Download isn’t available here, so the CSV was copied — paste it into Excel or Sheets')}catch{toast('Download isn’t available here')}}
+$('dlCsv').addEventListener('click',()=>download(`ledger-${today()}.csv`,entriesCsv(sortedAsc())));
+$('cpCsv').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(entriesCsv(sortedAsc()));toast('CSV copied — paste it into Excel or Sheets')}catch{toast('Copy was blocked by the browser')}});
+$('txCsv').addEventListener('click',()=>download(`transactions-${today()}.csv`,entriesCsv(txFiltered().reverse())));
+$('repCsv').addEventListener('click',()=>{const p=$('rPeriod').value,[a,b]=range(p,$('rFrom').value,$('rTo').value);download(`report-${a.startsWith('0000')?'start':a}-to-${b.startsWith('9999')?today():b}.csv`,toCsv([[S.settings.name||'Company','Financial report',periodLabel(p,a,b),cur()],[],...lastReport]))});
+addEventListener('claude:export',ev=>ev.detail.setRows('#ltable',withRunning().map(e=>({Date:e.date,Reference:e.ref,Type:TYPE[e.type],Amount:dec(e.cents),Tax:dec(e.taxCents||0),Currency:cur(),Account:accName(e.account),Section:e.section,Counterparty:e.party,Description:e.note,Status:statusOf(e)}))));
 
-addEventListener('claude:export',ev=>ev.detail.setRows('#ltable',withRunning().map(e=>({Date:e.date,Reference:e.ref,Type:e.type==='credit'?'Credit':'Debit',Amount:(e.cents/100).toFixed(2),Currency:cur(),Section:e.section,Counterparty:e.party,Description:e.note,Method:e.method,Status:e.void?'Voided':e.status,'Running balance':(e.run/100).toFixed(2)}))));
+/* bank statement import */
+function parseCsv(t){t=t.replace(/^\ufeff/,'');const first=t.split('\n')[0];const d=(first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?';':',';const rows=[];let r=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===d){r.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;r.push(f);rows.push(r);r=[];f=''}else f+=c}
+  if(f||r.length){r.push(f);rows.push(r)}return rows.filter(x=>x.some(v=>v.trim()))}
+function normDate(s){s=String(s||'').trim();let m;if(m=s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/))return`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+  if(m=s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})/)){let[,a,b,y]=m;if(y.length===2)y='20'+y;let dd=+a,mm=+b;if(mm>12&&dd<=12)[dd,mm]=[mm,dd];if(mm>12||dd>31||!mm||!dd)return'';return`${y}-${String(mm).padStart(2,'0')}-${String(dd).padStart(2,'0')}`}return''}
+const amt=s=>{s=String(s||'').replace(/[^\d.,()\-]/g,'');if(/,\d{1,2}$/.test(s)&&!/\.\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');return toCents(s)};
+let impRows=[];
+$('impFile').addEventListener('change',async ev=>{const f=ev.target.files[0];impRows=[];$('impGo').hidden=true;$('impT').innerHTML='';if(!f)return;
+  const st=m=>{$('impStat').textContent=m;$('impStat').hidden=false};
+  const rows=parseCsv(await f.text());if(rows.length<2)return st('That file has no rows.');
+  const h=rows[0].map(x=>x.trim().toLowerCase());const col=re=>h.findIndex(x=>re.test(x));
+  const iD=col(/date/),iDesc=col(/desc|narr|detail|memo|particular|payee|reference|name/),iCr=col(/credit|deposit|paid in|money in/),iDb=col(/debit|withdraw|paid out|money out/),iAmt=col(/amount|value|sum/);
+  if(iD<0||(iAmt<0&&iCr<0&&iDb<0))return st('Could not find a date column and an amount (or credit/debit) column in the header row.');
+  const acc=$('impAcc').value;const existing=new Set([...S.entries.values()].filter(e=>!e.void).map(e=>e.date+'|'+e.cents+'|'+e.type+'|'+e.account));let skipped=0,bad=0,lockedN=0;
+  for(const r of rows.slice(1)){const date=normDate(r[iD]);let c=null,type='';
+    if(iCr>=0||iDb>=0){const cr=iCr>=0?amt(r[iCr]):null,db=iDb>=0?amt(r[iDb]):null;if(cr){c=Math.abs(cr);type='credit'}else if(db){c=Math.abs(db);type='debit'}}
+    if(!type&&iAmt>=0){const v=amt(r[iAmt]);if(v){c=Math.abs(v);type=v<0?'debit':'credit'}}
+    if(!date||!c){bad++;continue}if(locked(date)){lockedN++;continue}
+    const k=date+'|'+c+'|'+type+'|'+acc;if(existing.has(k)){skipped++;continue}existing.add(k);
+    impRows.push({date,cents:c,type,note:(iDesc>=0?r[iDesc]||'':'').trim().slice(0,160)})}
+  st(`${impRows.length} new ${impRows.length===1?'line':'lines'} ready to import${skipped?` · ${skipped} already in the ledger`:''}${bad?` · ${bad} without a date or amount`:''}${lockedN?` · ${lockedN} in the locked period`:''}.`);
+  $('impT').innerHTML=impRows.length?'<thead><tr><th>Date</th><th>Description</th><th class="n">Amount</th></tr></thead><tbody>'+impRows.slice(0,8).map(r=>`<tr><td>${esc(nice(r.date))}</td><td>${esc(r.note)}</td><td class="n ${r.type==='credit'?'cr':'db'}">${r.type==='credit'?'+':'−'}${fmt(r.cents)}</td></tr>`).join('')+(impRows.length>8?`<tr><td colspan="3" class="sub">…and ${impRows.length-8} more</td></tr>`:'')+'</tbody>':'';
+  $('impGo').hidden=!impRows.length;$('impGo').textContent=`Import ${impRows.length} ${impRows.length===1?'line':'lines'}`});
+$('impGo').addEventListener('click',async()=>{const acc=$('impAcc').value,sec=$('impSec').value,now=Date.now();$('impGo').disabled=true;let n=0;
+  for(const r of impRows){const e={id:rid(),ref:mkRef(r.type,r.date),type:r.type,cents:r.cents,taxCents:0,date:r.date,account:acc,toAccount:'',section:sec,method:'Bank transfer',party:'',doc:'',note:r.note||'Bank statement line',status:'cleared',dueDate:'',paidAt:'',approval:'approved',approvedBy:'',file:null,source:'import',void:false,voidReason:'',createdAt:now+n,createdBy:S.me,updatedAt:now+n,updatedBy:S.me};
+    S.entries.set(e.id,e);if(await write('entries/'+e.id,e))n++;else S.entries.delete(e.id)}
+  await logAudit('import','Bank statement',`${n} lines into ${accName(acc)} · section ${sec}`);
+  impRows=[];$('impT').innerHTML='';$('impGo').hidden=true;$('impGo').disabled=false;$('impFile').value='';$('impStat').textContent=`Imported ${n} lines. Review them under Transactions and change sections where needed.`;renderAll();toast(`Imported ${n} lines`)});
 
-let tT;function toast(m){$('tMsg').textContent=m;$('toast').classList.add('on');clearTimeout(tT);tT=setTimeout(()=>$('toast').classList.remove('on'),3500)}
-
-/* ---------- invoice upload + reading ---------- */
-S.file=null;let readCtl=null;
-function showAtt(readOnly){const a=$('att');if(!S.file){a.hidden=true;a.innerHTML='';return}a.hidden=false;
+/* invoice upload + reading */
+let readCtl=null;
+function showAtt(ro){const a=$('att');if(!S.file){a.hidden=true;a.innerHTML='';return}a.hidden=false;
   const u=S.file.id?'/_blob/'+encodeURIComponent(S.file.id):S.file.local||'';
-  a.innerHTML=`${S.file.kind==='image'&&u?`<img src="${esc(u)}" alt="Invoice preview">`:''}<span>${esc(S.file.name)}</span>${S.file.id?`<a href="${esc(u)}" target="_blank" rel="noopener">Open</a>`:'<span class="sub">(not stored — upload unavailable here)</span>'}${readOnly?'':'<button type="button" class="small ghost" id="rmFile">Remove</button>'}`;
+  a.innerHTML=`${S.file.kind==='image'&&u?`<img src="${esc(u)}" alt="Invoice preview">`:''}<span>${esc(S.file.name)}</span>${S.file.id?`<a href="${esc(u)}" target="_blank" rel="noopener">Open</a>`:'<span class="sub">(not stored — it won’t be attached)</span>'}${ro?'':'<button type="button" class="small ghost" id="rmFile">Remove</button>'}`;
   $('rmFile')?.addEventListener('click',()=>{S.file=null;showAtt()})}
-function stat(m,warn){const r=$('readStat');r.textContent=m;r.hidden=!m;r.classList.toggle('warn',!!warn)}
+function stat(m,w){const r=$('readStat');r.textContent=m;r.hidden=!m;r.classList.toggle('w',!!w)}
 $('pickFile').addEventListener('click',()=>$('file').click());
 $('upBtn').addEventListener('click',()=>{openEntry(null);$('file').click()});
 $('file').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)handleFile(f)});
-const dz=$('drop');
-dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});
-dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
-dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');const f=e.dataTransfer.files[0];if(f)handleFile(f)});
-
+const dz=$('drop');dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});dz.addEventListener('dragleave',()=>dz.classList.remove('over'));dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');const f=e.dataTransfer.files[0];if(f&&!$('pickFile').hidden)handleFile(f)});
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 let pdfReady=null;
 function pdfLib(){return pdfReady||=(async()=>{await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js');return window.pdfjsLib})()}
-function canvasBlob(c){return new Promise(r=>c.toBlob(r,'image/jpeg',.88))}
-async function imageToJpeg(file){const url=URL.createObjectURL(file);try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});const k=Math.min(1,1800/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return await canvasBlob(c)}finally{URL.revokeObjectURL(url)}}
+const canvasBlob=c=>new Promise(r=>c.toBlob(r,'image/jpeg',.88));
+async function imageToJpeg(file){const url=URL.createObjectURL(file);try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});const k=Math.min(1,1800/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);return await canvasBlob(c)}finally{URL.revokeObjectURL(url)}}
 async function pdfToJpegs(file){const lib=await pdfLib();const doc=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false}).promise;const out=[];
   for(let p=1;p<=Math.min(doc.numPages,3);p++){const pg=await doc.getPage(p);const v0=pg.getViewport({scale:1});const vp=pg.getViewport({scale:Math.min(2.5,1800/Math.max(v0.width,v0.height))});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:ctx,viewport:vp}).promise;out.push(await canvasBlob(c))}
   return out}
-
 async function handleFile(f){
   const isPdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name),isImg=f.type.startsWith('image/');
-  if(!isPdf&&!isImg)return stat('Please upload an image (JPG, PNG, photo) or a PDF.',true);
+  if(!isPdf&&!isImg)return stat('Please upload an image (JPG, PNG, phone photo) or a PDF.',true);
   if(f.size>32*1024*1024)return stat('That file is larger than 32 MB.',true);
   readCtl?.abort();const ctl=readCtl=new AbortController();
   S.file={name:f.name.slice(0,120),kind:isPdf?'pdf':'image',type:f.type||'application/pdf',local:isImg?URL.createObjectURL(f):''};showAtt();
-  $('eSave').disabled=true;stat('Storing invoice…');
-  // 1. keep the original file with the entry
+  $('eSave').disabled=true;stat('Storing the invoice…');
   try{const assets=await window.claude?.use?.('assets');if(assets){const r=await assets.upload(f);if(ctl.signal.aborted)return;S.file={...S.file,id:r.id,local:''};showAtt()}}catch(err){stat(err?.code==='unsupported_type'?err.message:'Could not store the file; you can still save the entry.',true)}
-  // 2. let Claude read it
-  try{
-    let sample=null;try{sample=await window.claude?.use?.('sample')}catch{}
-    if(!sample){stat('Invoice attached. Automatic reading is not available here — please fill in the details by hand.',true);return}
-    stat(isPdf?'Opening PDF…':'Preparing image…');
-    const imgs=isPdf?await pdfToJpegs(f):[await imageToJpeg(f)];
-    if(ctl.signal.aborted)return;
+  try{let sample=null;try{sample=await window.claude?.use?.('sample')}catch{}
+    if(!sample){stat('Automatic reading isn’t available here — fill in the details by hand.',true);return}
+    stat(isPdf?'Opening the PDF…':'Preparing the image…');
+    const imgs=isPdf?await pdfToJpegs(f):[await imageToJpeg(f)];if(ctl.signal.aborted)return;
     stat('Claude is reading the invoice…');
-    const secs=allSecs();
-    const prompt=`You read invoices and receipts for a company bookkeeping ledger. Our company is "${S.settings.name||'(name not set)'}", ledger currency ${cur()}.
+    const secs=secNames();
+    const prompt=`You read invoices and receipts for a company's bookkeeping ledger. Our company is "${S.settings.name||'(name not set)'}"; ledger currency ${cur()}.
 Return ONLY a JSON object with these keys:
-"type": "credit" if this is money coming IN to our company (we issued the invoice to a customer, or it is a receipt of payment received), "debit" if money goes OUT (a supplier/vendor bill, purchase receipt, expense). If unsure, "debit".
-"amount": the final total payable/paid including tax, as a plain number string with 2 decimals and no thousands separators, e.g. "1250.00".
-"currency": ISO 4217 code shown on the document, or "" if not shown.
-"date": invoice/receipt date as YYYY-MM-DD, or "" if not shown.
-"counterparty": the OTHER party's business or person name (not our company).
-"invoice_number": the invoice/receipt/bill number, or "".
+"type": "credit" if money comes IN to our company (we issued this invoice to a customer, or it records a payment we received); "debit" if money goes OUT (a supplier or vendor bill, purchase receipt, expense). If unsure, "debit".
+"amount": the final total payable or paid, including tax, as a plain number string with 2 decimals and no thousands separators, e.g. "1250.00".
+"tax": the total VAT/sales tax amount in the same format, or "" if none is shown.
+"currency": the ISO 4217 code on the document, or "".
+"date": the invoice or receipt date as YYYY-MM-DD, or "".
+"due_date": the payment due date as YYYY-MM-DD, or "".
+"paid": true if the document shows it is already paid (a receipt, a PAID stamp, a card slip), false if it is an unpaid invoice or bill.
+"counterparty": the OTHER party's business or person name (never our company).
+"invoice_number": the invoice, receipt or bill number, or "".
 "description": a short description (max 80 characters) of what was bought or sold.
 "section": the best match from this exact list: ${JSON.stringify(secs)}.
-"method": best match from ${JSON.stringify(METHODS)} if the payment method is shown, else "".
-"confidence": "high", "medium" or "low" for how clearly the total amount was readable.`;
-    const r=await sample.json(prompt,{images:imgs,signal:ctl.signal,modelTier:'default'});
-    if(ctl.signal.aborted)return;
+"method": the best match from ${JSON.stringify(METHODS)} if the payment method is shown, else "".
+"confidence": "high", "medium" or "low" for how clearly the total was readable.`;
+    const r=await sample.json(prompt,{images:imgs,signal:ctl.signal,modelTier:'default'});if(ctl.signal.aborted)return;
     const notes=[];
     if(r?.type==='credit'||r?.type==='debit')setType(r.type);
-    const c=toCents(String(r?.amount??'').replace(/[^\d.]/g,''));if(c)$('eAmt').value=(c/100).toFixed(2);else notes.push('amount not found');
+    const c=posCents(String(r?.amount??'').replace(/[^\d.]/g,''));if(c)$('eAmt').value=dec(c);else notes.push('total not found');
+    const tx=posCents(String(r?.tax??'').replace(/[^\d.]/g,''));if(tx&&(!c||tx<c))$('eTax').value=dec(tx);
     if(/^\d{4}-\d{2}-\d{2}$/.test(r?.date||''))$('eDate').value=r.date;else notes.push('date not found');
+    if(r?.paid===false){$('eStat').value='pending';if(/^\d{4}-\d{2}-\d{2}$/.test(r?.due_date||''))$('eDue').value=r.due_date}else $('eStat').value='cleared';syncDue();
     if(r?.counterparty)$('eParty').value=String(r.counterparty).slice(0,80);
     if(r?.invoice_number)$('eDoc').value=String(r.invoice_number).slice(0,40);
     if(r?.description)$('eNote').value=String(r.description).slice(0,160);
     if(secs.includes(r?.section))$('eSec').value=r.section;
     if(METHODS.includes(r?.method))$('eMeth').value=r.method;
-    if(r?.currency&&String(r.currency).toUpperCase()!==cur())notes.push(`invoice is in ${String(r.currency).toUpperCase().slice(0,3)}, ledger is in ${cur()} — convert the amount before saving`);
+    const rc=String(r?.currency||'').toUpperCase().slice(0,3);if(rc&&rc!==cur())notes.push(`the invoice is in ${rc} but the ledger is in ${cur()} — convert the amount before saving`);
     if(r?.confidence==='low')notes.push('the total was hard to read');
-    stat(notes.length?'Filled from the invoice — please check: '+notes.join('; ')+'.':'Filled from the invoice. Check the details, then save.',notes.length>0);
-  }catch(err){if(ctl.signal.aborted)return;stat(err?.code==='not_granted'?'Invoice attached. Automatic reading was not allowed — fill in the details by hand.':err?.code==='rate_limited'?'Invoice attached. Reading limit reached for now — fill in the details by hand or try again later.':'Invoice attached, but it could not be read automatically. Please fill in the details by hand.',true)}
-  finally{if(readCtl===ctl)$('eSave').disabled=false}
-}
+    if(locked($('eDate').value))notes.push('the invoice date is in a locked period');
+    stat(notes.length?'Filled in from the invoice — please check: '+notes.join('; ')+'.':'Filled in from the invoice. Check the details, then save.',notes.length>0);
+  }catch(err){if(ctl.signal.aborted)return;stat(err?.code==='not_granted'?'Automatic reading wasn’t allowed — fill in the details by hand.':err?.code==='rate_limited'?'Reading limit reached for now — fill in by hand or try again later.':'The invoice couldn’t be read automatically. Fill in the details by hand.',true)}
+  finally{if(readCtl===ctl)$('eSave').disabled=false}}
 $('dlg').addEventListener('close',()=>{readCtl?.abort();$('eSave').disabled=false});
-(async()=>{let a=null,sm=null;try{[a,sm]=await Promise.all([window.claude?.use?.('assets'),window.claude?.use?.('sample')])}catch{}if(!a&&!sm)$('dropHint').textContent='Attach a photo or PDF of the invoice for reference, and type the details by hand below.'})();
 
-/* ---------- boot ---------- */
-function bootLocal(msg){const d=local.load();S.me='local';S.entries=new Map((d?.entries||[]).map(e=>[e.id,e]));S.audit=d?.audit||[];S.secs=d?.secs||[];S.settings=d?.settings||S.settings;$('sync').textContent=msg;fillSettings();renderAll()}
-route();renderAll();
+let tT;function toast(m){$('tMsg').textContent=m;$('toast').classList.add('on');clearTimeout(tT);tT=setTimeout(()=>$('toast').classList.remove('on'),4000)}
+
+/* boot */
+function bootLocal(msg){const d=local.load();S.me='local';S.entries=new Map((d?.entries||[]).map(e=>[e.id,e]));S.audit=d?.audit||[];S.secDocs=new Map(d?.secs||[]);S.accDocs=new Map(d?.accs||[]);S.settings={...S.settings,...d?.settings};$('sync').textContent=msg;fillSettings();renderAll()}
+route();
 (async()=>{
   let db=null,user=null;
   const timer=setTimeout(()=>{if(!S.live)$('sync').textContent='Still connecting… if this persists, reload the page.'},10000);
   try{[db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')])}catch{}
   if(!db){clearTimeout(timer);return bootLocal('Offline mode: entries are saved in this browser only. Open the ledger from claude.ai while signed in to share it with your team.')}
-  S.db=db;S.user=user;
+  S.db=db;S.user=user;S.me=null;
   try{S.me=(await user?.id?.())||null}catch{}
-  try{const cw=await user?.can?.('data.write');S.canWrite=cw!==false}catch{}
+  try{S.isAdmin=!!(await user?.canEdit?.())}catch{S.isAdmin=false}
+  try{const cw=await user?.can?.('data.write');S.canWrite=S.isAdmin||cw!==false}catch{}
   const fail=()=>{clearTimeout(timer);$('sync').textContent='Could not reach the company ledger. Check your connection and reload.'};
-  db.collection('entries').onSnapshot(s=>{clearTimeout(timer);S.live=true;const m=new Map();for(const d of s.docs){const e=d.data();if(e&&Number.isSafeInteger(e.cents))m.set(d.id,{...e,id:d.id})}S.entries=m;
-    $('sync').textContent=s.metadata?.fromCache?'Syncing with the company ledger…':'Live — shared with your team and saved to the company ledger.';renderAll()},fail);
-  db.collection('audit').onSnapshot(s=>{S.audit=s.docs.map(d=>({...d.data(),id:d.id}));renderAudit();resolveNames()},()=>{});
-  db.collection('sections').onSnapshot(s=>{S.secs=s.docs.map(d=>d.data().name).filter(Boolean);renderAll()},()=>{});
-  db.doc('settings/main').onSnapshot(s=>{if(s.exists){const v=s.data();S.settings={name:v.name||'',currency:v.currency||'USD'}}fillSettings();renderAll()},()=>{});
+  db.collection('entries').onSnapshot(s=>{clearTimeout(timer);S.live=true;const m=new Map();for(const d of s.docs){const e=d.data();if(e&&Number.isSafeInteger(e.cents))m.set(d.id,{account:'bank',approval:'approved',...e,id:d.id})}S.entries=m;
+    $('sync').textContent=s.metadata?.fromCache?'Syncing with the company ledger…':'Live — shared with your team. Every change is saved and logged.';renderAll()},fail);
+  db.collection('audit').onSnapshot(s=>{S.audit=s.docs.map(d=>({...d.data(),id:d.id}));if(view()==='audit')renderAudit();resolveNames()},()=>{});
+  db.collection('sections').onSnapshot(s=>{S.secDocs=new Map(s.docs.map(d=>[d.id,d.data()]));renderAll()},()=>{});
+  db.collection('accounts').onSnapshot(s=>{S.accDocs=new Map(s.docs.map(d=>[d.id,d.data()]));renderAll()},()=>{});
+  db.doc('settings/main').onSnapshot(s=>{if(s.exists){const v=s.data();S.settings={name:v.name||'',currency:v.currency||'USD',taxRate:Number(v.taxRate)||0,approvalLimitCents:v.approvalLimitCents||0,lockDate:v.lockDate||''}}fillSettings();renderAll()},()=>{});
 })();
 }
 </script>
