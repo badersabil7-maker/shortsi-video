@@ -14190,17 +14190,40 @@ title.Text = "Egg Shop"
 local close = box("TextButton", UDim2.fromOffset(42, 40), UDim2.new(1, -10, 0, 8), Vector2.new(1, 0), Color3.fromRGB(200, 60, 60), panel)
 close.Text = "X"
 local list = Instance.new("ScrollingFrame")
-list.Position = UDim2.fromOffset(10, 56)
-list.Size = UDim2.new(1, -20, 1, -66)
+list.Position = UDim2.fromOffset(10, 108)
+list.Size = UDim2.new(1, -20, 1, -118)
 list.BackgroundTransparency = 1
 list.BorderSizePixel = 0
-list.CanvasSize = UDim2.new()
-list.AutomaticCanvasSize = Enum.AutomaticSize.Y
+list.ScrollingDirection = Enum.ScrollingDirection.Y
+list.ScrollBarThickness = 10
 list.Parent = panel
 local layout = Instance.new("UIListLayout")
-layout.Padding = UDim.new(0, 8)
+layout.Padding = UDim.new(0, 8) -- ROW_GAP below
 layout.SortOrder = Enum.SortOrder.LayoutOrder
 layout.Parent = list
+
+-- Two pages, so nothing hides at the bottom of one long list.
+local ROW_HEIGHT, ROW_GAP = 66, 8
+local pageRows: { [string]: { any } } = { products = {}, passes = {} }
+local pageButtons: { [string]: any } = {}
+local function showPage(chosen: string)
+	for page, rows in pageRows do
+		for _, frame in rows do
+			frame.Visible = page == chosen
+		end
+		pageButtons[page].BackgroundColor3 = if page == chosen then Color3.fromRGB(255, 175, 30) else Color3.fromRGB(35, 80, 185)
+	end
+	list.CanvasSize = UDim2.fromOffset(0, #pageRows[chosen] * (ROW_HEIGHT + ROW_GAP))
+	list.CanvasPosition = Vector2.zero
+end
+for index, page in { "products", "passes" } do
+	local button = box("TextButton", UDim2.new(0.5, -14, 0, 42), UDim2.new((index - 1) / 2, if index == 1 then 10 else 4, 0, 56), Vector2.zero, Color3.fromRGB(35, 80, 185), panel)
+	button.Text = if index == 1 then "Eggs & Cash" else "Passes"
+	button.Activated:Connect(function()
+		showPage(page)
+	end)
+	pageButtons[page] = button
+end
 
 shopButton.Activated:Connect(function()
 	panel.Visible = not panel.Visible
@@ -14210,13 +14233,14 @@ close.Activated:Connect(function()
 end)
 
 local rowCount = 0
-local function row(name: string, color: Color3, onPress: () -> ()): (any, any)
+local function row(page: string, name: string, color: Color3, onPress: () -> ()): (any, any)
 	rowCount += 1
 	local frame = Instance.new("Frame")
-	frame.Size = UDim2.new(1, -10, 0, 66)
+	frame.Size = UDim2.new(1, -14, 0, ROW_HEIGHT)
 	frame.BackgroundColor3 = Color3.fromRGB(35, 80, 185)
 	frame.LayoutOrder = rowCount
 	frame.Parent = list
+	table.insert(pageRows[page], frame)
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(0, 12)
 	corner.Parent = frame
@@ -14233,13 +14257,13 @@ local function row(name: string, color: Color3, onPress: () -> ()): (any, any)
 	return detail, button
 end
 
-local dailyText, dailyButton = row("Free Daily Gift", Color3.fromRGB(40, 160, 90), function()
+local dailyText, dailyButton = row("products", "Free Daily Gift", Color3.fromRGB(40, 160, 90), function()
 	actionEvent:FireServer("daily")
 end)
 
 local shopRows = {}
 local function shopRow(entry: any, kind: Enum.InfoType)
-	local detail, button = row(entry.name, if entry.price >= 10000 then Color3.fromRGB(200, 30, 80) elseif entry.egg then Color3.fromRGB(125, 70, 220) else Color3.fromRGB(40, 120, 220), function()
+	local detail, button = row(if kind == Enum.InfoType.Product then "products" else "passes", entry.name, if entry.price >= 10000 then Color3.fromRGB(200, 30, 80) elseif entry.egg then Color3.fromRGB(125, 70, 220) else Color3.fromRGB(40, 120, 220), function()
 		actionEvent:FireServer("buy", entry.key)
 	end)
 	detail.Text = entry.text
@@ -14262,6 +14286,7 @@ end
 for _, product in Config.PRODUCTS do
 	shopRow(product, Enum.InfoType.Product)
 end
+showPage("products")
 
 local function updateShop()
 	local earning = player:GetAttribute("Income") or 1
