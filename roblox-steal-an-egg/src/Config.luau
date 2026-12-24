@@ -18,6 +18,34 @@ local Config = {
 	NEST_REFILL = 25,
 }
 
+-- ROBUX SHOP. Create each item on create.roblox.com (see README), then paste
+-- its number into id. While id is 0 the item is free in Studio, for testing,
+-- and cannot be bought in the real game. The real price is set on the website.
+Config.PASSES = { -- bought once, kept forever
+	{ key = "double", id = 0, name = "2x Cash", text = "Every egg earns double, forever" },
+	{ key = "vip", id = 0, name = "VIP", text = "Gold VIP tag, golden bat and +10% cash" },
+	{ key = "lock", id = 0, name = "Super Lock", text = "Your base stays locked 30 seconds longer" },
+	{ key = "speed", id = 0, name = "Fast Shoes", text = "Run faster (not while carrying an egg)" },
+}
+Config.PRODUCTS = { -- can be bought again and again
+	{ key = "rain", id = 0, name = "Egg Rain", text = "60 seconds of only Rare or better eggs, for everyone" },
+	{ key = "cash", id = 0, name = "Bag of Cash", text = "15 minutes of income", minutes = 15, least = 1000 },
+	{ key = "bigcash", id = 0, name = "Vault of Cash", text = "2 hours of income", minutes = 120, least = 10000 },
+}
+Config.VIP_BONUS = 1.1
+Config.SUPER_LOCK_EXTRA = 30
+Config.FAST_SPEED = 22
+Config.RAIN_SECONDS = 60
+Config.RAIN_EGG_EVERY = 1.5
+Config.DAILY_HOURS = 20
+Config.DAILY_MINUTES = 5 -- the free gift is this many minutes of income
+Config.DAILY_LEAST = 500
+
+-- Used by the server to pay out and by the shop to show the exact amount.
+function Config.cashAmount(income: number, minutes: number, least: number): number
+	return math.floor(math.max(income * 60 * minutes, least))
+end
+
 -- chance: bigger means more common. Add an egg by copying a line.
 -- Keep each id the same after you publish: saves use it.
 Config.EGGS = {

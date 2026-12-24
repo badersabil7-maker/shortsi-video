@@ -1,6 +1,8 @@
 -- Steal an Egg: what each player sees (money, signs, doors, messages).
+local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local player = Players.LocalPlayer
 local Config = require(ReplicatedStorage:WaitForChild("Config")) :: any
@@ -15,7 +17,7 @@ gui.Name = "EggGui"
 gui.ResetOnSpawn = false
 gui.Parent = playerGui
 
-local function box(class: string, size: UDim2, position: UDim2, anchor: Vector2, color: Color3): any
+local function box(class: string, size: UDim2, position: UDim2, anchor: Vector2, color: Color3, parent: Instance?): any
 	local object = Instance.new(class) :: any
 	object.Size = size
 	object.Position = position
@@ -35,7 +37,7 @@ local function box(class: string, size: UDim2, position: UDim2, anchor: Vector2,
 	padding.PaddingLeft = UDim.new(0, 10)
 	padding.PaddingRight = UDim.new(0, 10)
 	padding.Parent = object
-	object.Parent = gui
+	object.Parent = parent or gui
 	return object
 end
 
@@ -72,6 +74,119 @@ rebirth.Activated:Connect(function()
 		show("This resets cash and eggs. Press again to rebirth!")
 	end
 end)
+
+------------------------------------------------------------------- Shop
+local shopButton = box("TextButton", UDim2.fromOffset(190, 46), UDim2.new(0, 12, 0.5, 82), Vector2.new(0, 0.5), Color3.fromRGB(225, 150, 20))
+shopButton.Text = "Shop"
+local panel = Instance.new("Frame")
+panel.AnchorPoint = Vector2.new(0.5, 0.5)
+panel.Position = UDim2.fromScale(0.5, 0.5)
+panel.Size = UDim2.new(0.9, 0, 0.8, 0)
+panel.BackgroundColor3 = Color3.fromRGB(30, 28, 48)
+panel.Visible = false
+panel.ZIndex = 5
+panel.Parent = gui
+local limit = Instance.new("UISizeConstraint")
+limit.MaxSize = Vector2.new(520, 460)
+limit.Parent = panel
+local round = Instance.new("UICorner")
+round.CornerRadius = UDim.new(0, 16)
+round.Parent = panel
+local title = box("TextLabel", UDim2.new(1, -70, 0, 40), UDim2.fromOffset(10, 8), Vector2.zero, Color3.fromRGB(30, 28, 48), panel)
+title.Text = "Egg Shop"
+local close = box("TextButton", UDim2.fromOffset(42, 40), UDim2.new(1, -10, 0, 8), Vector2.new(1, 0), Color3.fromRGB(200, 60, 60), panel)
+close.Text = "X"
+local list = Instance.new("ScrollingFrame")
+list.Position = UDim2.fromOffset(10, 56)
+list.Size = UDim2.new(1, -20, 1, -66)
+list.BackgroundTransparency = 1
+list.BorderSizePixel = 0
+list.CanvasSize = UDim2.new()
+list.AutomaticCanvasSize = Enum.AutomaticSize.Y
+list.Parent = panel
+local layout = Instance.new("UIListLayout")
+layout.Padding = UDim.new(0, 8)
+layout.SortOrder = Enum.SortOrder.LayoutOrder
+layout.Parent = list
+
+shopButton.Activated:Connect(function()
+	panel.Visible = not panel.Visible
+end)
+close.Activated:Connect(function()
+	panel.Visible = false
+end)
+
+local rowCount = 0
+local function row(name: string, color: Color3, onPress: () -> ()): (any, any)
+	rowCount += 1
+	local frame = Instance.new("Frame")
+	frame.Size = UDim2.new(1, -10, 0, 66)
+	frame.BackgroundColor3 = Color3.fromRGB(52, 48, 78)
+	frame.LayoutOrder = rowCount
+	frame.Parent = list
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 12)
+	corner.Parent = frame
+	local heading = box("TextLabel", UDim2.new(1, -140, 0, 32), UDim2.fromOffset(4, 2), Vector2.zero, color, frame)
+	heading.BackgroundTransparency = 1
+	heading.TextXAlignment = Enum.TextXAlignment.Left
+	heading.Text = name
+	local detail = box("TextLabel", UDim2.new(1, -140, 0, 30), UDim2.fromOffset(4, 32), Vector2.zero, color, frame)
+	detail.BackgroundTransparency = 1
+	detail.TextXAlignment = Enum.TextXAlignment.Left
+	detail.TextColor3 = Color3.fromRGB(205, 200, 225)
+	local button = box("TextButton", UDim2.fromOffset(120, 46), UDim2.new(1, -10, 0.5, 0), Vector2.new(1, 0.5), color, frame)
+	button.Activated:Connect(onPress)
+	return detail, button
+end
+
+local dailyText, dailyButton = row("Free Daily Gift", Color3.fromRGB(40, 160, 90), function()
+	actionEvent:FireServer("daily")
+end)
+
+local shopRows = {}
+local function shopRow(entry: any, kind: Enum.InfoType)
+	local detail, button = row(entry.name, Color3.fromRGB(40, 120, 220), function()
+		actionEvent:FireServer("buy", entry.key)
+	end)
+	detail.Text = entry.text
+	local made = { entry = entry, detail = detail, button = button, price = "..." }
+	if entry.id == 0 then
+		made.price = if RunService:IsStudio() then "Free test" else "Soon"
+	else
+		task.spawn(function() -- always show the real price from Roblox
+			local ok, info = pcall(function()
+				return MarketplaceService:GetProductInfoAsync(entry.id, kind)
+			end)
+			made.price = if ok and info.PriceInRobux then info.PriceInRobux .. " Robux" else "View"
+		end)
+	end
+	table.insert(shopRows, made)
+end
+for _, pass in Config.PASSES do
+	shopRow(pass, Enum.InfoType.GamePass)
+end
+for _, product in Config.PRODUCTS do
+	shopRow(product, Enum.InfoType.Product)
+end
+
+local function updateShop()
+	local earning = player:GetAttribute("Income") or 1
+	local wait = (player:GetAttribute("NextDaily") or 0) - os.time()
+	dailyText.Text = Config.money(Config.cashAmount(earning, Config.DAILY_MINUTES, Config.DAILY_LEAST)) .. ", once a day"
+	dailyButton.Text = if wait > 0 then string.format("%dh %dm", wait // 3600, wait % 3600 // 60) else "Claim"
+	shopButton.Text = if wait > 0 then "Shop" else "Shop (free gift!)"
+	for _, each in shopRows do
+		local entry = each.entry
+		each.button.Text = if player:GetAttribute("Perk_" .. entry.key) then "Owned" else each.price
+		if entry.minutes then
+			each.detail.Text = Config.money(Config.cashAmount(earning, entry.minutes, entry.least)) .. " (" .. entry.text .. ")"
+		end
+	end
+end
+
+local rainBanner = box("TextLabel", UDim2.fromOffset(300, 40), UDim2.new(0.5, 0, 0, 22), Vector2.new(0.5, 0), Color3.fromRGB(125, 60, 220))
+rainBanner.Visible = false
 
 knockEvent.OnClientEvent:Connect(function(direction: Vector3)
 	local character = player.Character
@@ -153,6 +268,10 @@ while true do
 		plot.Barrier.Transparency = if left > 0 then 0.45 else 1
 		plot.Barrier.CanCollide = left > 0 and not mine
 	end
+	updateShop()
+	local rain = (map:GetAttribute("RainUntil") or 0) - now
+	rainBanner.Visible = rain > 0
+	rainBanner.Text = "EGG RAIN " .. math.ceil(math.max(rain, 0)) .. "s"
 	local awake = map.Dragon:GetAttribute("Awake")
 	dragonSign.Text = if awake then "AWAKE! RUN!" else "Zzz..."
 	dragonSign.TextColor3 = if awake then Color3.fromRGB(255, 80, 60) else Color3.fromRGB(150, 220, 255)

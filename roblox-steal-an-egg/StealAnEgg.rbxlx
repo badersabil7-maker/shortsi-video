@@ -791,6 +791,34 @@ local Config = {
 	NEST_REFILL = 25,
 }
 
+-- ROBUX SHOP. Create each item on create.roblox.com (see README), then paste
+-- its number into id. While id is 0 the item is free in Studio, for testing,
+-- and cannot be bought in the real game. The real price is set on the website.
+Config.PASSES = { -- bought once, kept forever
+	{ key = "double", id = 0, name = "2x Cash", text = "Every egg earns double, forever" },
+	{ key = "vip", id = 0, name = "VIP", text = "Gold VIP tag, golden bat and +10% cash" },
+	{ key = "lock", id = 0, name = "Super Lock", text = "Your base stays locked 30 seconds longer" },
+	{ key = "speed", id = 0, name = "Fast Shoes", text = "Run faster (not while carrying an egg)" },
+}
+Config.PRODUCTS = { -- can be bought again and again
+	{ key = "rain", id = 0, name = "Egg Rain", text = "60 seconds of only Rare or better eggs, for everyone" },
+	{ key = "cash", id = 0, name = "Bag of Cash", text = "15 minutes of income", minutes = 15, least = 1000 },
+	{ key = "bigcash", id = 0, name = "Vault of Cash", text = "2 hours of income", minutes = 120, least = 10000 },
+}
+Config.VIP_BONUS = 1.1
+Config.SUPER_LOCK_EXTRA = 30
+Config.FAST_SPEED = 22
+Config.RAIN_SECONDS = 60
+Config.RAIN_EGG_EVERY = 1.5
+Config.DAILY_HOURS = 20
+Config.DAILY_MINUTES = 5 -- the free gift is this many minutes of income
+Config.DAILY_LEAST = 500
+
+-- Used by the server to pay out and by the shop to show the exact amount.
+function Config.cashAmount(income: number, minutes: number, least: number): number
+	return math.floor(math.max(income * 60 * minutes, least))
+end
+
 -- chance: bigger means more common. Add an egg by copying a line.
 -- Keep each id the same after you publish: saves use it.
 Config.EGGS = {
@@ -824,6 +852,7 @@ return Config
 </Item>
 <Item class="ServerScriptService" referent="R179"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="R178"><Properties><string name="Name">EggServer</string><ProtectedString name="Source"><![CDATA[-- Steal an Egg: server rules. The server decides all money, eggs and stealing.
 local DataStoreService = game:GetService("DataStoreService")
+local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -914,7 +943,18 @@ local function income(profile: any): number
 		total += Config.BY_ID[slot.id].income
 	end
 	-- Always at least $1 a second, so nobody gets stuck with nothing.
-	return math.max(total, 1) * (1 + profile.rebirths * Config.REBIRTH_BONUS)
+	total = math.max(total, 1) * (1 + profile.rebirths * Config.REBIRTH_BONUS)
+	if profile.perks.double then
+		total *= 2
+	end
+	if profile.perks.vip then
+		total *= Config.VIP_BONUS
+	end
+	return total
+end
+
+local function walkSpeed(profile: any): number
+	return if profile.perks.speed then Config.FAST_SPEED else Config.WALK_SPEED
 end
 
 local function rebirthCost(profile: any): number
@@ -959,7 +999,8 @@ local function isLocked(profile: any): boolean
 end
 
 local function lock(profile: any)
-	profile.lockedUntil = workspace:GetServerTimeNow() + Config.LOCK_SECONDS
+	local extra = if profile.perks.lock then Config.SUPER_LOCK_EXTRA else 0
+	profile.lockedUntil = workspace:GetServerTimeNow() + Config.LOCK_SECONDS + extra
 	profile.plot:SetAttribute("LockedUntil", profile.lockedUntil)
 end
 
@@ -986,7 +1027,7 @@ local function stopCarrying(profile: any)
 	profile.player:SetAttribute("Carrying", nil)
 	local _, humanoid = rootOf(profile.player)
 	if humanoid then
-		humanoid.WalkSpeed = Config.WALK_SPEED
+		humanoid.WalkSpeed = walkSpeed(profile)
 	end
 end
 
@@ -1089,8 +1130,13 @@ local function deliver(profile: any)
 end
 
 ------------------------------------------------------------------- Conveyor
+local rainUntil = 0
+local function raining(): boolean
+	return workspace:GetServerTimeNow() < rainUntil
+end
+
 local function conveyorEgg()
-	local id = pickEgg(1)
+	local id = pickEgg(if raining() then 3 else 1)
 	local info = Config.BY_ID[id]
 	local egg = makeEgg(id, Config.money(info.price) .. "  (" .. Config.money(info.income) .. "/s)", "Buy " .. Config.money(info.price), 0.3)
 	local belt = map.Conveyor
@@ -1129,7 +1175,7 @@ end
 task.spawn(function()
 	while true do
 		conveyorEgg()
-		task.wait(Config.EGG_EVERY)
+		task.wait(if raining() then Config.RAIN_EGG_EVERY else Config.EGG_EVERY)
 	end
 end)
 
@@ -1189,7 +1235,7 @@ RunService.Heartbeat:Connect(function(dt)
 end)
 
 ------------------------------------------------------------------ The bat
-local function giveBat(player: Player)
+local function giveBat(player: Player, golden: boolean?)
 	local tool = Instance.new("Tool")
 	tool.Name = "Bat"
 	tool.ToolTip = "Hit thieves to make them drop your egg"
@@ -1198,8 +1244,8 @@ local function giveBat(player: Player)
 	local handle = Instance.new("Part")
 	handle.Name = "Handle"
 	handle.Size = Vector3.new(0.6, 4, 0.6)
-	handle.Color = Color3.fromRGB(165, 110, 60)
-	handle.Material = Enum.Material.Wood
+	handle.Color = if golden then Color3.fromRGB(255, 200, 40) else Color3.fromRGB(165, 110, 60)
+	handle.Material = if golden then Enum.Material.Neon else Enum.Material.Wood
 	handle.CanCollide = false
 	handle.Massless = true
 	handle.Parent = tool
@@ -1241,9 +1287,9 @@ local storeOk, store = pcall(function()
 	return DataStoreService:GetDataStore("StealAnEgg_v1")
 end)
 
-local function save(profile: any)
+local function save(profile: any): boolean
 	if not profile.canSave then
-		return
+		return false
 	end
 	local eggs = {}
 	for _, slot in profile.slots do
@@ -1254,11 +1300,36 @@ local function save(profile: any)
 			cash = profile.cash + profile.pending,
 			rebirths = profile.rebirths,
 			eggs = eggs,
+			receipts = profile.receipts,
+			lastDaily = profile.lastDaily,
 		})
 	end)
 	if not ok then
 		warn("Could not save " .. profile.player.Name .. ": " .. tostring(err))
 	end
+	return ok
+end
+
+local function vipTag(character: any)
+	local head = character:FindFirstChild("Head")
+	if not head or head:FindFirstChild("VipTag") then
+		return
+	end
+	local board = Instance.new("BillboardGui")
+	board.Name = "VipTag"
+	board.Size = UDim2.fromScale(3, 1)
+	board.StudsOffset = Vector3.new(0, 3, 0)
+	board.MaxDistance = 80
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 1
+	label.Text = "VIP"
+	label.TextColor3 = Color3.fromRGB(255, 205, 50)
+	label.TextStrokeTransparency = 0
+	label.Font = Enum.Font.FredokaOne
+	label.TextScaled = true
+	label.Parent = board
+	board.Parent = head
 end
 
 local function onCharacter(profile: any, character: any)
@@ -1270,12 +1341,163 @@ local function onCharacter(profile: any, character: any)
 	if player.Character ~= character or not humanoid then
 		return
 	end
-	humanoid.WalkSpeed = Config.WALK_SPEED
+	humanoid.WalkSpeed = walkSpeed(profile)
 	humanoid.Died:Connect(function()
 		stopCarrying(profile)
 	end)
 	character:PivotTo(profile.plot.Floor.CFrame + Vector3.new(0, 4, 0))
-	giveBat(player)
+	giveBat(player, profile.perks.vip)
+	if profile.perks.vip then
+		vipTag(character)
+	end
+end
+
+---------------------------------------------------------------- Robux shop
+local function givePerk(profile: any, key: string)
+	if profile.perks[key] then
+		return
+	end
+	profile.perks[key] = true
+	profile.player:SetAttribute("Perk_" .. key, true)
+	refresh(profile)
+	local root, humanoid = rootOf(profile.player)
+	if not root then
+		return -- perks are applied on the next spawn
+	end
+	if key == "speed" and not profile.carry then
+		humanoid.WalkSpeed = walkSpeed(profile)
+	elseif key == "vip" then
+		vipTag(profile.player.Character)
+		for _, holder in { profile.player.Character, profile.player:FindFirstChildOfClass("Backpack") } do
+			local bat = holder:FindFirstChild("Bat")
+			if bat then
+				bat:Destroy()
+				giveBat(profile.player, true)
+			end
+		end
+	end
+end
+
+local function giveProduct(profile: any, product: any)
+	if product.key == "rain" then
+		rainUntil = math.max(rainUntil, workspace:GetServerTimeNow()) + Config.RAIN_SECONDS
+		map:SetAttribute("RainUntil", rainUntil)
+		for player in profiles do
+			notice(player, profile.player.DisplayName .. " started an EGG RAIN!")
+		end
+	else
+		local amount = Config.cashAmount(income(profile), product.minutes, product.least)
+		profile.cash += amount
+		refresh(profile)
+		notice(profile.player, "You got " .. Config.money(amount) .. "!")
+	end
+end
+
+-- Roblox calls this for every paid product, and repeats it until we answer
+-- PurchaseGranted. We only answer that once the purchase is safely saved, and
+-- remember each receipt so that nobody is paid twice or loses their Robux.
+MarketplaceService.ProcessReceipt = function(receipt: any): any
+	local player = Players:GetPlayerByUserId(receipt.PlayerId)
+	local profile = player and profiles[player]
+	if not profile or not profile.canSave then
+		return Enum.ProductPurchaseDecision.NotProcessedYet
+	end
+	if not table.find(profile.receipts, receipt.PurchaseId) then
+		local product
+		for _, each in Config.PRODUCTS do
+			if each.id ~= 0 and each.id == receipt.ProductId then
+				product = each
+			end
+		end
+		if not product then
+			warn("Unknown product " .. tostring(receipt.ProductId) .. ": check the ids in Config")
+			return Enum.ProductPurchaseDecision.NotProcessedYet
+		end
+		table.insert(profile.receipts, receipt.PurchaseId)
+		if #profile.receipts > 50 then
+			table.remove(profile.receipts, 1)
+		end
+		giveProduct(profile, product)
+	end
+	return if save(profile)
+		then Enum.ProductPurchaseDecision.PurchaseGranted
+		else Enum.ProductPurchaseDecision.NotProcessedYet
+end
+
+MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player: Player, passId: number, bought: boolean)
+	local profile = profiles[player]
+	for _, pass in Config.PASSES do
+		if profile and bought and pass.id ~= 0 and pass.id == passId then
+			givePerk(profile, pass.key)
+			notice(player, "Thank you! " .. pass.name .. " is yours.")
+		end
+	end
+end)
+
+local function loadPasses(profile: any)
+	for _, pass in Config.PASSES do
+		if pass.id ~= 0 then
+			task.spawn(function()
+				for _ = 1, 3 do
+					local ok, owns = pcall(function()
+						return MarketplaceService:UserOwnsGamePassAsync(profile.player.UserId, pass.id)
+					end)
+					if ok then
+						if owns and profiles[profile.player] == profile then
+							givePerk(profile, pass.key)
+						end
+						return
+					end
+					task.wait(3)
+				end
+			end)
+		end
+	end
+end
+
+local function buy(profile: any, key: any)
+	local player = profile.player
+	local free = RunService:IsStudio()
+	for _, pass in Config.PASSES do
+		if pass.key == key and not profile.perks[key] then
+			if pass.id ~= 0 then
+				MarketplaceService:PromptGamePassPurchase(player, pass.id)
+			elseif free then
+				givePerk(profile, key)
+				notice(player, "Studio test: " .. pass.name .. " is on")
+			end
+		end
+	end
+	for _, product in Config.PRODUCTS do
+		if product.key == key then
+			if product.id == 0 then
+				if free then
+					giveProduct(profile, product)
+				end
+			elseif profile.canSave then
+				MarketplaceService:PromptProductPurchase(player, product.id)
+			else -- never take Robux for something we could not save
+				notice(player, "The shop is resting. Please rejoin and try again.")
+			end
+		end
+	end
+end
+
+local function claimDaily(profile: any)
+	if not profile.canSave and not RunService:IsStudio() then
+		notice(profile.player, "The gift is resting. Please rejoin and try again.")
+		return
+	end
+	if os.time() < profile.lastDaily + Config.DAILY_HOURS * 3600 then
+		return
+	end
+	profile.lastDaily = os.time()
+	profile.player:SetAttribute("NextDaily", profile.lastDaily + Config.DAILY_HOURS * 3600)
+	local amount = Config.cashAmount(income(profile), Config.DAILY_MINUTES, Config.DAILY_LEAST)
+	profile.cash += amount
+	refresh(profile)
+	notice(profile.player, "Daily gift: " .. Config.money(amount) .. "! Come back tomorrow.")
+	save(profile)
 end
 
 local joining: { [Player]: boolean } = {}
@@ -1319,6 +1541,7 @@ local function onPlayer(player: Player)
 	local profile = {
 		player = player, plot = plot, stats = stats, slots = {}, carry = nil, pending = 0,
 		cash = Config.START_CASH, rebirths = 0, lockedUntil = 0,
+		perks = {}, receipts = {}, lastDaily = 0,
 		canSave = loaded, -- never save after a failed load: it would erase progress
 	}
 	profiles[player] = profile
@@ -1326,15 +1549,19 @@ local function onPlayer(player: Player)
 	if type(saved) == "table" then
 		profile.cash = saved.cash or Config.START_CASH
 		profile.rebirths = saved.rebirths or 0
+		profile.receipts = saved.receipts or {}
+		profile.lastDaily = saved.lastDaily or 0
 		for _, id in saved.eggs or {} do
 			if Config.BY_ID[id] and freeSlot(profile) then
 				addEgg(profile, id)
 			end
 		end
 	end
+	player:SetAttribute("NextDaily", profile.lastDaily + Config.DAILY_HOURS * 3600)
 	lock(profile)
 	refresh(profile)
 	folder.Parent = player
+	loadPasses(profile)
 
 	player.CharacterAdded:Connect(function(character)
 		onCharacter(profile, character)
@@ -1365,11 +1592,8 @@ local function onLeave(player: Player)
 	save(profile)
 end
 
-actionEvent.OnServerEvent:Connect(function(player, action)
-	local profile = profiles[player]
-	if not profile or action ~= "rebirth" then
-		return
-	end
+local function rebirth(profile: any)
+	local player = profile.player
 	local cost = rebirthCost(profile)
 	if profile.cash < cost then
 		notice(player, "Rebirth costs " .. Config.money(cost))
@@ -1383,6 +1607,19 @@ actionEvent.OnServerEvent:Connect(function(player, action)
 	profile.pending = 0
 	refresh(profile)
 	notice(player, "Rebirth! You now earn more from every egg.")
+end
+
+actionEvent.OnServerEvent:Connect(function(player, action, key)
+	local profile = profiles[player]
+	if not profile then
+		return
+	elseif action == "rebirth" then
+		rebirth(profile)
+	elseif action == "daily" then
+		claimDaily(profile)
+	elseif action == "buy" then
+		buy(profile, key)
+	end
 end)
 
 ---------------------------------------------------------------- Main loops
@@ -1464,8 +1701,10 @@ end)
 ]]></ProtectedString></Properties></Item>
 </Item>
 <Item class="StarterPlayer" referent="R182"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="R181"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="R180"><Properties><string name="Name">EggClient</string><ProtectedString name="Source"><![CDATA[-- Steal an Egg: what each player sees (money, signs, doors, messages).
+local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local player = Players.LocalPlayer
 local Config = require(ReplicatedStorage:WaitForChild("Config")) :: any
@@ -1480,7 +1719,7 @@ gui.Name = "EggGui"
 gui.ResetOnSpawn = false
 gui.Parent = playerGui
 
-local function box(class: string, size: UDim2, position: UDim2, anchor: Vector2, color: Color3): any
+local function box(class: string, size: UDim2, position: UDim2, anchor: Vector2, color: Color3, parent: Instance?): any
 	local object = Instance.new(class) :: any
 	object.Size = size
 	object.Position = position
@@ -1500,7 +1739,7 @@ local function box(class: string, size: UDim2, position: UDim2, anchor: Vector2,
 	padding.PaddingLeft = UDim.new(0, 10)
 	padding.PaddingRight = UDim.new(0, 10)
 	padding.Parent = object
-	object.Parent = gui
+	object.Parent = parent or gui
 	return object
 end
 
@@ -1537,6 +1776,119 @@ rebirth.Activated:Connect(function()
 		show("This resets cash and eggs. Press again to rebirth!")
 	end
 end)
+
+------------------------------------------------------------------- Shop
+local shopButton = box("TextButton", UDim2.fromOffset(190, 46), UDim2.new(0, 12, 0.5, 82), Vector2.new(0, 0.5), Color3.fromRGB(225, 150, 20))
+shopButton.Text = "Shop"
+local panel = Instance.new("Frame")
+panel.AnchorPoint = Vector2.new(0.5, 0.5)
+panel.Position = UDim2.fromScale(0.5, 0.5)
+panel.Size = UDim2.new(0.9, 0, 0.8, 0)
+panel.BackgroundColor3 = Color3.fromRGB(30, 28, 48)
+panel.Visible = false
+panel.ZIndex = 5
+panel.Parent = gui
+local limit = Instance.new("UISizeConstraint")
+limit.MaxSize = Vector2.new(520, 460)
+limit.Parent = panel
+local round = Instance.new("UICorner")
+round.CornerRadius = UDim.new(0, 16)
+round.Parent = panel
+local title = box("TextLabel", UDim2.new(1, -70, 0, 40), UDim2.fromOffset(10, 8), Vector2.zero, Color3.fromRGB(30, 28, 48), panel)
+title.Text = "Egg Shop"
+local close = box("TextButton", UDim2.fromOffset(42, 40), UDim2.new(1, -10, 0, 8), Vector2.new(1, 0), Color3.fromRGB(200, 60, 60), panel)
+close.Text = "X"
+local list = Instance.new("ScrollingFrame")
+list.Position = UDim2.fromOffset(10, 56)
+list.Size = UDim2.new(1, -20, 1, -66)
+list.BackgroundTransparency = 1
+list.BorderSizePixel = 0
+list.CanvasSize = UDim2.new()
+list.AutomaticCanvasSize = Enum.AutomaticSize.Y
+list.Parent = panel
+local layout = Instance.new("UIListLayout")
+layout.Padding = UDim.new(0, 8)
+layout.SortOrder = Enum.SortOrder.LayoutOrder
+layout.Parent = list
+
+shopButton.Activated:Connect(function()
+	panel.Visible = not panel.Visible
+end)
+close.Activated:Connect(function()
+	panel.Visible = false
+end)
+
+local rowCount = 0
+local function row(name: string, color: Color3, onPress: () -> ()): (any, any)
+	rowCount += 1
+	local frame = Instance.new("Frame")
+	frame.Size = UDim2.new(1, -10, 0, 66)
+	frame.BackgroundColor3 = Color3.fromRGB(52, 48, 78)
+	frame.LayoutOrder = rowCount
+	frame.Parent = list
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 12)
+	corner.Parent = frame
+	local heading = box("TextLabel", UDim2.new(1, -140, 0, 32), UDim2.fromOffset(4, 2), Vector2.zero, color, frame)
+	heading.BackgroundTransparency = 1
+	heading.TextXAlignment = Enum.TextXAlignment.Left
+	heading.Text = name
+	local detail = box("TextLabel", UDim2.new(1, -140, 0, 30), UDim2.fromOffset(4, 32), Vector2.zero, color, frame)
+	detail.BackgroundTransparency = 1
+	detail.TextXAlignment = Enum.TextXAlignment.Left
+	detail.TextColor3 = Color3.fromRGB(205, 200, 225)
+	local button = box("TextButton", UDim2.fromOffset(120, 46), UDim2.new(1, -10, 0.5, 0), Vector2.new(1, 0.5), color, frame)
+	button.Activated:Connect(onPress)
+	return detail, button
+end
+
+local dailyText, dailyButton = row("Free Daily Gift", Color3.fromRGB(40, 160, 90), function()
+	actionEvent:FireServer("daily")
+end)
+
+local shopRows = {}
+local function shopRow(entry: any, kind: Enum.InfoType)
+	local detail, button = row(entry.name, Color3.fromRGB(40, 120, 220), function()
+		actionEvent:FireServer("buy", entry.key)
+	end)
+	detail.Text = entry.text
+	local made = { entry = entry, detail = detail, button = button, price = "..." }
+	if entry.id == 0 then
+		made.price = if RunService:IsStudio() then "Free test" else "Soon"
+	else
+		task.spawn(function() -- always show the real price from Roblox
+			local ok, info = pcall(function()
+				return MarketplaceService:GetProductInfoAsync(entry.id, kind)
+			end)
+			made.price = if ok and info.PriceInRobux then info.PriceInRobux .. " Robux" else "View"
+		end)
+	end
+	table.insert(shopRows, made)
+end
+for _, pass in Config.PASSES do
+	shopRow(pass, Enum.InfoType.GamePass)
+end
+for _, product in Config.PRODUCTS do
+	shopRow(product, Enum.InfoType.Product)
+end
+
+local function updateShop()
+	local earning = player:GetAttribute("Income") or 1
+	local wait = (player:GetAttribute("NextDaily") or 0) - os.time()
+	dailyText.Text = Config.money(Config.cashAmount(earning, Config.DAILY_MINUTES, Config.DAILY_LEAST)) .. ", once a day"
+	dailyButton.Text = if wait > 0 then string.format("%dh %dm", wait // 3600, wait % 3600 // 60) else "Claim"
+	shopButton.Text = if wait > 0 then "Shop" else "Shop (free gift!)"
+	for _, each in shopRows do
+		local entry = each.entry
+		each.button.Text = if player:GetAttribute("Perk_" .. entry.key) then "Owned" else each.price
+		if entry.minutes then
+			each.detail.Text = Config.money(Config.cashAmount(earning, entry.minutes, entry.least)) .. " (" .. entry.text .. ")"
+		end
+	end
+end
+
+local rainBanner = box("TextLabel", UDim2.fromOffset(300, 40), UDim2.new(0.5, 0, 0, 22), Vector2.new(0.5, 0), Color3.fromRGB(125, 60, 220))
+rainBanner.Visible = false
 
 knockEvent.OnClientEvent:Connect(function(direction: Vector3)
 	local character = player.Character
@@ -1618,6 +1970,10 @@ while true do
 		plot.Barrier.Transparency = if left > 0 then 0.45 else 1
 		plot.Barrier.CanCollide = left > 0 and not mine
 	end
+	updateShop()
+	local rain = (map:GetAttribute("RainUntil") or 0) - now
+	rainBanner.Visible = rain > 0
+	rainBanner.Text = "EGG RAIN " .. math.ceil(math.max(rain, 0)) .. "s"
 	local awake = map.Dragon:GetAttribute("Awake")
 	dragonSign.Text = if awake then "AWAKE! RUN!" else "Zzz..."
 	dragonSign.TextColor3 = if awake then Color3.fromRGB(255, 80, 60) else Color3.fromRGB(150, 220, 255)
