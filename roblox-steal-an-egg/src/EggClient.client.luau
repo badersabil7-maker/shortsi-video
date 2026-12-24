@@ -213,7 +213,7 @@ rivalLayout.Parent = rivals
 battleButton.Activated:Connect(function()
 	rivals.Visible = not rivals.Visible
 	for _, old in rivals:GetChildren() do
-		if old:IsA("TextButton") then
+		if old:IsA("GuiObject") then
 			old:Destroy()
 		end
 	end
@@ -225,15 +225,17 @@ battleButton.Activated:Connect(function()
 			actionEvent:FireServer("battle", target)
 		end)
 	end
-	choice("Wild Egg", "wild")
+	local warning = box("TextLabel", UDim2.new(1, -14, 0, 48), UDim2.new(), Vector2.zero, Color3.fromRGB(150, 40, 60), rivals)
+	warning.Text = "Against players, the loser loses the egg! Your power: " .. Config.money(player:GetAttribute("Power") or 0):sub(2)
+	choice("Wild Egg (safe)", "wild")
 	for _, other in Players:GetPlayers() do
 		if other ~= player then
-			choice(other.DisplayName, other.UserId)
+			choice(other.DisplayName .. " (power " .. Config.money(other:GetAttribute("Power") or 0):sub(2) .. ")", other.UserId)
 		end
 	end
 end)
 
-local ask = box("TextLabel", UDim2.fromOffset(380, 60), UDim2.new(0.5, 0, 0, 130), Vector2.new(0.5, 0), Color3.fromRGB(150, 40, 60))
+local ask = box("TextLabel", UDim2.fromOffset(520, 84), UDim2.new(0.5, 0, 0, 130), Vector2.new(0.5, 0), Color3.fromRGB(150, 40, 60))
 ask.Visible = false
 local askId = 0
 for index, text in { "Fight!", "No" } do
@@ -337,7 +339,7 @@ battleEvent.OnClientEvent:Connect(function(kind: string, detail: any, winner: an
 	elseif kind == "ask" then
 		askId += 1
 		local id = askId
-		ask.Text = detail .. " wants an egg battle!"
+		ask.Text = detail
 		ask.Visible = true
 		task.wait(15)
 		if askId == id then

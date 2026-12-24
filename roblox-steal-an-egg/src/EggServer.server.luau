@@ -112,9 +112,10 @@ local function rebirthCost(profile: any): number
 end
 
 local function refresh(profile: any)
-	local count = 0
-	for _ in profile.slots do
+	local count, power = 0, 0
+	for _, slot in profile.slots do
 		count += 1
+		power = math.max(power, Config.earns(slot.id, slot.level))
 	end
 	local player = profile.player
 	profile.stats.Cash.Value = math.floor(profile.cash)
@@ -122,6 +123,7 @@ local function refresh(profile: any)
 	profile.stats.Wins.Value = profile.wins
 	profile.stats.Rebirths.Value = profile.rebirths
 	player:SetAttribute("Cash", profile.cash)
+	player:SetAttribute("Power", power) -- of the strongest egg
 	player:SetAttribute("Income", income(profile))
 	player:SetAttribute("RebirthCost", rebirthCost(profile))
 	profile.plot:SetAttribute("Pending", profile.pending)
@@ -928,6 +930,9 @@ local function onLeave(player: Player)
 	if not profile then
 		return
 	end
+	if profile.settle then
+		profile.settle()
+	end
 	stopCarrying(profile)
 	for _, slot in profile.slots do
 		if slot.thief and profiles[slot.thief] then
@@ -947,6 +952,10 @@ end
 local function rebirth(profile: any)
 	local player = profile.player
 	local cost = rebirthCost(profile)
+	if profile.settle then
+		notice(player, "Finish your battle first!")
+		return
+	end
 	if profile.cash < cost then
 		notice(player, "Rebirth costs " .. Config.money(cost))
 		return
@@ -993,7 +1002,9 @@ end
 local function champion(profile: any): Slot?
 	local best
 	for _, slot in profile.slots do
-		if not best or Config.earns(slot.id, slot.level) > Config.earns(best.id, best.level) then
+		if slot.thief then
+			continue -- being stolen or already in a battle
+		elseif not best or Config.earns(slot.id, slot.level) > Config.earns(best.id, best.level) then
 			best = slot
 		end
 	end
@@ -1022,24 +1033,79 @@ local function battle(profile: any, rival: any)
 		other = { id = wild.id, level = math.random(1, mine.level) }
 	end
 	local power, otherPower = Config.earns(mine.id, mine.level), Config.earns(other.id, other.level)
-	local won = power > otherPower or (power == otherPower and math.random(2) == 1)
+	if rival and power == otherPower then
+		for _, each in { profile, rival } do
+			notice(each.player, "Both eggs have the same power. It's a draw!")
+		end
+		return
+	end
+	local won = power >= otherPower
 	local show = {
 		{ name = profile.player.DisplayName, id = mine.id, level = mine.level, power = power },
 		{ name = if rival then rival.player.DisplayName else "Wild egg", id = other.id, level = other.level, power = otherPower },
 	}
-	local winner = if won then profile else rival
-	for _, each in { profile, rival } do
-		each.nextBattle = os.clock() + Config.BATTLE_EVERY
-		battleEvent:FireClient(each.player, "show", show, if won then 1 else 2)
-	end
-	task.wait(Config.BATTLE_SECONDS)
-	if winner and profiles[winner.player] == winner then
+	local winner, loser = if won then profile else rival, if won then rival else profile
+	local lost: any = if won then other else mine
+
+	-- Runs once: when the show ends, or as soon as a fighter leaves, so nobody
+	-- can keep an egg by quitting.
+	local settled = false
+	local function settle()
+		if settled then
+			return
+		end
+		settled = true
+		for fighter, slot in { [profile] = mine, [rival or false] = other } do
+			if fighter then
+				fighter.settle = nil
+				setTaken(slot, nil)
+			end
+		end
+		if not winner then
+			notice(profile.player, "The wild egg won. You keep your egg. Try again soon!")
+			return
+		end
 		local prize = Config.cashAmount(income(winner), Config.BATTLE_MINUTES, Config.BATTLE_LEAST)
 		winner.cash += prize
 		winner.wins += 1
+		local text = "You won! +" .. Config.money(prize)
+		if loser then
+			local title = Config.title(lost.id, lost.level)
+			local index
+			for each, slot in loser.slots do
+				if slot == lost then
+					index = each
+				end
+			end
+			if lost.safe or not index then
+				notice(loser.player, "You lost, but your " .. title .. " is protected.")
+			else
+				removeEgg(loser, index)
+				refresh(loser)
+				notice(loser.player, "You lost the battle and your " .. title .. "!")
+				if freeSlot(winner) then
+					addEgg(winner, lost.id, lost.level)
+					text ..= " and their " .. title .. "!"
+				else
+					winner.cash += Config.sells(lost.id, lost.level)
+					text ..= ". Base full, so their egg was sold for " .. Config.money(Config.sells(lost.id, lost.level))
+				end
+			end
+		end
 		refresh(winner)
-		notice(winner.player, "You won the battle! +" .. Config.money(prize))
+		notice(winner.player, text)
 	end
+
+	for fighter, slot in { [profile] = mine, [rival or false] = other } do
+		if fighter then
+			fighter.nextBattle = os.clock() + Config.BATTLE_EVERY
+			fighter.settle = settle
+			setTaken(slot, true) -- cannot be sold, merged or stolen meanwhile
+			battleEvent:FireClient(fighter.player, "show", show, if won then 1 else 2)
+		end
+	end
+	task.wait(Config.BATTLE_SECONDS)
+	settle()
 end
 
 local function challenge(profile: any, target: any)
@@ -1060,7 +1126,10 @@ local function challenge(profile: any, target: any)
 		return
 	end
 	challenges[rivalPlayer] = { from = profile, ends = os.clock() + 15 }
-	battleEvent:FireClient(rivalPlayer, "ask", profile.player.DisplayName)
+	local theirs, yours = champion(profile) :: Slot, champion(rival) :: Slot
+	battleEvent:FireClient(rivalPlayer, "ask", string.format("%s: %s (power %s) VS your %s (power %s)\nThe loser loses the egg!",
+		profile.player.DisplayName, Config.title(theirs.id, theirs.level), Config.money(Config.earns(theirs.id, theirs.level)):sub(2),
+		Config.title(yours.id, yours.level), Config.money(Config.earns(yours.id, yours.level)):sub(2)))
 	notice(profile.player, "Waiting for " .. rivalPlayer.DisplayName .. "...")
 end
 

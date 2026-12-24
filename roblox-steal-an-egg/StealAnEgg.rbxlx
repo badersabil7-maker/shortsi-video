@@ -5252,11 +5252,11 @@ Config.PRODUCTS = { -- can be bought again and again
 	{ key = "eggelite", id = 0, price = 50000, name = "MYTHIC ELITE DRAGON EGG", text = "1 in 100,000 on the map. It can't be stolen", egg = "elite" },
 }
 -- MERGE: two eggs of the same kind and level become one of the next level.
-Config.MAX_LEVEL = 5
+Config.MAX_LEVEL = 5 -- the elite egg must earn more than any other egg at this level
 Config.LEVEL_INCOME = 2.5 -- each level earns this many times more
 Config.LEVEL_SIZE = 0.15 -- and is this much bigger
--- BATTLE: the stronger egg wins. Nobody ever loses an egg or cash: betting is
--- against Roblox rules.
+-- BATTLE: the stronger egg wins, never luck. The winner takes the loser's egg.
+-- Eggs bought with Robux are never lost, and wild eggs take nothing.
 Config.BATTLE_EVERY = 120 -- seconds between battles
 Config.BATTLE_MINUTES = 1 -- the prize is this many minutes of income
 Config.BATTLE_LEAST = 200
@@ -5295,7 +5295,7 @@ Config.EGGS = {
 	{ id = "galaxy", name = "Galaxy Egg", rarity = "Legendary", price = 40000, income = 600, chance = 1.2, style = "stars", color = Color3.fromRGB(150, 80, 250) },
 	{ id = "scale", name = "Dragon Scale Egg", rarity = "Legendary", price = 90000, income = 1250, chance = 0.6, style = "scales", color = Color3.fromRGB(45, 170, 80) },
 	{ id = "dragon", name = "Golden Dragon Egg", rarity = "Mythic", price = 250000, income = 3000, chance = 0.2, style = "goldscales", color = Color3.fromRGB(255, 200, 40) },
-	{ id = "elite", name = "Mythic Elite Dragon Egg", rarity = "MYTHIC ELITE", price = 5000000, income = 50000, chance = 0, oneIn = 100000, style = "elite", color = Color3.fromRGB(255, 50, 100) },
+	{ id = "elite", name = "Mythic Elite Dragon Egg", rarity = "MYTHIC ELITE", price = 5000000, income = 200000, chance = 0, oneIn = 100000, style = "elite", color = Color3.fromRGB(255, 50, 100) },
 }
 Config.BY_ID = {}
 for _, egg in Config.EGGS do
@@ -5681,9 +5681,10 @@ local function rebirthCost(profile: any): number
 end
 
 local function refresh(profile: any)
-	local count = 0
-	for _ in profile.slots do
+	local count, power = 0, 0
+	for _, slot in profile.slots do
 		count += 1
+		power = math.max(power, Config.earns(slot.id, slot.level))
 	end
 	local player = profile.player
 	profile.stats.Cash.Value = math.floor(profile.cash)
@@ -5691,6 +5692,7 @@ local function refresh(profile: any)
 	profile.stats.Wins.Value = profile.wins
 	profile.stats.Rebirths.Value = profile.rebirths
 	player:SetAttribute("Cash", profile.cash)
+	player:SetAttribute("Power", power) -- of the strongest egg
 	player:SetAttribute("Income", income(profile))
 	player:SetAttribute("RebirthCost", rebirthCost(profile))
 	profile.plot:SetAttribute("Pending", profile.pending)
@@ -6497,6 +6499,9 @@ local function onLeave(player: Player)
 	if not profile then
 		return
 	end
+	if profile.settle then
+		profile.settle()
+	end
 	stopCarrying(profile)
 	for _, slot in profile.slots do
 		if slot.thief and profiles[slot.thief] then
@@ -6516,6 +6521,10 @@ end
 local function rebirth(profile: any)
 	local player = profile.player
 	local cost = rebirthCost(profile)
+	if profile.settle then
+		notice(player, "Finish your battle first!")
+		return
+	end
 	if profile.cash < cost then
 		notice(player, "Rebirth costs " .. Config.money(cost))
 		return
@@ -6562,7 +6571,9 @@ end
 local function champion(profile: any): Slot?
 	local best
 	for _, slot in profile.slots do
-		if not best or Config.earns(slot.id, slot.level) > Config.earns(best.id, best.level) then
+		if slot.thief then
+			continue -- being stolen or already in a battle
+		elseif not best or Config.earns(slot.id, slot.level) > Config.earns(best.id, best.level) then
 			best = slot
 		end
 	end
@@ -6591,24 +6602,79 @@ local function battle(profile: any, rival: any)
 		other = { id = wild.id, level = math.random(1, mine.level) }
 	end
 	local power, otherPower = Config.earns(mine.id, mine.level), Config.earns(other.id, other.level)
-	local won = power > otherPower or (power == otherPower and math.random(2) == 1)
+	if rival and power == otherPower then
+		for _, each in { profile, rival } do
+			notice(each.player, "Both eggs have the same power. It's a draw!")
+		end
+		return
+	end
+	local won = power >= otherPower
 	local show = {
 		{ name = profile.player.DisplayName, id = mine.id, level = mine.level, power = power },
 		{ name = if rival then rival.player.DisplayName else "Wild egg", id = other.id, level = other.level, power = otherPower },
 	}
-	local winner = if won then profile else rival
-	for _, each in { profile, rival } do
-		each.nextBattle = os.clock() + Config.BATTLE_EVERY
-		battleEvent:FireClient(each.player, "show", show, if won then 1 else 2)
-	end
-	task.wait(Config.BATTLE_SECONDS)
-	if winner and profiles[winner.player] == winner then
+	local winner, loser = if won then profile else rival, if won then rival else profile
+	local lost: any = if won then other else mine
+
+	-- Runs once: when the show ends, or as soon as a fighter leaves, so nobody
+	-- can keep an egg by quitting.
+	local settled = false
+	local function settle()
+		if settled then
+			return
+		end
+		settled = true
+		for fighter, slot in { [profile] = mine, [rival or false] = other } do
+			if fighter then
+				fighter.settle = nil
+				setTaken(slot, nil)
+			end
+		end
+		if not winner then
+			notice(profile.player, "The wild egg won. You keep your egg. Try again soon!")
+			return
+		end
 		local prize = Config.cashAmount(income(winner), Config.BATTLE_MINUTES, Config.BATTLE_LEAST)
 		winner.cash += prize
 		winner.wins += 1
+		local text = "You won! +" .. Config.money(prize)
+		if loser then
+			local title = Config.title(lost.id, lost.level)
+			local index
+			for each, slot in loser.slots do
+				if slot == lost then
+					index = each
+				end
+			end
+			if lost.safe or not index then
+				notice(loser.player, "You lost, but your " .. title .. " is protected.")
+			else
+				removeEgg(loser, index)
+				refresh(loser)
+				notice(loser.player, "You lost the battle and your " .. title .. "!")
+				if freeSlot(winner) then
+					addEgg(winner, lost.id, lost.level)
+					text ..= " and their " .. title .. "!"
+				else
+					winner.cash += Config.sells(lost.id, lost.level)
+					text ..= ". Base full, so their egg was sold for " .. Config.money(Config.sells(lost.id, lost.level))
+				end
+			end
+		end
 		refresh(winner)
-		notice(winner.player, "You won the battle! +" .. Config.money(prize))
+		notice(winner.player, text)
 	end
+
+	for fighter, slot in { [profile] = mine, [rival or false] = other } do
+		if fighter then
+			fighter.nextBattle = os.clock() + Config.BATTLE_EVERY
+			fighter.settle = settle
+			setTaken(slot, true) -- cannot be sold, merged or stolen meanwhile
+			battleEvent:FireClient(fighter.player, "show", show, if won then 1 else 2)
+		end
+	end
+	task.wait(Config.BATTLE_SECONDS)
+	settle()
 end
 
 local function challenge(profile: any, target: any)
@@ -6629,7 +6695,10 @@ local function challenge(profile: any, target: any)
 		return
 	end
 	challenges[rivalPlayer] = { from = profile, ends = os.clock() + 15 }
-	battleEvent:FireClient(rivalPlayer, "ask", profile.player.DisplayName)
+	local theirs, yours = champion(profile) :: Slot, champion(rival) :: Slot
+	battleEvent:FireClient(rivalPlayer, "ask", string.format("%s: %s (power %s) VS your %s (power %s)\nThe loser loses the egg!",
+		profile.player.DisplayName, Config.title(theirs.id, theirs.level), Config.money(Config.earns(theirs.id, theirs.level)):sub(2),
+		Config.title(yours.id, yours.level), Config.money(Config.earns(yours.id, yours.level)):sub(2)))
 	notice(profile.player, "Waiting for " .. rivalPlayer.DisplayName .. "...")
 end
 
@@ -6967,7 +7036,7 @@ rivalLayout.Parent = rivals
 battleButton.Activated:Connect(function()
 	rivals.Visible = not rivals.Visible
 	for _, old in rivals:GetChildren() do
-		if old:IsA("TextButton") then
+		if old:IsA("GuiObject") then
 			old:Destroy()
 		end
 	end
@@ -6979,15 +7048,17 @@ battleButton.Activated:Connect(function()
 			actionEvent:FireServer("battle", target)
 		end)
 	end
-	choice("Wild Egg", "wild")
+	local warning = box("TextLabel", UDim2.new(1, -14, 0, 48), UDim2.new(), Vector2.zero, Color3.fromRGB(150, 40, 60), rivals)
+	warning.Text = "Against players, the loser loses the egg! Your power: " .. Config.money(player:GetAttribute("Power") or 0):sub(2)
+	choice("Wild Egg (safe)", "wild")
 	for _, other in Players:GetPlayers() do
 		if other ~= player then
-			choice(other.DisplayName, other.UserId)
+			choice(other.DisplayName .. " (power " .. Config.money(other:GetAttribute("Power") or 0):sub(2) .. ")", other.UserId)
 		end
 	end
 end)
 
-local ask = box("TextLabel", UDim2.fromOffset(380, 60), UDim2.new(0.5, 0, 0, 130), Vector2.new(0.5, 0), Color3.fromRGB(150, 40, 60))
+local ask = box("TextLabel", UDim2.fromOffset(520, 84), UDim2.new(0.5, 0, 0, 130), Vector2.new(0.5, 0), Color3.fromRGB(150, 40, 60))
 ask.Visible = false
 local askId = 0
 for index, text in { "Fight!", "No" } do
@@ -7091,7 +7162,7 @@ battleEvent.OnClientEvent:Connect(function(kind: string, detail: any, winner: an
 	elseif kind == "ask" then
 		askId += 1
 		local id = askId
-		ask.Text = detail .. " wants an egg battle!"
+		ask.Text = detail
 		ask.Visible = true
 		task.wait(15)
 		if askId == id then

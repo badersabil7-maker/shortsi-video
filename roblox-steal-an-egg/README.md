@@ -42,6 +42,7 @@ In Studio every shop item is free, so you can test it. To sell them for real:
 | Golden Dragon Egg | Developer Product | 1,999 |
 | MYTHIC ELITE DRAGON EGG | Developer Product | 50,000 |
 
-Eggs bought with Robux can't be stolen and are kept after a rebirth.
+Eggs bought with Robux can't be stolen or lost in a battle, and are kept after a rebirth.
+In a battle between players the stronger egg wins and the winner takes the loser's egg.
 
 `src/` and `build.py` regenerate the file (`python3 build.py`); this overwrites edits made in Studio.

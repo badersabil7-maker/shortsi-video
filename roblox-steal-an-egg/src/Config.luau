@@ -49,11 +49,11 @@ Config.PRODUCTS = { -- can be bought again and again
 	{ key = "eggelite", id = 0, price = 50000, name = "MYTHIC ELITE DRAGON EGG", text = "1 in 100,000 on the map. It can't be stolen", egg = "elite" },
 }
 -- MERGE: two eggs of the same kind and level become one of the next level.
-Config.MAX_LEVEL = 5
+Config.MAX_LEVEL = 5 -- the elite egg must earn more than any other egg at this level
 Config.LEVEL_INCOME = 2.5 -- each level earns this many times more
 Config.LEVEL_SIZE = 0.15 -- and is this much bigger
--- BATTLE: the stronger egg wins. Nobody ever loses an egg or cash: betting is
--- against Roblox rules.
+-- BATTLE: the stronger egg wins, never luck. The winner takes the loser's egg.
+-- Eggs bought with Robux are never lost, and wild eggs take nothing.
 Config.BATTLE_EVERY = 120 -- seconds between battles
 Config.BATTLE_MINUTES = 1 -- the prize is this many minutes of income
 Config.BATTLE_LEAST = 200
@@ -92,7 +92,7 @@ Config.EGGS = {
 	{ id = "galaxy", name = "Galaxy Egg", rarity = "Legendary", price = 40000, income = 600, chance = 1.2, style = "stars", color = Color3.fromRGB(150, 80, 250) },
 	{ id = "scale", name = "Dragon Scale Egg", rarity = "Legendary", price = 90000, income = 1250, chance = 0.6, style = "scales", color = Color3.fromRGB(45, 170, 80) },
 	{ id = "dragon", name = "Golden Dragon Egg", rarity = "Mythic", price = 250000, income = 3000, chance = 0.2, style = "goldscales", color = Color3.fromRGB(255, 200, 40) },
-	{ id = "elite", name = "Mythic Elite Dragon Egg", rarity = "MYTHIC ELITE", price = 5000000, income = 50000, chance = 0, oneIn = 100000, style = "elite", color = Color3.fromRGB(255, 50, 100) },
+	{ id = "elite", name = "Mythic Elite Dragon Egg", rarity = "MYTHIC ELITE", price = 5000000, income = 200000, chance = 0, oneIn = 100000, style = "elite", color = Color3.fromRGB(255, 50, 100) },
 }
 Config.BY_ID = {}
 for _, egg in Config.EGGS do
