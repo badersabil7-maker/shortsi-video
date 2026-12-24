@@ -1,0 +1,1629 @@
+<roblox version="4">
+<Item class="Workspace" referent="R171"><Properties><string name="Name">Workspace</string><bool name="StreamingEnabled">false</bool></Properties><Item class="Folder" referent="R170"><Properties><string name="Name">Map</string></Properties><Item class="Part" referent="R158"><Properties><string name="Name">Ground</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>0</X><Y>-2</Y><Z>-50</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4284463445</Color3uint8><token name="Material">1280</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>300</X><Y>4</Y><Z>400</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R159"><Properties><string name="Name">Conveyor</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>0</X><Y>0.3</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4281479740</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>9</X><Y>0.6</Y><Z>220</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R160"><Properties><string name="Name">Rail</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-5</X><Y>0.5</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294954280</Color3uint8><token name="Material">288</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>0.8</X><Y>1</Y><Z>220</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R161"><Properties><string name="Name">Rail</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>5</X><Y>0.5</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294954280</Color3uint8><token name="Material">288</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>0.8</X><Y>1</Y><Z>220</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R162"><Properties><string name="Name">Gate</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">false</bool><CoordinateFrame name="CFrame"><X>0</X><Y>6</Y><Z>-111</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4283123310</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>14</X><Y>12</Y><Z>3</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R163"><Properties><string name="Name">Gate</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">false</bool><CoordinateFrame name="CFrame"><X>0</X><Y>6</Y><Z>111</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4283123310</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>14</X><Y>12</Y><Z>3</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R164"><Properties><string name="Name">NestGround</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>0</X><Y>0.2</Y><Z>-175</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4286078800</Color3uint8><token name="Material">896</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>66</X><Y>0.4</Y><Z>66</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R165"><Properties><string name="Name">Nest</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>0</X><Y>1</Y><Z>-175</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4288047420</Color3uint8><token name="Material">512</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>10</X><Y>1.6</Y><Z>10</Z></Vector3></Properties></Item>
+<Item class="SpawnLocation" referent="R166"><Properties><string name="Name">Spawn</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>0</X><Y>0.2</Y><Z>125</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309375</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>12</X><Y>0.4</Y><Z>12</Z></Vector3><bool name="Neutral">true</bool><int name="Duration">0</int></Properties></Item>
+<Item class="Part" referent="R149"><Properties><string name="Name">Rock</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-36</X><Y>4.5</Y><Z>-175</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4284439140</Color3uint8><token name="Material">896</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>7</X><Y>9</Y><Z>7</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R150"><Properties><string name="Name">Rock</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>36</X><Y>5.0</Y><Z>-175</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4284439140</Color3uint8><token name="Material">896</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>7</X><Y>10</Y><Z>7</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R151"><Properties><string name="Name">Rock</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-33</X><Y>6.5</Y><Z>-193</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4284439140</Color3uint8><token name="Material">896</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>7</X><Y>13</Y><Z>7</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R152"><Properties><string name="Name">Rock</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>33</X><Y>6.0</Y><Z>-193</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4284439140</Color3uint8><token name="Material">896</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>7</X><Y>12</Y><Z>7</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R153"><Properties><string name="Name">Rock</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-20</X><Y>5.0</Y><Z>-209</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4284439140</Color3uint8><token name="Material">896</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>7</X><Y>10</Y><Z>7</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R154"><Properties><string name="Name">Rock</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>20</X><Y>7.0</Y><Z>-209</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4284439140</Color3uint8><token name="Material">896</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>7</X><Y>14</Y><Z>7</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R155"><Properties><string name="Name">Rock</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>0</X><Y>8.0</Y><Z>-214</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4284439140</Color3uint8><token name="Material">896</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>7</X><Y>16</Y><Z>7</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R156"><Properties><string name="Name">Rock</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-33</X><Y>3.5</Y><Z>-157</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4284439140</Color3uint8><token name="Material">896</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>7</X><Y>7</Y><Z>7</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R157"><Properties><string name="Name">Rock</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>33</X><Y>4.0</Y><Z>-157</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4284439140</Color3uint8><token name="Material">896</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>7</X><Y>8</Y><Z>7</Z></Vector3></Properties></Item>
+<Item class="Folder" referent="R167"><Properties><string name="Name">Plots</string></Properties><Item class="Folder" referent="R17"><Properties><string name="Name">1</string></Properties><Item class="Part" referent="R9"><Properties><string name="Name">Floor</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-70</X><Y>0</Y><Z>-78</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294948277</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>44</X><Y>1</Y><Z>40</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R10"><Properties><string name="Name">Back</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-92</X><Y>6.5</Y><Z>-78</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294929259</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>1</X><Y>12</Y><Z>41</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R11"><Properties><string name="Name">SideA</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-70</X><Y>6.5</Y><Z>-98</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294929259</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>44</X><Y>12</Y><Z>1</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R12"><Properties><string name="Name">SideB</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-70</X><Y>6.5</Y><Z>-58</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294929259</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>44</X><Y>12</Y><Z>1</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R13"><Properties><string name="Name">Barrier</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">false</bool><CoordinateFrame name="CFrame"><X>-48.5</X><Y>6.5</Y><Z>-78</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294917180</Color3uint8><token name="Material">288</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">1</float><Vector3 name="size"><X>0.6</X><Y>12</Y><Z>39</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R14"><Properties><string name="Name">CollectPad</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-58</X><Y>0.65</Y><Z>-68</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4283491960</Color3uint8><token name="Material">288</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>7</X><Y>0.3</Y><Z>7</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R15"><Properties><string name="Name">LockButton</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-58</X><Y>0.65</Y><Z>-88</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294924890</Color3uint8><token name="Material">288</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>6</X><Y>0.3</Y><Z>6</Z></Vector3></Properties></Item>
+<Item class="Folder" referent="R16"><Properties><string name="Name">Slots</string></Properties><Item class="Part" referent="R1"><Properties><string name="Name">1</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-74</X><Y>1.5</Y><Z>-91.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R2"><Properties><string name="Name">2</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-74</X><Y>1.5</Y><Z>-82.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R3"><Properties><string name="Name">3</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-74</X><Y>1.5</Y><Z>-73.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R4"><Properties><string name="Name">4</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-74</X><Y>1.5</Y><Z>-64.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R5"><Properties><string name="Name">5</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-85</X><Y>1.5</Y><Z>-91.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R6"><Properties><string name="Name">6</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-85</X><Y>1.5</Y><Z>-82.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R7"><Properties><string name="Name">7</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-85</X><Y>1.5</Y><Z>-73.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R8"><Properties><string name="Name">8</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-85</X><Y>1.5</Y><Z>-64.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+</Item>
+</Item>
+<Item class="Folder" referent="R34"><Properties><string name="Name">2</string></Properties><Item class="Part" referent="R26"><Properties><string name="Name">Floor</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>70</X><Y>0</Y><Z>-78</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294954913</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>44</X><Y>1</Y><Z>40</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R27"><Properties><string name="Name">Back</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>92</X><Y>6.5</Y><Z>-78</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294942531</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>1</X><Y>12</Y><Z>41</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R28"><Properties><string name="Name">SideA</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>70</X><Y>6.5</Y><Z>-98</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294942531</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>44</X><Y>12</Y><Z>1</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R29"><Properties><string name="Name">SideB</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>70</X><Y>6.5</Y><Z>-58</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294942531</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>44</X><Y>12</Y><Z>1</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R30"><Properties><string name="Name">Barrier</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">false</bool><CoordinateFrame name="CFrame"><X>48.5</X><Y>6.5</Y><Z>-78</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294917180</Color3uint8><token name="Material">288</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">1</float><Vector3 name="size"><X>0.6</X><Y>12</Y><Z>39</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R31"><Properties><string name="Name">CollectPad</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>58</X><Y>0.65</Y><Z>-68</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4283491960</Color3uint8><token name="Material">288</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>7</X><Y>0.3</Y><Z>7</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R32"><Properties><string name="Name">LockButton</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>58</X><Y>0.65</Y><Z>-88</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294924890</Color3uint8><token name="Material">288</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>6</X><Y>0.3</Y><Z>6</Z></Vector3></Properties></Item>
+<Item class="Folder" referent="R33"><Properties><string name="Name">Slots</string></Properties><Item class="Part" referent="R18"><Properties><string name="Name">1</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>74</X><Y>1.5</Y><Z>-91.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R19"><Properties><string name="Name">2</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>74</X><Y>1.5</Y><Z>-82.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R20"><Properties><string name="Name">3</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>74</X><Y>1.5</Y><Z>-73.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R21"><Properties><string name="Name">4</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>74</X><Y>1.5</Y><Z>-64.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R22"><Properties><string name="Name">5</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>85</X><Y>1.5</Y><Z>-91.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R23"><Properties><string name="Name">6</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>85</X><Y>1.5</Y><Z>-82.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R24"><Properties><string name="Name">7</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>85</X><Y>1.5</Y><Z>-73.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R25"><Properties><string name="Name">8</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>85</X><Y>1.5</Y><Z>-64.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+</Item>
+</Item>
+<Item class="Folder" referent="R51"><Properties><string name="Name">3</string></Properties><Item class="Part" referent="R43"><Properties><string name="Name">Floor</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-70</X><Y>0</Y><Z>-26</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294896023</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>44</X><Y>1</Y><Z>40</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R44"><Properties><string name="Name">Back</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-92</X><Y>6.5</Y><Z>-26</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294890288</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>1</X><Y>12</Y><Z>41</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R45"><Properties><string name="Name">SideA</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-70</X><Y>6.5</Y><Z>-46</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294890288</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>44</X><Y>12</Y><Z>1</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R46"><Properties><string name="Name">SideB</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-70</X><Y>6.5</Y><Z>-6</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294890288</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>44</X><Y>12</Y><Z>1</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R47"><Properties><string name="Name">Barrier</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">false</bool><CoordinateFrame name="CFrame"><X>-48.5</X><Y>6.5</Y><Z>-26</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294917180</Color3uint8><token name="Material">288</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">1</float><Vector3 name="size"><X>0.6</X><Y>12</Y><Z>39</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R48"><Properties><string name="Name">CollectPad</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-58</X><Y>0.65</Y><Z>-16</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4283491960</Color3uint8><token name="Material">288</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>7</X><Y>0.3</Y><Z>7</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R49"><Properties><string name="Name">LockButton</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-58</X><Y>0.65</Y><Z>-36</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294924890</Color3uint8><token name="Material">288</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>6</X><Y>0.3</Y><Z>6</Z></Vector3></Properties></Item>
+<Item class="Folder" referent="R50"><Properties><string name="Name">Slots</string></Properties><Item class="Part" referent="R35"><Properties><string name="Name">1</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-74</X><Y>1.5</Y><Z>-39.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R36"><Properties><string name="Name">2</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-74</X><Y>1.5</Y><Z>-30.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R37"><Properties><string name="Name">3</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-74</X><Y>1.5</Y><Z>-21.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R38"><Properties><string name="Name">4</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-74</X><Y>1.5</Y><Z>-12.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R39"><Properties><string name="Name">5</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-85</X><Y>1.5</Y><Z>-39.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R40"><Properties><string name="Name">6</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-85</X><Y>1.5</Y><Z>-30.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R41"><Properties><string name="Name">7</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-85</X><Y>1.5</Y><Z>-21.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R42"><Properties><string name="Name">8</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-85</X><Y>1.5</Y><Z>-12.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+</Item>
+</Item>
+<Item class="Folder" referent="R68"><Properties><string name="Name">4</string></Properties><Item class="Part" referent="R60"><Properties><string name="Name">Floor</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>70</X><Y>0</Y><Z>-26</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4287819456</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>44</X><Y>1</Y><Z>40</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R61"><Properties><string name="Name">Back</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>92</X><Y>6.5</Y><Z>-26</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4280737409</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>1</X><Y>12</Y><Z>41</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R62"><Properties><string name="Name">SideA</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>70</X><Y>6.5</Y><Z>-46</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4280737409</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>44</X><Y>12</Y><Z>1</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R63"><Properties><string name="Name">SideB</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>70</X><Y>6.5</Y><Z>-6</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4280737409</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>44</X><Y>12</Y><Z>1</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R64"><Properties><string name="Name">Barrier</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">false</bool><CoordinateFrame name="CFrame"><X>48.5</X><Y>6.5</Y><Z>-26</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294917180</Color3uint8><token name="Material">288</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">1</float><Vector3 name="size"><X>0.6</X><Y>12</Y><Z>39</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R65"><Properties><string name="Name">CollectPad</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>58</X><Y>0.65</Y><Z>-16</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4283491960</Color3uint8><token name="Material">288</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>7</X><Y>0.3</Y><Z>7</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R66"><Properties><string name="Name">LockButton</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>58</X><Y>0.65</Y><Z>-36</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294924890</Color3uint8><token name="Material">288</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>6</X><Y>0.3</Y><Z>6</Z></Vector3></Properties></Item>
+<Item class="Folder" referent="R67"><Properties><string name="Name">Slots</string></Properties><Item class="Part" referent="R52"><Properties><string name="Name">1</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>74</X><Y>1.5</Y><Z>-39.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R53"><Properties><string name="Name">2</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>74</X><Y>1.5</Y><Z>-30.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R54"><Properties><string name="Name">3</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>74</X><Y>1.5</Y><Z>-21.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R55"><Properties><string name="Name">4</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>74</X><Y>1.5</Y><Z>-12.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R56"><Properties><string name="Name">5</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>85</X><Y>1.5</Y><Z>-39.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R57"><Properties><string name="Name">6</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>85</X><Y>1.5</Y><Z>-30.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R58"><Properties><string name="Name">7</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>85</X><Y>1.5</Y><Z>-21.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R59"><Properties><string name="Name">8</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>85</X><Y>1.5</Y><Z>-12.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+</Item>
+</Item>
+<Item class="Folder" referent="R85"><Properties><string name="Name">5</string></Properties><Item class="Part" referent="R77"><Properties><string name="Name">Floor</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-70</X><Y>0</Y><Z>26</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4288013788</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>44</X><Y>1</Y><Z>40</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R78"><Properties><string name="Name">Back</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-92</X><Y>6.5</Y><Z>26</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4281060282</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>1</X><Y>12</Y><Z>41</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R79"><Properties><string name="Name">SideA</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-70</X><Y>6.5</Y><Z>6</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4281060282</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>44</X><Y>12</Y><Z>1</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R80"><Properties><string name="Name">SideB</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-70</X><Y>6.5</Y><Z>46</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4281060282</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>44</X><Y>12</Y><Z>1</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R81"><Properties><string name="Name">Barrier</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">false</bool><CoordinateFrame name="CFrame"><X>-48.5</X><Y>6.5</Y><Z>26</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294917180</Color3uint8><token name="Material">288</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">1</float><Vector3 name="size"><X>0.6</X><Y>12</Y><Z>39</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R82"><Properties><string name="Name">CollectPad</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-58</X><Y>0.65</Y><Z>36</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4283491960</Color3uint8><token name="Material">288</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>7</X><Y>0.3</Y><Z>7</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R83"><Properties><string name="Name">LockButton</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-58</X><Y>0.65</Y><Z>16</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294924890</Color3uint8><token name="Material">288</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>6</X><Y>0.3</Y><Z>6</Z></Vector3></Properties></Item>
+<Item class="Folder" referent="R84"><Properties><string name="Name">Slots</string></Properties><Item class="Part" referent="R69"><Properties><string name="Name">1</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-74</X><Y>1.5</Y><Z>12.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R70"><Properties><string name="Name">2</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-74</X><Y>1.5</Y><Z>21.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R71"><Properties><string name="Name">3</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-74</X><Y>1.5</Y><Z>30.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R72"><Properties><string name="Name">4</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-74</X><Y>1.5</Y><Z>39.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R73"><Properties><string name="Name">5</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-85</X><Y>1.5</Y><Z>12.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R74"><Properties><string name="Name">6</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-85</X><Y>1.5</Y><Z>21.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R75"><Properties><string name="Name">7</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-85</X><Y>1.5</Y><Z>30.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R76"><Properties><string name="Name">8</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-85</X><Y>1.5</Y><Z>39.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+</Item>
+</Item>
+<Item class="Folder" referent="R102"><Properties><string name="Name">6</string></Properties><Item class="Part" referent="R94"><Properties><string name="Name">Floor</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>70</X><Y>0</Y><Z>26</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4288861432</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>44</X><Y>1</Y><Z>40</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R95"><Properties><string name="Name">Back</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>92</X><Y>6.5</Y><Z>26</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4282755826</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>1</X><Y>12</Y><Z>41</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R96"><Properties><string name="Name">SideA</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>70</X><Y>6.5</Y><Z>6</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4282755826</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>44</X><Y>12</Y><Z>1</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R97"><Properties><string name="Name">SideB</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>70</X><Y>6.5</Y><Z>46</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4282755826</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>44</X><Y>12</Y><Z>1</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R98"><Properties><string name="Name">Barrier</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">false</bool><CoordinateFrame name="CFrame"><X>48.5</X><Y>6.5</Y><Z>26</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294917180</Color3uint8><token name="Material">288</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">1</float><Vector3 name="size"><X>0.6</X><Y>12</Y><Z>39</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R99"><Properties><string name="Name">CollectPad</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>58</X><Y>0.65</Y><Z>36</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4283491960</Color3uint8><token name="Material">288</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>7</X><Y>0.3</Y><Z>7</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R100"><Properties><string name="Name">LockButton</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>58</X><Y>0.65</Y><Z>16</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294924890</Color3uint8><token name="Material">288</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>6</X><Y>0.3</Y><Z>6</Z></Vector3></Properties></Item>
+<Item class="Folder" referent="R101"><Properties><string name="Name">Slots</string></Properties><Item class="Part" referent="R86"><Properties><string name="Name">1</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>74</X><Y>1.5</Y><Z>12.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R87"><Properties><string name="Name">2</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>74</X><Y>1.5</Y><Z>21.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R88"><Properties><string name="Name">3</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>74</X><Y>1.5</Y><Z>30.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R89"><Properties><string name="Name">4</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>74</X><Y>1.5</Y><Z>39.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R90"><Properties><string name="Name">5</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>85</X><Y>1.5</Y><Z>12.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R91"><Properties><string name="Name">6</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>85</X><Y>1.5</Y><Z>21.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R92"><Properties><string name="Name">7</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>85</X><Y>1.5</Y><Z>30.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R93"><Properties><string name="Name">8</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>85</X><Y>1.5</Y><Z>39.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+</Item>
+</Item>
+<Item class="Folder" referent="R119"><Properties><string name="Name">7</string></Properties><Item class="Part" referent="R111"><Properties><string name="Name">Floor</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-70</X><Y>0</Y><Z>78</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4290686975</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>44</X><Y>1</Y><Z>40</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R112"><Properties><string name="Name">Back</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-92</X><Y>6.5</Y><Z>78</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4286406655</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>1</X><Y>12</Y><Z>41</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R113"><Properties><string name="Name">SideA</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-70</X><Y>6.5</Y><Z>58</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4286406655</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>44</X><Y>12</Y><Z>1</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R114"><Properties><string name="Name">SideB</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-70</X><Y>6.5</Y><Z>98</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4286406655</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>44</X><Y>12</Y><Z>1</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R115"><Properties><string name="Name">Barrier</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">false</bool><CoordinateFrame name="CFrame"><X>-48.5</X><Y>6.5</Y><Z>78</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294917180</Color3uint8><token name="Material">288</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">1</float><Vector3 name="size"><X>0.6</X><Y>12</Y><Z>39</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R116"><Properties><string name="Name">CollectPad</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-58</X><Y>0.65</Y><Z>88</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4283491960</Color3uint8><token name="Material">288</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>7</X><Y>0.3</Y><Z>7</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R117"><Properties><string name="Name">LockButton</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-58</X><Y>0.65</Y><Z>68</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294924890</Color3uint8><token name="Material">288</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>6</X><Y>0.3</Y><Z>6</Z></Vector3></Properties></Item>
+<Item class="Folder" referent="R118"><Properties><string name="Name">Slots</string></Properties><Item class="Part" referent="R103"><Properties><string name="Name">1</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-74</X><Y>1.5</Y><Z>64.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R104"><Properties><string name="Name">2</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-74</X><Y>1.5</Y><Z>73.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R105"><Properties><string name="Name">3</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-74</X><Y>1.5</Y><Z>82.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R106"><Properties><string name="Name">4</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-74</X><Y>1.5</Y><Z>91.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R107"><Properties><string name="Name">5</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-85</X><Y>1.5</Y><Z>64.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R108"><Properties><string name="Name">6</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-85</X><Y>1.5</Y><Z>73.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R109"><Properties><string name="Name">7</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-85</X><Y>1.5</Y><Z>82.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R110"><Properties><string name="Name">8</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>-85</X><Y>1.5</Y><Z>91.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+</Item>
+</Item>
+<Item class="Folder" referent="R136"><Properties><string name="Name">8</string></Properties><Item class="Part" referent="R128"><Properties><string name="Name">Floor</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>70</X><Y>0</Y><Z>78</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294422745</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>44</X><Y>1</Y><Z>40</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R129"><Properties><string name="Name">Back</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>92</X><Y>6.5</Y><Z>78</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4293943988</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>1</X><Y>12</Y><Z>41</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R130"><Properties><string name="Name">SideA</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>70</X><Y>6.5</Y><Z>58</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4293943988</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>44</X><Y>12</Y><Z>1</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R131"><Properties><string name="Name">SideB</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>70</X><Y>6.5</Y><Z>98</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4293943988</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>44</X><Y>12</Y><Z>1</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R132"><Properties><string name="Name">Barrier</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">false</bool><CoordinateFrame name="CFrame"><X>48.5</X><Y>6.5</Y><Z>78</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294917180</Color3uint8><token name="Material">288</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">1</float><Vector3 name="size"><X>0.6</X><Y>12</Y><Z>39</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R133"><Properties><string name="Name">CollectPad</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>58</X><Y>0.65</Y><Z>88</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4283491960</Color3uint8><token name="Material">288</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>7</X><Y>0.3</Y><Z>7</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R134"><Properties><string name="Name">LockButton</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>58</X><Y>0.65</Y><Z>68</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294924890</Color3uint8><token name="Material">288</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>6</X><Y>0.3</Y><Z>6</Z></Vector3></Properties></Item>
+<Item class="Folder" referent="R135"><Properties><string name="Name">Slots</string></Properties><Item class="Part" referent="R120"><Properties><string name="Name">1</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>74</X><Y>1.5</Y><Z>64.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R121"><Properties><string name="Name">2</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>74</X><Y>1.5</Y><Z>73.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R122"><Properties><string name="Name">3</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>74</X><Y>1.5</Y><Z>82.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R123"><Properties><string name="Name">4</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>74</X><Y>1.5</Y><Z>91.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R124"><Properties><string name="Name">5</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>85</X><Y>1.5</Y><Z>64.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R125"><Properties><string name="Name">6</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>85</X><Y>1.5</Y><Z>73.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R126"><Properties><string name="Name">7</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>85</X><Y>1.5</Y><Z>82.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R127"><Properties><string name="Name">8</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>85</X><Y>1.5</Y><Z>91.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294309370</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>2</Y><Z>4</Z></Vector3></Properties></Item>
+</Item>
+</Item>
+</Item>
+<Item class="Folder" referent="R168"><Properties><string name="Name">Eggs</string></Properties></Item>
+<Item class="Model" referent="R169"><Properties><string name="Name">Dragon</string></Properties><Item class="Part" referent="R137"><Properties><string name="Name">Body</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">false</bool><CoordinateFrame name="CFrame"><X>0</X><Y>4</Y><Z>-193</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4291310125</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>6</X><Y>5</Y><Z>10</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R138"><Properties><string name="Name">Head</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">false</bool><CoordinateFrame name="CFrame"><X>0</X><Y>7.5</Y><Z>-199.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4291310125</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>4</X><Y>4</Y><Z>5</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R139"><Properties><string name="Name">Snout</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">false</bool><CoordinateFrame name="CFrame"><X>0</X><Y>6.6</Y><Z>-203</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4286060830</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>3</X><Y>1.8</Y><Z>2.5</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R140"><Properties><string name="Name">Tail</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">false</bool><CoordinateFrame name="CFrame"><X>0</X><Y>3.5</Y><Z>-184</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4286060830</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>2</X><Y>2</Y><Z>8</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R141"><Properties><string name="Name">Eye</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">false</bool><CoordinateFrame name="CFrame"><X>-2.1</X><Y>8.4</Y><Z>-200.8</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294960700</Color3uint8><token name="Material">288</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>0.4</X><Y>1</Y><Z>1</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R142"><Properties><string name="Name">Eye</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">false</bool><CoordinateFrame name="CFrame"><X>2.1</X><Y>8.4</Y><Z>-200.8</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4294960700</Color3uint8><token name="Material">288</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>0.4</X><Y>1</Y><Z>1</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R143"><Properties><string name="Name">Wing</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">false</bool><CoordinateFrame name="CFrame"><X>-7</X><Y>6.6</Y><Z>-193</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4286060830</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>8</X><Y>0.5</Y><Z>6</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R144"><Properties><string name="Name">Wing</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">false</bool><CoordinateFrame name="CFrame"><X>7</X><Y>6.6</Y><Z>-193</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4286060830</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>8</X><Y>0.5</Y><Z>6</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R145"><Properties><string name="Name">Leg</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">false</bool><CoordinateFrame name="CFrame"><X>-2.2</X><Y>1</Y><Z>-196.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4286060830</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>1.6</X><Y>2</Y><Z>1.6</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R146"><Properties><string name="Name">Leg</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">false</bool><CoordinateFrame name="CFrame"><X>-2.2</X><Y>1</Y><Z>-189.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4286060830</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>1.6</X><Y>2</Y><Z>1.6</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R147"><Properties><string name="Name">Leg</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">false</bool><CoordinateFrame name="CFrame"><X>2.2</X><Y>1</Y><Z>-196.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4286060830</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>1.6</X><Y>2</Y><Z>1.6</Z></Vector3></Properties></Item>
+<Item class="Part" referent="R148"><Properties><string name="Name">Leg</string><bool name="Anchored">true</bool>
+<bool name="CanCollide">false</bool><CoordinateFrame name="CFrame"><X>2.2</X><Y>1</Y><Z>-189.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">4286060830</Color3uint8><token name="Material">272</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<float name="Transparency">0</float><Vector3 name="size"><X>1.6</X><Y>2</Y><Z>1.6</Z></Vector3></Properties></Item>
+</Item>
+</Item>
+</Item>
+<Item class="Lighting" referent="R172"><Properties><string name="Name">Lighting</string><string name="TimeOfDay">14:00:00</string><float name="Brightness">2</float><bool name="GlobalShadows">true</bool><Color3 name="Ambient"><R>0.4</R><G>0.4</G><B>0.45</B></Color3><Color3 name="OutdoorAmbient"><R>0.5</R><G>0.5</G><B>0.55</B></Color3></Properties></Item>
+<Item class="ReplicatedStorage" referent="R177"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="ModuleScript" referent="R173"><Properties><string name="Name">Config</string><ProtectedString name="Source"><![CDATA[-- Steal an Egg: every number you might want to change is in here.
+local Config = {
+	START_CASH = 100,
+	WALK_SPEED = 18,
+	CARRY_SPEED = 11, -- thieves are slower, so owners can catch them
+	EGG_EVERY = 3, -- seconds between eggs on the conveyor
+	EGG_TRAVEL = 28, -- seconds an egg takes to cross the conveyor
+	LOCK_SECONDS = 40,
+	LOCK_COOLDOWN = 20,
+	SELL_SHARE = 0.5,
+	REBIRTH_COST = 50000,
+	REBIRTH_GROWTH = 4, -- each rebirth costs this many times more
+	REBIRTH_BONUS = 0.5, -- +50% income per rebirth
+	DRAGON_SLEEP = 8,
+	DRAGON_AWAKE = 6,
+	DRAGON_SPEED = 16,
+	NEST_RADIUS = 34,
+	NEST_REFILL = 25,
+}
+
+-- chance: bigger means more common. Add an egg by copying a line.
+-- Keep each id the same after you publish: saves use it.
+Config.EGGS = {
+	{ id = "speckled", name = "Speckled Egg", rarity = "Common", price = 50, income = 2, chance = 50, color = Color3.fromRGB(235, 220, 195) },
+	{ id = "leaf", name = "Leaf Egg", rarity = "Common", price = 150, income = 5, chance = 32, color = Color3.fromRGB(90, 200, 90) },
+	{ id = "ocean", name = "Ocean Egg", rarity = "Rare", price = 500, income = 14, chance = 18, color = Color3.fromRGB(50, 140, 240) },
+	{ id = "lava", name = "Lava Egg", rarity = "Rare", price = 2000, income = 45, chance = 9, color = Color3.fromRGB(255, 90, 30) },
+	{ id = "crystal", name = "Crystal Egg", rarity = "Epic", price = 8000, income = 150, chance = 4, color = Color3.fromRGB(120, 240, 240) },
+	{ id = "galaxy", name = "Galaxy Egg", rarity = "Legendary", price = 40000, income = 600, chance = 1.5, color = Color3.fromRGB(130, 60, 230) },
+	{ id = "dragon", name = "Golden Dragon Egg", rarity = "Mythic", price = 250000, income = 3000, chance = 0.4, color = Color3.fromRGB(255, 200, 40) },
+}
+Config.BY_ID = {}
+for _, egg in Config.EGGS do
+	Config.BY_ID[egg.id] = egg
+end
+
+function Config.money(amount: number): string
+	for _, unit in { { 1e12, "T" }, { 1e9, "B" }, { 1e6, "M" }, { 1e3, "K" } } do
+		if amount >= unit[1] then
+			return string.format("$%.1f%s", math.floor(amount / unit[1] * 10) / 10, unit[2])
+		end
+	end
+	return "$" .. math.floor(amount)
+end
+
+return Config
+]]></ProtectedString></Properties></Item>
+<Item class="RemoteEvent" referent="R174"><Properties><string name="Name">Action</string></Properties></Item>
+<Item class="RemoteEvent" referent="R175"><Properties><string name="Name">Notice</string></Properties></Item>
+<Item class="RemoteEvent" referent="R176"><Properties><string name="Name">Knock</string></Properties></Item>
+</Item>
+<Item class="ServerScriptService" referent="R179"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="R178"><Properties><string name="Name">EggServer</string><ProtectedString name="Source"><![CDATA[-- Steal an Egg: server rules. The server decides all money, eggs and stealing.
+local DataStoreService = game:GetService("DataStoreService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+
+local Config = require(ReplicatedStorage:WaitForChild("Config")) :: any
+local actionEvent = ReplicatedStorage:WaitForChild("Action") :: RemoteEvent
+local noticeEvent = ReplicatedStorage:WaitForChild("Notice") :: RemoteEvent
+local knockEvent = ReplicatedStorage:WaitForChild("Knock") :: RemoteEvent
+
+local map = workspace:WaitForChild("Map") :: any
+local eggFolder = map.Eggs
+local plots = map.Plots:GetChildren()
+local SLOTS = #plots[1].Slots:GetChildren()
+
+type Slot = { id: string, part: any, thief: any }
+-- One table per player. An egg being stolen stays in the victim's slot
+-- until it is delivered, so an egg can never be lost or doubled.
+local profiles: { [Player]: any } = {}
+
+local function notice(player: Player, text: string)
+	noticeEvent:FireClient(player, text)
+end
+
+---------------------------------------------------------------- Making eggs
+local function makeEgg(id: string, caption: string, action: string?, hold: number?): any
+	local info = Config.BY_ID[id]
+	local egg = Instance.new("Part")
+	egg.Name = info.name
+	egg.Size = Vector3.new(3, 4, 3)
+	egg.Color = info.color
+	egg.Material = if info.price >= 8000 then Enum.Material.Neon else Enum.Material.SmoothPlastic
+	egg.Anchored = true
+	egg.CanCollide = false
+	egg.CanTouch = false
+	local mesh = Instance.new("SpecialMesh")
+	mesh.MeshType = Enum.MeshType.Sphere
+	mesh.Parent = egg
+
+	local board = Instance.new("BillboardGui")
+	board.Name = "Label"
+	board.Size = UDim2.fromScale(7, 2.4)
+	board.StudsOffset = Vector3.new(0, 3.6, 0)
+	board.MaxDistance = 70
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 1
+	label.TextColor3 = info.color
+	label.TextStrokeTransparency = 0
+	label.Font = Enum.Font.FredokaOne
+	label.TextScaled = true
+	label.Text = info.name .. "\n" .. info.rarity .. "\n" .. caption
+	label.Parent = board
+	board.Parent = egg
+
+	if action then
+		local prompt = Instance.new("ProximityPrompt")
+		prompt.Name = "Prompt"
+		prompt.ObjectText = info.name
+		prompt.ActionText = action
+		prompt.HoldDuration = hold or 0
+		prompt.MaxActivationDistance = 9
+		prompt.RequiresLineOfSight = false
+		prompt.Parent = egg
+	end
+	return egg
+end
+
+local function pickEgg(firstIndex: number): string
+	local total = 0
+	for index = firstIndex, #Config.EGGS do
+		total += Config.EGGS[index].chance
+	end
+	local roll = math.random() * total
+	for index = firstIndex, #Config.EGGS do
+		roll -= Config.EGGS[index].chance
+		if roll <= 0 then
+			return Config.EGGS[index].id
+		end
+	end
+	return Config.EGGS[firstIndex].id
+end
+
+------------------------------------------------------------- Player numbers
+local function income(profile: any): number
+	local total = 0
+	for _, slot in profile.slots do
+		total += Config.BY_ID[slot.id].income
+	end
+	-- Always at least $1 a second, so nobody gets stuck with nothing.
+	return math.max(total, 1) * (1 + profile.rebirths * Config.REBIRTH_BONUS)
+end
+
+local function rebirthCost(profile: any): number
+	return Config.REBIRTH_COST * Config.REBIRTH_GROWTH ^ profile.rebirths
+end
+
+local function refresh(profile: any)
+	local count = 0
+	for _ in profile.slots do
+		count += 1
+	end
+	local player = profile.player
+	profile.stats.Cash.Value = math.floor(profile.cash)
+	profile.stats.Eggs.Value = count
+	profile.stats.Rebirths.Value = profile.rebirths
+	player:SetAttribute("Cash", profile.cash)
+	player:SetAttribute("Income", income(profile))
+	player:SetAttribute("RebirthCost", rebirthCost(profile))
+	profile.plot:SetAttribute("Pending", profile.pending)
+end
+
+local function freeSlot(profile: any): number?
+	for index = 1, SLOTS do
+		if not profile.slots[index] then
+			return index
+		end
+	end
+	return nil
+end
+
+local function rootOf(player: Player): any
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if humanoid and humanoid.Health > 0 then
+		return (character :: any):FindFirstChild("HumanoidRootPart"), humanoid
+	end
+	return nil, nil
+end
+
+local function isLocked(profile: any): boolean
+	return workspace:GetServerTimeNow() < profile.lockedUntil
+end
+
+local function lock(profile: any)
+	profile.lockedUntil = workspace:GetServerTimeNow() + Config.LOCK_SECONDS
+	profile.plot:SetAttribute("LockedUntil", profile.lockedUntil)
+end
+
+------------------------------------------------------------------- Carrying
+local nest: any = { id = nil, part = nil, thief = nil }
+
+-- Shows whether an egg is at home (solid) or being carried off (ghostly).
+local function setTaken(source: any, thief: any)
+	source.thief = thief
+	if source.part then
+		source.part.Transparency = if thief then 0.75 else 0
+		source.part.Prompt.Enabled = thief == nil
+	end
+end
+
+local function stopCarrying(profile: any)
+	local carry = profile.carry
+	if not carry then
+		return
+	end
+	profile.carry = nil
+	setTaken(carry.source, nil)
+	carry.visual:Destroy()
+	profile.player:SetAttribute("Carrying", nil)
+	local _, humanoid = rootOf(profile.player)
+	if humanoid then
+		humanoid.WalkSpeed = Config.WALK_SPEED
+	end
+end
+
+local function startCarrying(profile: any, source: any, victim: any)
+	local root, humanoid = rootOf(profile.player)
+	if not root or source.thief or profile.carry then
+		return
+	end
+	if not freeSlot(profile) then
+		notice(profile.player, "Your base is full! Sell an egg first.")
+		return
+	end
+	local visual = makeEgg(source.id, "STOLEN!")
+	visual.CFrame = root.CFrame + Vector3.new(0, 5, 0)
+	visual.Anchored = false
+	visual.Massless = true
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0 = root
+	weld.Part1 = visual
+	weld.Parent = visual
+	visual.Parent = profile.player.Character
+	profile.carry = { source = source, victim = victim, visual = visual }
+	setTaken(source, profile.player)
+	humanoid.WalkSpeed = Config.CARRY_SPEED
+	profile.player:SetAttribute("Carrying", true)
+	notice(profile.player, "Run back to your base!")
+	if victim then
+		notice(victim.player, profile.player.DisplayName .. " is stealing your " .. Config.BY_ID[source.id].name .. "!")
+	end
+end
+
+---------------------------------------------------------------- Base eggs
+local function removeEgg(profile: any, index: number)
+	local slot = profile.slots[index]
+	if slot then
+		if slot.thief and profiles[slot.thief] then
+			stopCarrying(profiles[slot.thief])
+		end
+		profile.slots[index] = nil
+		slot.part:Destroy()
+	end
+end
+
+local function addEgg(profile: any, id: string)
+	local index = freeSlot(profile) :: number
+	local info = Config.BY_ID[id]
+	local egg = makeEgg(id, Config.money(info.income) .. "/s", "Steal", 1.2)
+	local pedestal = profile.plot.Slots[tostring(index)]
+	egg.CFrame = pedestal.CFrame + Vector3.new(0, 3, 0)
+	egg:SetAttribute("Plot", tonumber(profile.plot.Name))
+	egg:SetAttribute("SellPrice", info.price * Config.SELL_SHARE)
+	local slot: Slot = { id = id, part = egg, thief = nil }
+	profile.slots[index] = slot
+
+	egg.Prompt.Triggered:Connect(function(player: Player)
+		local other = profiles[player]
+		if not other or profile.slots[index] ~= slot or slot.thief then
+			return
+		end
+		if other == profile then
+			removeEgg(profile, index)
+			profile.cash += info.price * Config.SELL_SHARE
+			refresh(profile)
+			notice(player, "Sold for " .. Config.money(info.price * Config.SELL_SHARE))
+		elseif isLocked(profile) then
+			notice(player, "This base is locked!")
+		else
+			startCarrying(other, slot, profile)
+		end
+	end)
+	egg.Parent = eggFolder
+	refresh(profile)
+end
+
+local function deliver(profile: any)
+	local carry = profile.carry
+	local id, source, victim = carry.source.id, carry.source, carry.victim
+	stopCarrying(profile)
+	if not freeSlot(profile) then
+		notice(profile.player, "No room! The egg went back.")
+		return
+	end
+	if victim then
+		for index, slot in victim.slots do
+			if slot == source then
+				removeEgg(victim, index)
+				break
+			end
+		end
+		refresh(victim)
+		notice(victim.player, profile.player.DisplayName .. " stole your " .. Config.BY_ID[id].name .. "!")
+	else
+		nest.part:Destroy()
+		nest.part = nil
+		nest.id = nil
+		nest.refillAt = os.clock() + Config.NEST_REFILL
+	end
+	addEgg(profile, id)
+	notice(profile.player, "You stole the " .. Config.BY_ID[id].name .. "!")
+end
+
+------------------------------------------------------------------- Conveyor
+local function conveyorEgg()
+	local id = pickEgg(1)
+	local info = Config.BY_ID[id]
+	local egg = makeEgg(id, Config.money(info.price) .. "  (" .. Config.money(info.income) .. "/s)", "Buy " .. Config.money(info.price), 0.3)
+	local belt = map.Conveyor
+	local half = Vector3.new(0, 0, belt.Size.Z / 2)
+	local from = belt.Position + Vector3.new(0, 2.5, 0) - half
+	egg.CFrame = CFrame.new(from)
+	local sold = false
+	egg.Prompt.Triggered:Connect(function(player: Player)
+		local profile = profiles[player]
+		if sold or not profile then
+			return
+		end
+		if profile.cash < info.price then
+			notice(player, "You need " .. Config.money(info.price))
+		elseif not freeSlot(profile) then
+			notice(player, "Your base is full! Sell an egg first.")
+		else
+			sold = true
+			profile.cash -= info.price
+			egg:Destroy()
+			addEgg(profile, id)
+			notice(player, info.name .. " is now in your base!")
+		end
+	end)
+	egg.Parent = eggFolder
+	local tween = TweenService:Create(egg, TweenInfo.new(Config.EGG_TRAVEL, Enum.EasingStyle.Linear), {
+		CFrame = CFrame.new(from + half * 2),
+	})
+	tween:Play()
+	task.delay(Config.EGG_TRAVEL, function()
+		sold = true
+		egg:Destroy()
+	end)
+end
+
+task.spawn(function()
+	while true do
+		conveyorEgg()
+		task.wait(Config.EGG_EVERY)
+	end
+end)
+
+--------------------------------------------------------------- Dragon's nest
+local dragon = map.Dragon
+dragon.PrimaryPart = dragon.Body
+local nestCenter: Vector3 = map.Nest.Position
+local dragonHome: Vector3 = dragon.Body.Position
+
+local function fillNest()
+	local id = pickEgg(3) -- the dragon only keeps rare eggs or better
+	local egg = makeEgg(id, "Steal it while the dragon sleeps!", "Steal", 1)
+	egg.CFrame = CFrame.new(nestCenter + Vector3.new(0, 3.5, 0))
+	nest.id, nest.part, nest.thief, nest.refillAt = id, egg, nil, nil
+	egg.Prompt.Triggered:Connect(function(player: Player)
+		local profile = profiles[player]
+		if profile and nest.part == egg then
+			startCarrying(profile, nest, nil)
+		end
+	end)
+	egg.Parent = eggFolder
+end
+fillNest()
+
+local CYCLE = Config.DRAGON_SLEEP + Config.DRAGON_AWAKE
+RunService.Heartbeat:Connect(function(dt)
+	local awake = os.clock() % CYCLE > Config.DRAGON_SLEEP
+	if dragon:GetAttribute("Awake") ~= awake then
+		dragon:SetAttribute("Awake", awake)
+	end
+	if not awake then
+		return
+	end
+	local here = dragon.Body.Position
+	local target, targetDistance, prey = dragonHome, math.huge, nil
+	for player in profiles do
+		local root, humanoid = rootOf(player)
+		if root then
+			local flat = Vector3.new(root.Position.X, here.Y, root.Position.Z)
+			local fromNest = (flat - Vector3.new(nestCenter.X, here.Y, nestCenter.Z)).Magnitude
+			local distance = (flat - here).Magnitude
+			if fromNest < Config.NEST_RADIUS and distance < targetDistance then
+				target, targetDistance, prey = flat, distance, humanoid
+			end
+		end
+	end
+	if prey and targetDistance < 6 then
+		prey.Health = 0
+		return
+	end
+	local offset = target - here
+	if offset.Magnitude > 0.5 then
+		local step = math.min(offset.Magnitude, Config.DRAGON_SPEED * dt)
+		local position = here + offset.Unit * step
+		dragon:PivotTo(CFrame.lookAt(position, position + offset.Unit))
+	end
+end)
+
+------------------------------------------------------------------ The bat
+local function giveBat(player: Player)
+	local tool = Instance.new("Tool")
+	tool.Name = "Bat"
+	tool.ToolTip = "Hit thieves to make them drop your egg"
+	tool.CanBeDropped = false
+	tool.Grip = CFrame.new(0, -1.4, 0)
+	local handle = Instance.new("Part")
+	handle.Name = "Handle"
+	handle.Size = Vector3.new(0.6, 4, 0.6)
+	handle.Color = Color3.fromRGB(165, 110, 60)
+	handle.Material = Enum.Material.Wood
+	handle.CanCollide = false
+	handle.Massless = true
+	handle.Parent = tool
+
+	local ready = true
+	tool.Activated:Connect(function()
+		local root = rootOf(player)
+		if not ready or not root then
+			return
+		end
+		ready = false
+		local swing = Instance.new("StringValue") -- plays Roblox's sword swing
+		swing.Name = "toolanim"
+		swing.Value = "Slash"
+		swing.Parent = tool
+		for other, profile in profiles do
+			local otherRoot = rootOf(other)
+			if other ~= player and otherRoot then
+				local offset = otherRoot.Position - root.Position
+				local near = offset.Magnitude < 9
+				if near and (offset.Magnitude < 2 or offset.Unit:Dot(root.CFrame.LookVector) > 0.2) then
+					if profile.carry then
+						notice(player, "Got them! The egg went back.")
+						notice(other, "You dropped the egg!")
+						stopCarrying(profile)
+					end
+					knockEvent:FireClient(other, root.CFrame.LookVector)
+				end
+			end
+		end
+		task.wait(0.8)
+		ready = true
+	end)
+	tool.Parent = player:FindFirstChildOfClass("Backpack")
+end
+
+------------------------------------------------------------ Saving, joining
+local storeOk, store = pcall(function()
+	return DataStoreService:GetDataStore("StealAnEgg_v1")
+end)
+
+local function save(profile: any)
+	if not profile.canSave then
+		return
+	end
+	local eggs = {}
+	for _, slot in profile.slots do
+		table.insert(eggs, slot.id)
+	end
+	local ok, err = pcall(function()
+		store:SetAsync("player_" .. profile.player.UserId, {
+			cash = profile.cash + profile.pending,
+			rebirths = profile.rebirths,
+			eggs = eggs,
+		})
+	end)
+	if not ok then
+		warn("Could not save " .. profile.player.Name .. ": " .. tostring(err))
+	end
+end
+
+local function onCharacter(profile: any, character: any)
+	local player = profile.player
+	stopCarrying(profile)
+	local humanoid = character:WaitForChild("Humanoid", 10)
+	character:WaitForChild("HumanoidRootPart", 10)
+	task.wait(0.1) -- let Roblox finish its own spawn placement first
+	if player.Character ~= character or not humanoid then
+		return
+	end
+	humanoid.WalkSpeed = Config.WALK_SPEED
+	humanoid.Died:Connect(function()
+		stopCarrying(profile)
+	end)
+	character:PivotTo(profile.plot.Floor.CFrame + Vector3.new(0, 4, 0))
+	giveBat(player)
+end
+
+local joining: { [Player]: boolean } = {}
+local function onPlayer(player: Player)
+	if joining[player] or profiles[player] then
+		return
+	end
+	joining[player] = true
+	local loaded, saved = false, nil
+	if storeOk then
+		loaded, saved = pcall(function()
+			return store:GetAsync("player_" .. player.UserId)
+		end)
+	end
+	joining[player] = nil
+	if player.Parent ~= Players then
+		return -- left while loading
+	end
+	local plot
+	for _, each in plots do
+		if not each:GetAttribute("Owner") then
+			plot = each
+			break
+		end
+	end
+	if not plot then
+		player:Kick("This server is full. Please try another one!")
+		return
+	end
+	plot:SetAttribute("Owner", player.DisplayName)
+
+	local folder = Instance.new("Folder")
+	folder.Name = "leaderstats"
+	local stats = {}
+	for _, name in { "Cash", "Eggs", "Rebirths" } do
+		local value = Instance.new("IntValue")
+		value.Name = name
+		value.Parent = folder
+		stats[name] = value
+	end
+	local profile = {
+		player = player, plot = plot, stats = stats, slots = {}, carry = nil, pending = 0,
+		cash = Config.START_CASH, rebirths = 0, lockedUntil = 0,
+		canSave = loaded, -- never save after a failed load: it would erase progress
+	}
+	profiles[player] = profile
+	player:SetAttribute("Plot", tonumber(plot.Name))
+	if type(saved) == "table" then
+		profile.cash = saved.cash or Config.START_CASH
+		profile.rebirths = saved.rebirths or 0
+		for _, id in saved.eggs or {} do
+			if Config.BY_ID[id] and freeSlot(profile) then
+				addEgg(profile, id)
+			end
+		end
+	end
+	lock(profile)
+	refresh(profile)
+	folder.Parent = player
+
+	player.CharacterAdded:Connect(function(character)
+		onCharacter(profile, character)
+	end)
+	if player.Character then
+		task.spawn(onCharacter, profile, player.Character)
+	end
+	notice(player, if loaded then "Buy eggs from the conveyor!" else "Saving is off right now. Have fun!")
+end
+
+local function onLeave(player: Player)
+	local profile = profiles[player]
+	if not profile then
+		return
+	end
+	stopCarrying(profile)
+	for _, slot in profile.slots do
+		if slot.thief and profiles[slot.thief] then
+			notice(slot.thief, "The owner left, so the egg is gone.")
+			stopCarrying(profiles[slot.thief])
+		end
+		slot.part:Destroy()
+	end
+	profiles[player] = nil
+	profile.plot:SetAttribute("Owner", nil)
+	profile.plot:SetAttribute("LockedUntil", nil)
+	profile.plot:SetAttribute("Pending", nil)
+	save(profile)
+end
+
+actionEvent.OnServerEvent:Connect(function(player, action)
+	local profile = profiles[player]
+	if not profile or action ~= "rebirth" then
+		return
+	end
+	local cost = rebirthCost(profile)
+	if profile.cash < cost then
+		notice(player, "Rebirth costs " .. Config.money(cost))
+		return
+	end
+	for index = 1, SLOTS do
+		removeEgg(profile, index)
+	end
+	profile.rebirths += 1
+	profile.cash = Config.START_CASH
+	profile.pending = 0
+	refresh(profile)
+	notice(player, "Rebirth! You now earn more from every egg.")
+end)
+
+---------------------------------------------------------------- Main loops
+local function near(root: any, part: any, distance: number): boolean
+	local offset = root.Position - part.Position
+	return Vector3.new(offset.X, 0, offset.Z).Magnitude < distance and math.abs(offset.Y) < 10
+end
+
+task.spawn(function() -- stepping on pads, and bringing eggs home
+	while task.wait(0.15) do
+		if nest.refillAt and os.clock() > nest.refillAt then
+			fillNest()
+		end
+		for player, profile in profiles do
+			local root = rootOf(player)
+			if root then
+				local plot = profile.plot
+				if profile.pending >= 1 and near(root, plot.CollectPad, 4.5) then
+					profile.cash += profile.pending
+					profile.pending = 0
+					refresh(profile)
+				end
+				local unlockedFor = workspace:GetServerTimeNow() - profile.lockedUntil
+				if unlockedFor > Config.LOCK_COOLDOWN and near(root, plot.LockButton, 4) then
+					lock(profile)
+					notice(player, "Base locked!")
+				end
+				if profile.carry then
+					local offset = root.Position - plot.Floor.Position
+					local size = plot.Floor.Size
+					if math.abs(offset.X) < size.X / 2 and math.abs(offset.Z) < size.Z / 2 then
+						deliver(profile)
+					end
+				end
+			end
+		end
+	end
+end)
+
+task.spawn(function() -- eggs earn money
+	while task.wait(1) do
+		for _, profile in profiles do
+			profile.pending += income(profile)
+			profile.plot:SetAttribute("Pending", profile.pending)
+		end
+	end
+end)
+
+task.spawn(function()
+	while task.wait(120) do
+		for _, player in Players:GetPlayers() do
+			if profiles[player] then
+				save(profiles[player])
+			end
+		end
+	end
+end)
+
+Players.PlayerAdded:Connect(onPlayer)
+Players.PlayerRemoving:Connect(onLeave)
+for _, player in Players:GetPlayers() do
+	task.spawn(onPlayer, player)
+end
+
+game:BindToClose(function()
+	local waiting = 0
+	for _, profile in profiles do
+		waiting += 1
+		task.spawn(function()
+			save(profile)
+			waiting -= 1
+		end)
+	end
+	local deadline = os.clock() + 20
+	while waiting > 0 and os.clock() < deadline do
+		task.wait()
+	end
+end)
+]]></ProtectedString></Properties></Item>
+</Item>
+<Item class="StarterPlayer" referent="R182"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="R181"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="R180"><Properties><string name="Name">EggClient</string><ProtectedString name="Source"><![CDATA[-- Steal an Egg: what each player sees (money, signs, doors, messages).
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local player = Players.LocalPlayer
+local Config = require(ReplicatedStorage:WaitForChild("Config")) :: any
+local actionEvent = ReplicatedStorage:WaitForChild("Action") :: RemoteEvent
+local noticeEvent = ReplicatedStorage:WaitForChild("Notice") :: RemoteEvent
+local knockEvent = ReplicatedStorage:WaitForChild("Knock") :: RemoteEvent
+local map = workspace:WaitForChild("Map") :: any
+local playerGui = player:WaitForChild("PlayerGui")
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "EggGui"
+gui.ResetOnSpawn = false
+gui.Parent = playerGui
+
+local function box(class: string, size: UDim2, position: UDim2, anchor: Vector2, color: Color3): any
+	local object = Instance.new(class) :: any
+	object.Size = size
+	object.Position = position
+	object.AnchorPoint = anchor
+	object.BackgroundColor3 = color
+	object.BackgroundTransparency = 0.1
+	object.TextColor3 = Color3.new(1, 1, 1)
+	object.Font = Enum.Font.FredokaOne
+	object.TextScaled = true
+	object.Text = ""
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 12)
+	corner.Parent = object
+	local padding = Instance.new("UIPadding")
+	padding.PaddingTop = UDim.new(0, 5)
+	padding.PaddingBottom = UDim.new(0, 5)
+	padding.PaddingLeft = UDim.new(0, 10)
+	padding.PaddingRight = UDim.new(0, 10)
+	padding.Parent = object
+	object.Parent = gui
+	return object
+end
+
+local cash = box("TextLabel", UDim2.fromOffset(190, 50), UDim2.new(0, 12, 0.5, -30), Vector2.new(0, 0.5), Color3.fromRGB(35, 140, 70))
+local rebirth = box("TextButton", UDim2.fromOffset(190, 46), UDim2.new(0, 12, 0.5, 28), Vector2.new(0, 0.5), Color3.fromRGB(130, 60, 210))
+local toast = box("TextLabel", UDim2.fromOffset(400, 46), UDim2.new(0.5, 0, 0, 70), Vector2.new(0.5, 0), Color3.fromRGB(35, 35, 50))
+toast.Visible = false
+
+local toastId = 0
+local function show(text: string)
+	toastId += 1
+	local id = toastId
+	toast.Text = text
+	toast.Visible = true
+	task.delay(3.5, function()
+		if toastId == id then
+			toast.Visible = false
+		end
+	end)
+end
+noticeEvent.OnClientEvent:Connect(show)
+
+-- Rebirth clears cash and eggs, so it needs a second press.
+local confirmUntil = 0
+rebirth.Activated:Connect(function()
+	local cost = player:GetAttribute("RebirthCost") or math.huge
+	if (player:GetAttribute("Cash") or 0) < cost then
+		show("Rebirth costs " .. Config.money(cost))
+	elseif os.clock() < confirmUntil then
+		confirmUntil = 0
+		actionEvent:FireServer("rebirth")
+	else
+		confirmUntil = os.clock() + 4
+		show("This resets cash and eggs. Press again to rebirth!")
+	end
+end)
+
+knockEvent.OnClientEvent:Connect(function(direction: Vector3)
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: any
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if root and humanoid then
+		humanoid:ChangeState(Enum.HumanoidStateType.FallingDown)
+		root.AssemblyLinearVelocity = direction * 45 + Vector3.new(0, 30, 0)
+	end
+end)
+
+local function sign(part: BasePart, height: number, width: number): TextLabel
+	local board = Instance.new("BillboardGui")
+	board.Size = UDim2.fromScale(width, width / 4)
+	board.StudsOffsetWorldSpace = Vector3.new(0, height, 0)
+	board.MaxDistance = 250
+	board.Adornee = part
+	board.ResetOnSpawn = false
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 1
+	label.TextColor3 = Color3.new(1, 1, 1)
+	label.TextStrokeTransparency = 0
+	label.Font = Enum.Font.FredokaOne
+	label.TextScaled = true
+	label.Parent = board
+	board.Parent = playerGui
+	return label
+end
+
+-- Your own eggs say "Sell"; everyone else's say "Steal".
+local function labelEgg(egg: any)
+	local plot = egg:GetAttribute("Plot")
+	local prompt = plot and egg:WaitForChild("Prompt", 5)
+	if prompt then
+		local mine = plot == player:GetAttribute("Plot")
+		prompt.ActionText = if mine then "Sell " .. Config.money(egg:GetAttribute("SellPrice") or 0) else "Steal"
+	end
+end
+map.Eggs.ChildAdded:Connect(labelEgg)
+local function labelAll()
+	for _, egg in map.Eggs:GetChildren() do
+		task.spawn(labelEgg, egg)
+	end
+end
+player:GetAttributeChangedSignal("Plot"):Connect(labelAll)
+labelAll()
+
+local signs = {}
+for _, plot in map.Plots:GetChildren() do
+	signs[plot] = {
+		owner = sign(plot.Barrier, 9, 22),
+		collect = sign(plot.CollectPad, 4, 9),
+		lock = sign(plot.LockButton, 4, 9),
+	}
+end
+local dragonSign = sign(map.Dragon.Body, 8, 18)
+
+while true do
+	cash.Text = Config.money(player:GetAttribute("Cash") or 0) .. "  +" .. Config.money(player:GetAttribute("Income") or 0) .. "/s"
+	rebirth.Text = "Rebirth " .. Config.money(player:GetAttribute("RebirthCost") or 0)
+	local now = workspace:GetServerTimeNow()
+	for _, plot in map.Plots:GetChildren() do
+		local mine = tonumber(plot.Name) == player:GetAttribute("Plot")
+		local owner = plot:GetAttribute("Owner")
+		local left = (plot:GetAttribute("LockedUntil") or 0) - now
+		local text = signs[plot]
+		text.owner.Text = if mine then "YOUR BASE" elseif owner then owner .. "'s Base" else "Empty Base"
+		text.owner.TextColor3 = if mine then Color3.fromRGB(110, 255, 140) else Color3.new(1, 1, 1)
+		text.collect.Text = if mine then "Collect " .. Config.money(plot:GetAttribute("Pending") or 0) else ""
+		if left > 0 then
+			text.lock.Text = "Locked " .. math.ceil(left) .. "s"
+		elseif mine and left > -Config.LOCK_COOLDOWN then
+			text.lock.Text = "Ready in " .. math.ceil(left + Config.LOCK_COOLDOWN) .. "s"
+		else
+			text.lock.Text = if mine then "Step to lock" else ""
+		end
+		-- The door only blocks other players. The server also refuses steals.
+		plot.Barrier.Transparency = if left > 0 then 0.45 else 1
+		plot.Barrier.CanCollide = left > 0 and not mine
+	end
+	local awake = map.Dragon:GetAttribute("Awake")
+	dragonSign.Text = if awake then "AWAKE! RUN!" else "Zzz..."
+	dragonSign.TextColor3 = if awake then Color3.fromRGB(255, 80, 60) else Color3.fromRGB(150, 220, 255)
+	task.wait(0.1)
+end
+]]></ProtectedString></Properties></Item>
+</Item>
+</Item>
+</roblox>
