@@ -408,7 +408,84 @@ for _, plot in map.Plots:GetChildren() do
 		lock = sign(plot.LockButton, 4, 9),
 	}
 end
-local dragonSign = sign(map.Dragon.Body, 8, 18)
+local dragonSign = sign(map.Dragon.Body, 24, 18)
+
+-- The dragon: only this screen moves its joints, so it costs the server nothing.
+if not game:IsLoaded() then
+	game.Loaded:Wait()
+end
+local dragonJoints: { [string]: { motor: Motor6D, rest: CFrame } } = {}
+local dragonLids = {}
+for _, each in map.Dragon:GetDescendants() do
+	if each:IsA("Motor6D") then
+		dragonJoints[each.Name] = { motor = each, rest = each.C0 }
+	elseif each.Name == "Lid" then
+		table.insert(dragonLids, each)
+	end
+end
+local mouth = map.Dragon:FindFirstChild("Mouth", true)
+local fire = Instance.new("ParticleEmitter")
+fire.Texture = "rbxasset://textures/particles/fire_main.dds"
+fire.Color = ColorSequence.new(Color3.fromRGB(255, 220, 90), Color3.fromRGB(255, 60, 20))
+fire.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.2), NumberSequenceKeypoint.new(1, 6) })
+fire.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(1, 1) })
+fire.LightEmission = 0.8
+fire.EmissionDirection = Enum.NormalId.Front
+fire.SpreadAngle = Vector2.new(12, 12)
+fire.Speed = NumberRange.new(24, 32)
+fire.Lifetime = NumberRange.new(0.4, 0.7)
+fire.Rate = 60
+fire.Enabled = false
+fire.Parent = mouth
+local glow = Instance.new("PointLight")
+glow.Color = Color3.fromRGB(255, 130, 40)
+glow.Range = 24
+glow.Brightness = 3
+glow.Enabled = false
+glow.Parent = mouth
+
+local function bend(name: string, x: number, y: number, z: number, lift: number?)
+	local joint = dragonJoints[name]
+	if joint then
+		joint.motor.C0 = joint.rest * CFrame.new(0, lift or 0, 0) * CFrame.Angles(math.rad(x), math.rad(y), math.rad(z))
+	end
+end
+local up, walk = 0, 0 -- 0 asleep to 1 awake, 0 still to 1 walking
+local lastSpot = map.Dragon.Body.Position
+RunService.RenderStepped:Connect(function(dt)
+	local spot = map.Dragon.Body.Position
+	local moving = (spot - lastSpot).Magnitude > dt * 3
+	lastSpot = spot
+	local awake = map.Dragon:GetAttribute("Awake") == true
+	up += ((if awake then 1 else 0) - up) * math.min(dt * 4, 1)
+	walk += ((if moving then 1 else 0) - walk) * math.min(dt * 6, 1)
+	if (workspace.CurrentCamera.CFrame.Position - spot).Magnitude > 320 then
+		return -- too far away to see
+	end
+	fire.Enabled, glow.Enabled = up > 0.7, up > 0.7
+	for _, lid in dragonLids do
+		lid.Transparency = if up > 0.5 then 1 else 0
+	end
+	local t, down, sin = os.clock(), 1 - up, math.sin
+	bend("Torso", 0, 0, 0, -3.3 * down + sin(t * 1.6) * 0.25)
+	bend("Neck", -48 * down + sin(t * 1.5) * 3 * up, sin(t * 0.9) * 7 * up + 14 * down, 0)
+	bend("Neck2", -36 * down, sin(t * 0.9 - 0.5) * 7 * up + 16 * down, 0)
+	bend("Head", 78 * down + sin(t * 1.5 - 1) * 4 * up, sin(t * 0.9 - 1) * 6 * up + 10 * down, 0)
+	bend("Jaw", -(20 + 8 * sin(t * 5)) * up, 0, 0)
+	for side, flip in { L = -1, R = 1 } do
+		bend("Wing" .. side, 0, flip * -28 * down, flip * (sin(t * 3) * 17 * up - 44 * down))
+		bend("Tip" .. side, 0, flip * -62 * down, flip * (sin(t * 3 - 0.9) * 20 * up - 34 * down))
+	end
+	for each = 1, 5 do
+		local rise = if each == 1 then -13 elseif each == 2 then -4 else 2
+		bend("Tail" .. each, rise * down, sin(t * 2 - each * 0.7) * 9 * up + 27 * down, 0)
+	end
+	local step = sin(t * 7) * 24 * walk
+	bend("FrontL", step, 0, 0)
+	bend("BackR", step, 0, 0)
+	bend("FrontR", -step, 0, 0)
+	bend("BackL", -step, 0, 0)
+end)
 
 while true do
 	cash.Text = Config.money(player:GetAttribute("Cash") or 0) .. "  +" .. Config.money(player:GetAttribute("Income") or 0) .. "/s"

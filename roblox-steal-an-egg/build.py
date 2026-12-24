@@ -5,6 +5,8 @@ import random
 from pathlib import Path
 from xml.sax.saxutils import escape
 
+import dragon
+
 HERE = Path(__file__).parent
 NEON, SMOOTH, GRASS, WOOD, ROCK, GLASS, COBBLE = 288, 272, 1280, 512, 896, 1568, 880
 BASES = 24  # also set the server size to this many players
@@ -64,23 +66,6 @@ def rainbow(i, n):
 # bases are the closest ones, so small servers feel close together.
 plots = "".join(plot(i + 1, (-70, 70)[i % 2], (90 + 52 * (i // 4)) * (1, -1)[i // 2 % 2], rainbow(i * 7 % BASES, BASES))
                 for i in range(BASES))
-red, dark = (200, 50, 45), (120, 25, 30)
-
-
-def big(name, size, pos, *rest):  # dragon parts, 1.5 times bigger
-    return part(name, tuple(s * 1.5 for s in size), tuple(s * 1.5 for s in pos), *rest)
-
-
-dragon = "".join([
-    big("Body", (6, 5, 10), (0, 4, 0), red, SMOOTH, False),
-    big("Head", (4, 4, 5), (0, 7.5, -6.5), red, SMOOTH, False),
-    big("Snout", (3, 1.8, 2.5), (0, 6.6, -10), dark, SMOOTH, False),
-    big("Tail", (2, 2, 8), (0, 3.5, 9), dark, SMOOTH, False),
-    *[big("Eye", (.4, 1, 1), (x, 8.4, -7.8), (255, 230, 60), NEON, False) for x in (-2.1, 2.1)],
-    *[big("Horn", (.7, 2.4, .7), (x, 10.2, -5.5), (255, 225, 150), SMOOTH, False) for x in (-1.3, 1.3)],
-    *[big("Wing", (8, .5, 6), (x, 6.6, 0), dark, SMOOTH, False) for x in (-7, 7)],
-    *[big("Leg", (1.6, 2, 1.6), (x, 1, z), dark, SMOOTH, False) for x in (-2.2, 2.2) for z in (-3.5, 3.5)],
-])
 rocks = "".join(part("Rock", (7, h, 7), (x, h / 2, z), (95, 90, 100), ROCK) for x, z, h in [
     (sx * x, sz * z, h) for sx in (-1, 1) for sz in (-1, 1) for x, z, h in ((41, 20, 9), (36, 32, 13), (22, 41, 10))])
 
@@ -128,7 +113,7 @@ map_items = "".join([
     part("Spawn", (12, .4, 12), (56, .2, 0), (245, 245, 255), cls="SpawnLocation",
          extra='<bool name="Neutral">true</bool><int name="Duration">0</int>'),
     rocks, item("Folder", "Scenery", "", "".join(scenery)), walls,
-    item("Folder", "Plots", "", plots), item("Folder", "Eggs"), item("Model", "Dragon", "", dragon),
+    item("Folder", "Plots", "", plots), item("Folder", "Eggs"), dragon.build(),
 ])
 
 

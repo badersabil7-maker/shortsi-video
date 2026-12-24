@@ -397,7 +397,7 @@ end)
 
 --------------------------------------------------------------- Dragon's nest
 local dragon = map.Dragon
-dragon.PrimaryPart = dragon.Body
+dragon.PrimaryPart = dragon.Body -- invisible; the rest hangs on it and EggClient animates it
 local nestCenter: Vector3 = map.NestGround.Position
 local dragonHome: Vector3 = dragon.Body.Position
 local sleepUntil = 0 -- set by a Sleeping Potion
@@ -452,7 +452,9 @@ RunService.Heartbeat:Connect(function(dt)
 	if offset.Magnitude > 0.5 then
 		local step = math.min(offset.Magnitude, Config.DRAGON_SPEED * dt)
 		local position = here + offset.Unit * step
-		dragon:PivotTo(CFrame.lookAt(position, position + offset.Unit))
+		-- Turn smoothly instead of snapping round.
+		local facing = CFrame.lookAt(position, position + offset.Unit)
+		dragon.Body.CFrame = CFrame.new(position) * dragon.Body.CFrame.Rotation:Lerp(facing.Rotation, math.min(dt * 5, 1))
 	end
 end)
 
