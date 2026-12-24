@@ -94,6 +94,14 @@ Config.EGGS = {
 	{ id = "dragon", name = "Golden Dragon Egg", rarity = "Mythic", price = 250000, income = 3000, chance = 0.2, style = "goldscales", color = Color3.fromRGB(255, 200, 40) },
 	{ id = "elite", name = "Mythic Elite Dragon Egg", rarity = "MYTHIC ELITE", price = 5000000, income = 200000, chance = 0, oneIn = 100000, style = "elite", color = Color3.fromRGB(255, 50, 100) },
 }
+Config.RARITY_COLORS = {
+	Common = Color3.fromRGB(120, 235, 110),
+	Rare = Color3.fromRGB(70, 175, 255),
+	Epic = Color3.fromRGB(200, 95, 255),
+	Legendary = Color3.fromRGB(255, 205, 40),
+	Mythic = Color3.fromRGB(255, 75, 75),
+	["MYTHIC ELITE"] = Color3.fromRGB(255, 80, 200),
+}
 Config.BY_ID = {}
 for _, egg in Config.EGGS do
 	Config.BY_ID[egg.id] = egg

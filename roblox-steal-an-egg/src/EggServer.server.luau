@@ -36,18 +36,31 @@ local function makeEgg(id: string, level: number, caption: string, action: strin
 	local egg = EggLook.make(info, size)
 	local board = Instance.new("BillboardGui")
 	board.Name = "Label"
-	board.Size = UDim2.fromScale(7, 2.4)
-	board.StudsOffset = Vector3.new(0, 1.6 + 2 * size, 0)
-	board.MaxDistance = 70
-	local label = Instance.new("TextLabel")
-	label.Size = UDim2.fromScale(1, 1)
-	label.BackgroundTransparency = 1
-	label.TextColor3 = info.color
-	label.TextStrokeTransparency = 0
-	label.Font = Enum.Font.FredokaOne
-	label.TextScaled = true
-	label.Text = Config.title(id, level) .. "\n" .. info.rarity .. "\n" .. caption
-	label.Parent = board
+	board.Size = UDim2.fromScale(8, 3.6)
+	board.StudsOffset = Vector3.new(0, 2.2 + 2 * size, 0)
+	board.MaxDistance = 80
+	-- One line each, in the bright outlined style: name, rarity, money.
+	local lines = {
+		{ Config.title(id, level), Color3.new(1, 1, 1) },
+		{ info.rarity, Config.RARITY_COLORS[info.rarity] or info.color },
+	}
+	for index, text in string.split(caption, "\n") do
+		table.insert(lines, { text, if index == 1 then Color3.fromRGB(255, 225, 60) else Color3.fromRGB(80, 255, 110) })
+	end
+	for index, line in lines do
+		local label = Instance.new("TextLabel")
+		label.Size = UDim2.fromScale(1, 1 / #lines)
+		label.Position = UDim2.fromScale(0, (index - 1) / #lines)
+		label.BackgroundTransparency = 1
+		label.Text = line[1]
+		label.TextColor3 = line[2]
+		label.Font = Enum.Font.FredokaOne
+		label.TextScaled = true
+		local outline = Instance.new("UIStroke")
+		outline.Thickness = 2
+		outline.Parent = label
+		label.Parent = board
+	end
 	board.Parent = egg
 
 	if action then
@@ -351,7 +364,7 @@ end
 local function conveyorEgg(belt: any)
 	local id = pickEgg(if raining() then Config.FIRST_RARE else 1)
 	local info = Config.BY_ID[id]
-	local egg = makeEgg(id, 1, Config.money(info.price) .. "  (" .. Config.money(info.income) .. "/s)", "Buy " .. Config.money(info.price), 0.3)
+	local egg = makeEgg(id, 1, Config.money(info.income) .. "/s\n" .. Config.money(info.price), "Buy " .. Config.money(info.price), 0.3)
 	-- Eggs travel from the dragon in the middle to the end of the map.
 	local half = Vector3.new(0, 0, belt.Size.Z / 2 * math.sign(belt.Position.Z))
 	local from = belt.Position + Vector3.new(0, 2.5, 0) - half

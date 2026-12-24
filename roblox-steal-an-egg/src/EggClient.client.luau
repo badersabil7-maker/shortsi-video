@@ -17,6 +17,7 @@ local playerGui = player:WaitForChild("PlayerGui")
 local gui = Instance.new("ScreenGui")
 gui.Name = "EggGui"
 gui.ResetOnSpawn = false
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling -- windows show what is inside them
 gui.Parent = playerGui
 
 local function box(class: string, size: UDim2, position: UDim2, anchor: Vector2, color: Color3, parent: Instance?): any
@@ -25,7 +26,7 @@ local function box(class: string, size: UDim2, position: UDim2, anchor: Vector2,
 	object.Position = position
 	object.AnchorPoint = anchor
 	object.BackgroundColor3 = color
-	object.BackgroundTransparency = 0.1
+	object.BorderSizePixel = 0
 	object.TextColor3 = Color3.new(1, 1, 1)
 	object.Font = Enum.Font.FredokaOne
 	object.TextScaled = true
@@ -39,13 +40,60 @@ local function box(class: string, size: UDim2, position: UDim2, anchor: Vector2,
 	padding.PaddingLeft = UDim.new(0, 10)
 	padding.PaddingRight = UDim.new(0, 10)
 	padding.Parent = object
+	-- Cartoon look: black outlines, and darker towards the bottom.
+	local words = Instance.new("UIStroke")
+	words.Thickness = 2
+	words.Parent = object
+	if class == "TextButton" then
+		object.AutoButtonColor = true
+		local edge = Instance.new("UIStroke")
+		edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		edge.Thickness = 3
+		edge.Parent = object
+		local shade = Instance.new("UIGradient")
+		shade.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(190, 190, 190))
+		shade.Rotation = 90
+		shade.Parent = object
+	end
 	object.Parent = parent or gui
 	return object
 end
 
-local cash = box("TextLabel", UDim2.fromOffset(190, 50), UDim2.new(0, 12, 0.5, -30), Vector2.new(0, 0.5), Color3.fromRGB(35, 140, 70))
-local rebirth = box("TextButton", UDim2.fromOffset(190, 46), UDim2.new(0, 12, 0.5, 28), Vector2.new(0, 0.5), Color3.fromRGB(130, 60, 210))
-local toast = box("TextLabel", UDim2.fromOffset(520, 50), UDim2.new(0.5, 0, 0, 70), Vector2.new(0.5, 0), Color3.fromRGB(35, 35, 50))
+-- A big square button with a picture and a word under it. Returns both.
+local function iconButton(icon: string, word: string, position: UDim2, anchor: Vector2, color: Color3): (any, any)
+	local button = box("TextButton", UDim2.fromOffset(76, 76), position, anchor, color)
+	local picture = box("TextLabel", UDim2.new(1, 0, 0.62, 0), UDim2.new(), Vector2.zero, color, button)
+	picture.BackgroundTransparency = 1
+	picture.Text = icon
+	local caption = box("TextLabel", UDim2.new(1, 16, 0.42, 0), UDim2.new(0.5, 0, 1, 2), Vector2.new(0.5, 1), color, button)
+	caption.BackgroundTransparency = 1
+	caption.Text = word
+	for _, each in { picture, caption } do
+		local padding = each:FindFirstChildOfClass("UIPadding")
+		if padding then
+			padding:Destroy()
+		end
+	end
+	local scale = Instance.new("UIScale")
+	scale.Parent = button
+	button.MouseButton1Down:Connect(function()
+		scale.Scale = 0.9
+	end)
+	for _, done in { button.MouseButton1Up, button.MouseLeave, button.Activated } do
+		done:Connect(function()
+			scale.Scale = 1
+		end)
+	end
+	return button, caption
+end
+
+local cash = box("TextLabel", UDim2.fromOffset(230, 52), UDim2.new(0, 8, 0.5, -34), Vector2.new(0, 0.5), Color3.new())
+cash.BackgroundTransparency = 1
+cash.TextColor3 = Color3.fromRGB(80, 255, 110)
+cash.TextXAlignment = Enum.TextXAlignment.Left
+local rebirth, rebirthText = iconButton("🔄", "Rebirth", UDim2.new(0, 104, 0.5, 38), Vector2.new(0, 0.5), Color3.fromRGB(170, 80, 255))
+local toast = box("TextLabel", UDim2.fromOffset(520, 46), UDim2.new(0.5, 0, 0, 70), Vector2.new(0.5, 0), Color3.new())
+toast.BackgroundTransparency = 1
 toast.Visible = false
 
 local toastId = 0
@@ -78,13 +126,12 @@ rebirth.Activated:Connect(function()
 end)
 
 ------------------------------------------------------------------- Shop
-local shopButton = box("TextButton", UDim2.fromOffset(190, 46), UDim2.new(0, 12, 0.5, 82), Vector2.new(0, 0.5), Color3.fromRGB(225, 150, 20))
-shopButton.Text = "Shop"
+local shopButton, shopText = iconButton("🛒", "Shop", UDim2.new(0, 14, 0.5, 38), Vector2.new(0, 0.5), Color3.fromRGB(255, 175, 30))
 local panel = Instance.new("Frame")
 panel.AnchorPoint = Vector2.new(0.5, 0.5)
 panel.Position = UDim2.fromScale(0.5, 0.5)
 panel.Size = UDim2.new(0.9, 0, 0.8, 0)
-panel.BackgroundColor3 = Color3.fromRGB(30, 28, 48)
+panel.BackgroundColor3 = Color3.fromRGB(60, 120, 235)
 panel.Visible = false
 panel.ZIndex = 5
 panel.Parent = gui
@@ -94,7 +141,10 @@ limit.Parent = panel
 local round = Instance.new("UICorner")
 round.CornerRadius = UDim.new(0, 16)
 round.Parent = panel
-local title = box("TextLabel", UDim2.new(1, -70, 0, 40), UDim2.fromOffset(10, 8), Vector2.zero, Color3.fromRGB(30, 28, 48), panel)
+local rim = Instance.new("UIStroke")
+rim.Thickness = 4
+rim.Parent = panel
+local title = box("TextLabel", UDim2.new(1, -70, 0, 40), UDim2.fromOffset(10, 8), Vector2.zero, Color3.fromRGB(60, 120, 235), panel)
 title.Text = "Egg Shop"
 local close = box("TextButton", UDim2.fromOffset(42, 40), UDim2.new(1, -10, 0, 8), Vector2.new(1, 0), Color3.fromRGB(200, 60, 60), panel)
 close.Text = "X"
@@ -123,7 +173,7 @@ local function row(name: string, color: Color3, onPress: () -> ()): (any, any)
 	rowCount += 1
 	local frame = Instance.new("Frame")
 	frame.Size = UDim2.new(1, -10, 0, 66)
-	frame.BackgroundColor3 = Color3.fromRGB(52, 48, 78)
+	frame.BackgroundColor3 = Color3.fromRGB(35, 80, 185)
 	frame.LayoutOrder = rowCount
 	frame.Parent = list
 	local corner = Instance.new("UICorner")
@@ -136,7 +186,7 @@ local function row(name: string, color: Color3, onPress: () -> ()): (any, any)
 	local detail = box("TextLabel", UDim2.new(1, -140, 0, 30), UDim2.fromOffset(4, 32), Vector2.zero, color, frame)
 	detail.BackgroundTransparency = 1
 	detail.TextXAlignment = Enum.TextXAlignment.Left
-	detail.TextColor3 = Color3.fromRGB(205, 200, 225)
+	detail.TextColor3 = Color3.fromRGB(215, 230, 255)
 	local button = box("TextButton", UDim2.fromOffset(120, 46), UDim2.new(1, -10, 0.5, 0), Vector2.new(1, 0.5), color, frame)
 	button.Activated:Connect(onPress)
 	return detail, button
@@ -177,7 +227,7 @@ local function updateShop()
 	local wait = (player:GetAttribute("NextDaily") or 0) - os.time()
 	dailyText.Text = Config.money(Config.cashAmount(earning, Config.DAILY_MINUTES, Config.DAILY_LEAST)) .. ", once a day"
 	dailyButton.Text = if wait > 0 then string.format("%dh %dm", wait // 3600, wait % 3600 // 60) else "Claim"
-	shopButton.Text = if wait > 0 then "Shop" else "Shop (free gift!)"
+	shopText.Text = if wait > 0 then "Shop" else "Free gift!"
 	for _, each in shopRows do
 		local entry = each.entry
 		each.button.Text = if player:GetAttribute("Perk_" .. entry.key) then "Owned" else each.price
@@ -188,19 +238,17 @@ local function updateShop()
 end
 
 ------------------------------------------------------------ Merge, battle
-local mergeButton = box("TextButton", UDim2.fromOffset(130, 46), UDim2.new(1, -12, 0.5, -52), Vector2.new(1, 0.5), Color3.fromRGB(30, 150, 170))
-mergeButton.Text = "Merge"
+local mergeButton = iconButton("✨", "Merge", UDim2.new(1, -14, 0.5, -54), Vector2.new(1, 0.5), Color3.fromRGB(30, 190, 235))
 mergeButton.Activated:Connect(function()
 	actionEvent:FireServer("merge")
 end)
-local battleButton = box("TextButton", UDim2.fromOffset(130, 46), UDim2.new(1, -12, 0.5, 2), Vector2.new(1, 0.5), Color3.fromRGB(210, 60, 60))
-battleButton.Text = "Battle"
+local battleButton = iconButton("⚔️", "Battle", UDim2.new(1, -14, 0.5, 34), Vector2.new(1, 0.5), Color3.fromRGB(255, 70, 80))
 
 local rivals = Instance.new("ScrollingFrame")
 rivals.AnchorPoint = Vector2.new(1, 0.5)
-rivals.Position = UDim2.new(1, -152, 0.5, 0)
+rivals.Position = UDim2.new(1, -108, 0.5, 0)
 rivals.Size = UDim2.new(0, 230, 0.6, 0)
-rivals.BackgroundColor3 = Color3.fromRGB(30, 28, 48)
+rivals.BackgroundColor3 = Color3.fromRGB(60, 120, 235)
 rivals.BorderSizePixel = 0
 rivals.CanvasSize = UDim2.new()
 rivals.AutomaticCanvasSize = Enum.AutomaticSize.Y
@@ -372,9 +420,11 @@ local function sign(part: BasePart, height: number, width: number): TextLabel
 	label.Size = UDim2.fromScale(1, 1)
 	label.BackgroundTransparency = 1
 	label.TextColor3 = Color3.new(1, 1, 1)
-	label.TextStrokeTransparency = 0
 	label.Font = Enum.Font.FredokaOne
 	label.TextScaled = true
+	local outline = Instance.new("UIStroke")
+	outline.Thickness = 2
+	outline.Parent = label
 	label.Parent = board
 	board.Parent = playerGui
 	return label
@@ -403,7 +453,7 @@ labelAll()
 local signs = {}
 for _, plot in map.Plots:GetChildren() do
 	signs[plot] = {
-		owner = sign(plot.Barrier, 9, 22),
+		owner = sign(plot.Barrier, 14.5, 26),
 		collect = sign(plot.CollectPad, 4, 9),
 		lock = sign(plot.LockButton, 4, 9),
 	}
@@ -489,7 +539,7 @@ end)
 
 while true do
 	cash.Text = Config.money(player:GetAttribute("Cash") or 0) .. "  +" .. Config.money(player:GetAttribute("Income") or 0) .. "/s"
-	rebirth.Text = "Rebirth " .. Config.money(player:GetAttribute("RebirthCost") or 0)
+	rebirthText.Text = Config.money(player:GetAttribute("RebirthCost") or 0)
 	local now = workspace:GetServerTimeNow()
 	for _, plot in map.Plots:GetChildren() do
 		local mine = tonumber(plot.Name) == player:GetAttribute("Plot")
@@ -507,7 +557,10 @@ while true do
 			text.lock.Text = if mine then "Step to lock" else ""
 		end
 		-- The door only blocks other players. The server also refuses steals.
-		plot.Barrier.Transparency = if left > 0 then 0.45 else 1
+		plot.Barrier.Transparency = if left > 0 then 0.8 else 1
+		for _, laser in plot.Lasers:GetChildren() do
+			laser.Transparency = if left > 0 then 0 else 1
+		end
 		plot.Barrier.CanCollide = left > 0 and not mine
 	end
 	updateShop()
