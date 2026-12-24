@@ -1,0 +1,133 @@
+-- Steal an Egg: every number you might want to change is in here.
+local Config = {
+	START_CASH = 100,
+	WALK_SPEED = 18,
+	CARRY_SPEED = 11, -- thieves are slower, so owners can catch them
+	EGG_EVERY = 2.5, -- seconds between eggs on each conveyor
+	EGG_TRAVEL = 40, -- seconds an egg takes to cross the conveyor
+	LOCK_SECONDS = 40,
+	LOCK_COOLDOWN = 20,
+	SELL_SHARE = 0.5,
+	REBIRTH_COST = 50000,
+	REBIRTH_GROWTH = 4, -- each rebirth costs this many times more
+	REBIRTH_BONUS = 0.5, -- +50% income per rebirth
+	DRAGON_SLEEP = 8,
+	DRAGON_AWAKE = 6,
+	DRAGON_SPEED = 16,
+	NEST_RADIUS = 42,
+	NEST_REFILL = 20,
+	FIRST_RARE = 3, -- EGGS from this line down count as rare
+}
+
+-- ROBUX SHOP. Create each item on create.roblox.com (see README) with the
+-- same price, then paste its number into id. While id is 0 the item is free in
+-- Studio, for testing, and cannot be bought in the real game. price is only a
+-- reminder: players always pay the price that is set on the website.
+Config.PASSES = { -- bought once, kept forever
+	{ key = "trail", id = 0, price = 50, name = "Rainbow Trail", text = "Leave a rainbow behind you" },
+	{ key = "crown", id = 0, price = 75, name = "Golden Crown", text = "Wear a shining crown" },
+	{ key = "jump", id = 0, price = 99, name = "Super Jump", text = "Jump twice as high" },
+	{ key = "speed", id = 0, price = 129, name = "Fast Shoes", text = "Run faster (not while carrying an egg)" },
+	{ key = "lock", id = 0, price = 149, name = "Super Lock", text = "Your base stays locked 30 seconds longer" },
+	{ key = "wings", id = 0, price = 199, name = "Dragon Wings", text = "Big red wings on your back" },
+	{ key = "collect", id = 0, price = 249, name = "Auto Collect", text = "Egg money goes straight to your cash" },
+	{ key = "pet", id = 0, price = 299, name = "Baby Dragon", text = "A pet that flies with you. +25% cash" },
+	{ key = "vip", id = 0, price = 349, name = "VIP", text = "Gold VIP tag, golden bat and +10% cash" },
+	{ key = "double", id = 0, price = 399, name = "2x Cash", text = "Every egg earns double, forever" },
+	{ key = "autosteal", id = 0, price = 10000, name = "AUTO STEALER", text = "Grabs a rare egg when someone picks one, once a minute. Locked bases are safe" },
+}
+Config.PRODUCTS = { -- can be bought again and again
+	{ key = "cash", id = 0, price = 50, name = "Bag of Cash", text = "15 minutes of income", minutes = 15, least = 1000 },
+	{ key = "potion", id = 0, price = 50, name = "Sleeping Potion", text = "The dragon sleeps for 60 seconds" },
+	{ key = "shield", id = 0, price = 75, name = "Base Shield", text = "Lock your base for 3 minutes, right now" },
+	{ key = "rain", id = 0, price = 99, name = "Egg Rain", text = "60 seconds of only Rare or better eggs, for everyone" },
+	{ key = "bigcash", id = 0, price = 149, name = "Vault of Cash", text = "2 hours of income", minutes = 120, least = 10000 },
+	{ key = "eggdiamond", id = 0, price = 299, name = "Diamond Egg", text = "Yours to keep: it can't be stolen", egg = "diamond" },
+	{ key = "hugecash", id = 0, price = 399, name = "Mountain of Cash", text = "8 hours of income", minutes = 480, least = 50000 },
+	{ key = "eggscale", id = 0, price = 799, name = "Dragon Scale Egg", text = "Yours to keep: it can't be stolen", egg = "scale" },
+	{ key = "egggold", id = 0, price = 1999, name = "Golden Dragon Egg", text = "Yours to keep: it can't be stolen", egg = "dragon" },
+	{ key = "eggelite", id = 0, price = 50000, name = "MYTHIC ELITE DRAGON EGG", text = "1 in 100,000 on the map. It can't be stolen", egg = "elite" },
+}
+-- MERGE: two eggs of the same kind and level become one of the next level.
+Config.MAX_LEVEL = 5
+Config.LEVEL_INCOME = 2.5 -- each level earns this many times more
+Config.LEVEL_SIZE = 0.15 -- and is this much bigger
+-- BATTLE: the stronger egg wins. Nobody ever loses an egg or cash: betting is
+-- against Roblox rules.
+Config.BATTLE_EVERY = 120 -- seconds between battles
+Config.BATTLE_MINUTES = 1 -- the prize is this many minutes of income
+Config.BATTLE_LEAST = 200
+Config.BATTLE_SECONDS = 7 -- how long the battle screen shows
+
+Config.PET_BONUS = 1.25
+Config.JUMP_HEIGHT = 14.4
+Config.POTION_SECONDS = 60
+Config.SHIELD_SECONDS = 180
+Config.AUTO_STEAL_EVERY = 60 -- seconds between grabs, for each Auto Stealer
+Config.VIP_BONUS = 1.1
+Config.SUPER_LOCK_EXTRA = 30
+Config.FAST_SPEED = 22
+Config.RAIN_SECONDS = 60
+Config.RAIN_EGG_EVERY = 1.25
+Config.DAILY_HOURS = 20
+Config.DAILY_MINUTES = 5 -- the free gift is this many minutes of income
+Config.DAILY_LEAST = 500
+
+-- Used by the server to pay out and by the shop to show the exact amount.
+function Config.cashAmount(income: number, minutes: number, least: number): number
+	return math.floor(math.max(income * 60 * minutes, least))
+end
+
+-- chance: bigger means more common. oneIn: exactly 1 in that many eggs.
+-- style: the texture (see EggLook). Add an egg by copying a line, cheapest first.
+-- Keep each id the same after you publish: saves use it.
+Config.EGGS = {
+	{ id = "speckled", name = "Speckled Egg", rarity = "Common", price = 50, income = 2, chance = 50, style = "spots", color = Color3.fromRGB(235, 220, 195) },
+	{ id = "leaf", name = "Leaf Egg", rarity = "Common", price = 150, income = 5, chance = 32, style = "leaves", color = Color3.fromRGB(90, 200, 90) },
+	{ id = "ocean", name = "Ocean Egg", rarity = "Rare", price = 500, income = 14, chance = 18, style = "waves", color = Color3.fromRGB(50, 140, 240) },
+	{ id = "candy", name = "Candy Egg", rarity = "Rare", price = 1000, income = 25, chance = 12, style = "candy", color = Color3.fromRGB(255, 150, 200) },
+	{ id = "lava", name = "Lava Egg", rarity = "Rare", price = 2000, income = 45, chance = 8, style = "lava", color = Color3.fromRGB(255, 90, 30) },
+	{ id = "crystal", name = "Crystal Egg", rarity = "Epic", price = 8000, income = 150, chance = 4, style = "crystals", color = Color3.fromRGB(120, 240, 240) },
+	{ id = "diamond", name = "Diamond Egg", rarity = "Epic", price = 20000, income = 330, chance = 2, style = "diamond", color = Color3.fromRGB(150, 215, 255) },
+	{ id = "galaxy", name = "Galaxy Egg", rarity = "Legendary", price = 40000, income = 600, chance = 1.2, style = "stars", color = Color3.fromRGB(150, 80, 250) },
+	{ id = "scale", name = "Dragon Scale Egg", rarity = "Legendary", price = 90000, income = 1250, chance = 0.6, style = "scales", color = Color3.fromRGB(45, 170, 80) },
+	{ id = "dragon", name = "Golden Dragon Egg", rarity = "Mythic", price = 250000, income = 3000, chance = 0.2, style = "goldscales", color = Color3.fromRGB(255, 200, 40) },
+	{ id = "elite", name = "Mythic Elite Dragon Egg", rarity = "MYTHIC ELITE", price = 5000000, income = 50000, chance = 0, oneIn = 100000, style = "elite", color = Color3.fromRGB(255, 50, 100) },
+}
+Config.BY_ID = {}
+for _, egg in Config.EGGS do
+	Config.BY_ID[egg.id] = egg
+end
+
+function Config.earns(id: string, level: number): number
+	return Config.BY_ID[id].income * Config.LEVEL_INCOME ^ (level - 1)
+end
+
+function Config.sells(id: string, level: number): number
+	return Config.BY_ID[id].price * 2 ^ (level - 1) * Config.SELL_SHARE
+end
+
+function Config.title(id: string, level: number): string
+	return Config.BY_ID[id].name .. (if level > 1 then " Lv " .. level else "")
+end
+
+-- "1 in 640": how often an egg comes out of a conveyor.
+function Config.odds(id: string): string
+	local egg, total = Config.BY_ID[id], 0
+	for _, each in Config.EGGS do
+		total += each.chance
+	end
+	local number = tostring(egg.oneIn or math.max(1, math.floor(total / egg.chance + 0.5)))
+	return "1 in " .. number:reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", "")
+end
+
+function Config.money(amount: number): string
+	for _, unit in { { 1e12, "T" }, { 1e9, "B" }, { 1e6, "M" }, { 1e3, "K" } } do
+		if amount >= unit[1] then
+			return string.format("$%.1f%s", math.floor(amount / unit[1] * 10) / 10, unit[2])
+		end
+	end
+	return "$" .. math.floor(amount)
+end
+
+return Config

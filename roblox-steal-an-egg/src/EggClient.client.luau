@@ -1,0 +1,442 @@
+-- Steal an Egg: what each player sees (money, signs, doors, messages).
+local MarketplaceService = game:GetService("MarketplaceService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+local Config = require(ReplicatedStorage:WaitForChild("Config")) :: any
+local actionEvent = ReplicatedStorage:WaitForChild("Action") :: RemoteEvent
+local noticeEvent = ReplicatedStorage:WaitForChild("Notice") :: RemoteEvent
+local knockEvent = ReplicatedStorage:WaitForChild("Knock") :: RemoteEvent
+local battleEvent = ReplicatedStorage:WaitForChild("Battle") :: RemoteEvent
+local EggLook = require(ReplicatedStorage:WaitForChild("EggLook")) :: any
+local map = workspace:WaitForChild("Map") :: any
+local playerGui = player:WaitForChild("PlayerGui")
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "EggGui"
+gui.ResetOnSpawn = false
+gui.Parent = playerGui
+
+local function box(class: string, size: UDim2, position: UDim2, anchor: Vector2, color: Color3, parent: Instance?): any
+	local object = Instance.new(class) :: any
+	object.Size = size
+	object.Position = position
+	object.AnchorPoint = anchor
+	object.BackgroundColor3 = color
+	object.BackgroundTransparency = 0.1
+	object.TextColor3 = Color3.new(1, 1, 1)
+	object.Font = Enum.Font.FredokaOne
+	object.TextScaled = true
+	object.Text = ""
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 12)
+	corner.Parent = object
+	local padding = Instance.new("UIPadding")
+	padding.PaddingTop = UDim.new(0, 5)
+	padding.PaddingBottom = UDim.new(0, 5)
+	padding.PaddingLeft = UDim.new(0, 10)
+	padding.PaddingRight = UDim.new(0, 10)
+	padding.Parent = object
+	object.Parent = parent or gui
+	return object
+end
+
+local cash = box("TextLabel", UDim2.fromOffset(190, 50), UDim2.new(0, 12, 0.5, -30), Vector2.new(0, 0.5), Color3.fromRGB(35, 140, 70))
+local rebirth = box("TextButton", UDim2.fromOffset(190, 46), UDim2.new(0, 12, 0.5, 28), Vector2.new(0, 0.5), Color3.fromRGB(130, 60, 210))
+local toast = box("TextLabel", UDim2.fromOffset(520, 50), UDim2.new(0.5, 0, 0, 70), Vector2.new(0.5, 0), Color3.fromRGB(35, 35, 50))
+toast.Visible = false
+
+local toastId = 0
+local function show(text: string)
+	toastId += 1
+	local id = toastId
+	toast.Text = text
+	toast.Visible = true
+	task.delay(4.5, function()
+		if toastId == id then
+			toast.Visible = false
+		end
+	end)
+end
+noticeEvent.OnClientEvent:Connect(show)
+
+-- Rebirth clears cash and eggs, so it needs a second press.
+local confirmUntil = 0
+rebirth.Activated:Connect(function()
+	local cost = player:GetAttribute("RebirthCost") or math.huge
+	if (player:GetAttribute("Cash") or 0) < cost then
+		show("Rebirth costs " .. Config.money(cost))
+	elseif os.clock() < confirmUntil then
+		confirmUntil = 0
+		actionEvent:FireServer("rebirth")
+	else
+		confirmUntil = os.clock() + 4
+		show("This resets cash and eggs. Press again to rebirth!")
+	end
+end)
+
+------------------------------------------------------------------- Shop
+local shopButton = box("TextButton", UDim2.fromOffset(190, 46), UDim2.new(0, 12, 0.5, 82), Vector2.new(0, 0.5), Color3.fromRGB(225, 150, 20))
+shopButton.Text = "Shop"
+local panel = Instance.new("Frame")
+panel.AnchorPoint = Vector2.new(0.5, 0.5)
+panel.Position = UDim2.fromScale(0.5, 0.5)
+panel.Size = UDim2.new(0.9, 0, 0.8, 0)
+panel.BackgroundColor3 = Color3.fromRGB(30, 28, 48)
+panel.Visible = false
+panel.ZIndex = 5
+panel.Parent = gui
+local limit = Instance.new("UISizeConstraint")
+limit.MaxSize = Vector2.new(620, 520)
+limit.Parent = panel
+local round = Instance.new("UICorner")
+round.CornerRadius = UDim.new(0, 16)
+round.Parent = panel
+local title = box("TextLabel", UDim2.new(1, -70, 0, 40), UDim2.fromOffset(10, 8), Vector2.zero, Color3.fromRGB(30, 28, 48), panel)
+title.Text = "Egg Shop"
+local close = box("TextButton", UDim2.fromOffset(42, 40), UDim2.new(1, -10, 0, 8), Vector2.new(1, 0), Color3.fromRGB(200, 60, 60), panel)
+close.Text = "X"
+local list = Instance.new("ScrollingFrame")
+list.Position = UDim2.fromOffset(10, 56)
+list.Size = UDim2.new(1, -20, 1, -66)
+list.BackgroundTransparency = 1
+list.BorderSizePixel = 0
+list.CanvasSize = UDim2.new()
+list.AutomaticCanvasSize = Enum.AutomaticSize.Y
+list.Parent = panel
+local layout = Instance.new("UIListLayout")
+layout.Padding = UDim.new(0, 8)
+layout.SortOrder = Enum.SortOrder.LayoutOrder
+layout.Parent = list
+
+shopButton.Activated:Connect(function()
+	panel.Visible = not panel.Visible
+end)
+close.Activated:Connect(function()
+	panel.Visible = false
+end)
+
+local rowCount = 0
+local function row(name: string, color: Color3, onPress: () -> ()): (any, any)
+	rowCount += 1
+	local frame = Instance.new("Frame")
+	frame.Size = UDim2.new(1, -10, 0, 66)
+	frame.BackgroundColor3 = Color3.fromRGB(52, 48, 78)
+	frame.LayoutOrder = rowCount
+	frame.Parent = list
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 12)
+	corner.Parent = frame
+	local heading = box("TextLabel", UDim2.new(1, -140, 0, 32), UDim2.fromOffset(4, 2), Vector2.zero, color, frame)
+	heading.BackgroundTransparency = 1
+	heading.TextXAlignment = Enum.TextXAlignment.Left
+	heading.Text = name
+	local detail = box("TextLabel", UDim2.new(1, -140, 0, 30), UDim2.fromOffset(4, 32), Vector2.zero, color, frame)
+	detail.BackgroundTransparency = 1
+	detail.TextXAlignment = Enum.TextXAlignment.Left
+	detail.TextColor3 = Color3.fromRGB(205, 200, 225)
+	local button = box("TextButton", UDim2.fromOffset(120, 46), UDim2.new(1, -10, 0.5, 0), Vector2.new(1, 0.5), color, frame)
+	button.Activated:Connect(onPress)
+	return detail, button
+end
+
+local dailyText, dailyButton = row("Free Daily Gift", Color3.fromRGB(40, 160, 90), function()
+	actionEvent:FireServer("daily")
+end)
+
+local shopRows = {}
+local function shopRow(entry: any, kind: Enum.InfoType)
+	local detail, button = row(entry.name, if entry.price >= 10000 then Color3.fromRGB(200, 30, 80) elseif entry.egg then Color3.fromRGB(125, 70, 220) else Color3.fromRGB(40, 120, 220), function()
+		actionEvent:FireServer("buy", entry.key)
+	end)
+	detail.Text = entry.text
+	local made = { entry = entry, detail = detail, button = button, price = "..." }
+	if entry.id == 0 then
+		made.price = if RunService:IsStudio() then "Test: " .. entry.price .. " R$" else "Soon"
+	else
+		task.spawn(function() -- always show the real price from Roblox
+			local ok, info = pcall(function()
+				return MarketplaceService:GetProductInfoAsync(entry.id, kind)
+			end)
+			made.price = if ok and info.PriceInRobux then info.PriceInRobux .. " Robux" else "View"
+		end)
+	end
+	table.insert(shopRows, made)
+end
+for _, pass in Config.PASSES do
+	shopRow(pass, Enum.InfoType.GamePass)
+end
+for _, product in Config.PRODUCTS do
+	shopRow(product, Enum.InfoType.Product)
+end
+
+local function updateShop()
+	local earning = player:GetAttribute("Income") or 1
+	local wait = (player:GetAttribute("NextDaily") or 0) - os.time()
+	dailyText.Text = Config.money(Config.cashAmount(earning, Config.DAILY_MINUTES, Config.DAILY_LEAST)) .. ", once a day"
+	dailyButton.Text = if wait > 0 then string.format("%dh %dm", wait // 3600, wait % 3600 // 60) else "Claim"
+	shopButton.Text = if wait > 0 then "Shop" else "Shop (free gift!)"
+	for _, each in shopRows do
+		local entry = each.entry
+		each.button.Text = if player:GetAttribute("Perk_" .. entry.key) then "Owned" else each.price
+		if entry.minutes then
+			each.detail.Text = Config.money(Config.cashAmount(earning, entry.minutes, entry.least)) .. " (" .. entry.text .. ")"
+		end
+	end
+end
+
+------------------------------------------------------------ Merge, battle
+local mergeButton = box("TextButton", UDim2.fromOffset(130, 46), UDim2.new(1, -12, 0.5, -52), Vector2.new(1, 0.5), Color3.fromRGB(30, 150, 170))
+mergeButton.Text = "Merge"
+mergeButton.Activated:Connect(function()
+	actionEvent:FireServer("merge")
+end)
+local battleButton = box("TextButton", UDim2.fromOffset(130, 46), UDim2.new(1, -12, 0.5, 2), Vector2.new(1, 0.5), Color3.fromRGB(210, 60, 60))
+battleButton.Text = "Battle"
+
+local rivals = Instance.new("ScrollingFrame")
+rivals.AnchorPoint = Vector2.new(1, 0.5)
+rivals.Position = UDim2.new(1, -152, 0.5, 0)
+rivals.Size = UDim2.new(0, 230, 0.6, 0)
+rivals.BackgroundColor3 = Color3.fromRGB(30, 28, 48)
+rivals.BorderSizePixel = 0
+rivals.CanvasSize = UDim2.new()
+rivals.AutomaticCanvasSize = Enum.AutomaticSize.Y
+rivals.Visible = false
+rivals.Parent = gui
+local rivalLayout = Instance.new("UIListLayout")
+rivalLayout.Padding = UDim.new(0, 6)
+rivalLayout.Parent = rivals
+
+battleButton.Activated:Connect(function()
+	rivals.Visible = not rivals.Visible
+	for _, old in rivals:GetChildren() do
+		if old:IsA("TextButton") then
+			old:Destroy()
+		end
+	end
+	local function choice(text: string, target: any)
+		local button = box("TextButton", UDim2.new(1, -14, 0, 42), UDim2.new(), Vector2.zero, Color3.fromRGB(90, 70, 160), rivals)
+		button.Text = text
+		button.Activated:Connect(function()
+			rivals.Visible = false
+			actionEvent:FireServer("battle", target)
+		end)
+	end
+	choice("Wild Egg", "wild")
+	for _, other in Players:GetPlayers() do
+		if other ~= player then
+			choice(other.DisplayName, other.UserId)
+		end
+	end
+end)
+
+local ask = box("TextLabel", UDim2.fromOffset(380, 60), UDim2.new(0.5, 0, 0, 130), Vector2.new(0.5, 0), Color3.fromRGB(150, 40, 60))
+ask.Visible = false
+local askId = 0
+for index, text in { "Fight!", "No" } do
+	local button = box("TextButton", UDim2.fromOffset(120, 44), UDim2.new(0.5, if index == 1 then -70 else 70, 1, 12), Vector2.new(0.5, 0),
+		if index == 1 then Color3.fromRGB(40, 160, 90) else Color3.fromRGB(90, 90, 105), ask)
+	button.Text = text
+	button.Activated:Connect(function()
+		ask.Visible = false
+		actionEvent:FireServer("answer", index == 1)
+	end)
+end
+
+-- The battle screen: two eggs take turns until the weaker one is out.
+local function showBattle(sides: any, winner: number)
+	local screen = Instance.new("Frame")
+	screen.AnchorPoint = Vector2.new(0.5, 0.5)
+	screen.Position = UDim2.fromScale(0.5, 0.5)
+	screen.Size = UDim2.fromScale(0.8, 0.7)
+	screen.BackgroundColor3 = Color3.fromRGB(70, 40, 110)
+	screen.ZIndex = 5
+	screen.Parent = gui
+	local most = Instance.new("UISizeConstraint")
+	most.MaxSize = Vector2.new(700, 420)
+	most.Parent = screen
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 18)
+	corner.Parent = screen
+	local middle = box("TextLabel", UDim2.fromScale(0.5, 0.13), UDim2.fromScale(0.5, 0.97), Vector2.new(0.5, 1), Color3.fromRGB(35, 25, 60), screen)
+	middle.Text = "VS"
+	local views, bars = {}, {}
+	for index, side in sides do
+		local x = if index == 1 then 0.25 else 0.75
+		local info = Config.BY_ID[side.id]
+		local name = box("TextLabel", UDim2.fromScale(0.44, 0.12), UDim2.fromScale(x, 0.03), Vector2.new(0.5, 0), Color3.fromRGB(35, 25, 60), screen)
+		name.Text = side.name .. ": " .. Config.title(side.id, side.level)
+		name.TextColor3 = info.color
+		local power = box("TextLabel", UDim2.fromScale(0.44, 0.09), UDim2.fromScale(x, 0.23), Vector2.new(0.5, 0), Color3.fromRGB(35, 25, 60), screen)
+		power.BackgroundTransparency = 1
+		power.Text = "Power " .. Config.money(side.power):sub(2)
+		local back = Instance.new("Frame")
+		back.AnchorPoint = Vector2.new(0.5, 0)
+		back.Position = UDim2.fromScale(x, 0.17)
+		back.Size = UDim2.fromScale(0.4, 0.045)
+		back.BackgroundColor3 = Color3.fromRGB(25, 20, 35)
+		back.Parent = screen
+		local bar = Instance.new("Frame")
+		bar.Size = UDim2.fromScale(1, 1)
+		bar.BackgroundColor3 = Color3.fromRGB(70, 220, 100)
+		bar.BorderSizePixel = 0
+		bar.Parent = back
+		bars[index] = bar
+		local view = Instance.new("ViewportFrame") :: any
+		view.AnchorPoint = Vector2.new(0.5, 0.5)
+		view.Position = UDim2.fromScale(x, 0.58)
+		view.Size = UDim2.fromScale(0.4, 0.5)
+		view.BackgroundTransparency = 1
+		view.Ambient = Color3.fromRGB(190, 190, 200)
+		view.LightColor = Color3.new(1, 1, 1)
+		view.Parent = screen
+		local egg = EggLook.make(info, 1 + (side.level - 1) * Config.LEVEL_SIZE)
+		EggLook.place(egg, CFrame.new())
+		egg.Parent = view
+		local camera = Instance.new("Camera")
+		camera.CFrame = CFrame.lookAt(Vector3.new(0, 1, 7), Vector3.zero)
+		camera.Parent = view
+		view.CurrentCamera = camera
+		views[index] = view
+	end
+	local loser = 3 - winner
+	-- The closer the two powers are, the more the winner gets hurt.
+	local hurt = { [loser] = 1 / 3, [winner] = 0.27 * sides[loser].power / math.max(sides[winner].power, 1) }
+	local left = { 1, 1 }
+	task.wait(1)
+	for turn = 0, 5 do
+		local attacker = if turn % 2 == 0 then loser else winner
+		local target = 3 - attacker
+		local home = views[attacker].Position
+		views[attacker]:TweenPosition(UDim2.fromScale(0.5, 0.58), Enum.EasingDirection.In, Enum.EasingStyle.Back, 0.35, true)
+		task.wait(0.35)
+		left[target] = math.max(left[target] - hurt[target], if target == winner then 0.1 else 0)
+		if turn == 5 then
+			left[loser] = 0
+		end
+		bars[target]:TweenSize(UDim2.fromScale(left[target], 1), Enum.EasingDirection.Out, Enum.EasingStyle.Quad, 0.25, true)
+		if left[target] < 0.4 then
+			bars[target].BackgroundColor3 = Color3.fromRGB(240, 80, 60)
+		end
+		views[attacker]:TweenPosition(home, Enum.EasingDirection.Out, Enum.EasingStyle.Quad, 0.25, true)
+		task.wait(0.35)
+	end
+	views[loser].Visible = false
+	middle.Text = sides[winner].name .. " wins!"
+	task.wait(1.8)
+	screen:Destroy()
+end
+
+battleEvent.OnClientEvent:Connect(function(kind: string, detail: any, winner: any)
+	if kind == "show" then
+		ask.Visible = false
+		showBattle(detail, winner)
+	elseif kind == "ask" then
+		askId += 1
+		local id = askId
+		ask.Text = detail .. " wants an egg battle!"
+		ask.Visible = true
+		task.wait(15)
+		if askId == id then
+			ask.Visible = false
+		end
+	end
+end)
+
+local rainBanner = box("TextLabel", UDim2.fromOffset(300, 40), UDim2.new(0.5, 0, 0, 22), Vector2.new(0.5, 0), Color3.fromRGB(125, 60, 220))
+rainBanner.Visible = false
+
+knockEvent.OnClientEvent:Connect(function(direction: Vector3)
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: any
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if root and humanoid then
+		humanoid:ChangeState(Enum.HumanoidStateType.FallingDown)
+		root.AssemblyLinearVelocity = direction * 45 + Vector3.new(0, 30, 0)
+	end
+end)
+
+local function sign(part: BasePart, height: number, width: number): TextLabel
+	local board = Instance.new("BillboardGui")
+	board.Size = UDim2.fromScale(width, width / 4)
+	board.StudsOffsetWorldSpace = Vector3.new(0, height, 0)
+	board.MaxDistance = 250
+	board.Adornee = part
+	board.ResetOnSpawn = false
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 1
+	label.TextColor3 = Color3.new(1, 1, 1)
+	label.TextStrokeTransparency = 0
+	label.Font = Enum.Font.FredokaOne
+	label.TextScaled = true
+	label.Parent = board
+	board.Parent = playerGui
+	return label
+end
+
+-- Your own eggs say "Sell"; everyone else's say "Steal".
+local function labelEgg(egg: any)
+	local plot = egg:GetAttribute("Plot")
+	local prompt = plot and egg:WaitForChild("Prompt", 5)
+	if prompt then
+		local mine = plot == player:GetAttribute("Plot")
+		prompt.ActionText = if mine then "Sell " .. Config.money(egg:GetAttribute("SellPrice") or 0)
+			elseif egg:GetAttribute("Safe") then "Protected"
+			else "Steal"
+	end
+end
+map.Eggs.ChildAdded:Connect(labelEgg)
+local function labelAll()
+	for _, egg in map.Eggs:GetChildren() do
+		task.spawn(labelEgg, egg)
+	end
+end
+player:GetAttributeChangedSignal("Plot"):Connect(labelAll)
+labelAll()
+
+local signs = {}
+for _, plot in map.Plots:GetChildren() do
+	signs[plot] = {
+		owner = sign(plot.Barrier, 9, 22),
+		collect = sign(plot.CollectPad, 4, 9),
+		lock = sign(plot.LockButton, 4, 9),
+	}
+end
+local dragonSign = sign(map.Dragon.Body, 8, 18)
+
+while true do
+	cash.Text = Config.money(player:GetAttribute("Cash") or 0) .. "  +" .. Config.money(player:GetAttribute("Income") or 0) .. "/s"
+	rebirth.Text = "Rebirth " .. Config.money(player:GetAttribute("RebirthCost") or 0)
+	local now = workspace:GetServerTimeNow()
+	for _, plot in map.Plots:GetChildren() do
+		local mine = tonumber(plot.Name) == player:GetAttribute("Plot")
+		local owner = plot:GetAttribute("Owner")
+		local left = (plot:GetAttribute("LockedUntil") or 0) - now
+		local text = signs[plot]
+		text.owner.Text = if mine then "YOUR BASE" elseif owner then owner .. "'s Base" else "Empty Base"
+		text.owner.TextColor3 = if mine then Color3.fromRGB(110, 255, 140) else Color3.new(1, 1, 1)
+		text.collect.Text = if mine then "Collect " .. Config.money(plot:GetAttribute("Pending") or 0) else ""
+		if left > 0 then
+			text.lock.Text = "Locked " .. math.ceil(left) .. "s"
+		elseif mine and left > -Config.LOCK_COOLDOWN then
+			text.lock.Text = "Ready in " .. math.ceil(left + Config.LOCK_COOLDOWN) .. "s"
+		else
+			text.lock.Text = if mine then "Step to lock" else ""
+		end
+		-- The door only blocks other players. The server also refuses steals.
+		plot.Barrier.Transparency = if left > 0 then 0.45 else 1
+		plot.Barrier.CanCollide = left > 0 and not mine
+	end
+	updateShop()
+	local rain = (map:GetAttribute("RainUntil") or 0) - now
+	rainBanner.Visible = rain > 0
+	rainBanner.Text = "EGG RAIN " .. math.ceil(math.max(rain, 0)) .. "s"
+	local awake = map.Dragon:GetAttribute("Awake")
+	dragonSign.Text = if awake then "AWAKE! RUN!" else "Zzz..."
+	dragonSign.TextColor3 = if awake then Color3.fromRGB(255, 80, 60) else Color3.fromRGB(150, 220, 255)
+	task.wait(0.1)
+end

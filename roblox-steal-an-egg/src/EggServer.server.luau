@@ -1,0 +1,1183 @@
+-- Steal an Egg: server rules. The server decides all money, eggs and stealing.
+local DataStoreService = game:GetService("DataStoreService")
+local MarketplaceService = game:GetService("MarketplaceService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+
+local Config = require(ReplicatedStorage:WaitForChild("Config")) :: any
+local EggLook = require(ReplicatedStorage:WaitForChild("EggLook")) :: any
+local actionEvent = ReplicatedStorage:WaitForChild("Action") :: RemoteEvent
+local noticeEvent = ReplicatedStorage:WaitForChild("Notice") :: RemoteEvent
+local knockEvent = ReplicatedStorage:WaitForChild("Knock") :: RemoteEvent
+local battleEvent = ReplicatedStorage:WaitForChild("Battle") :: RemoteEvent
+
+local map = workspace:WaitForChild("Map") :: any
+local eggFolder = map.Eggs
+local plots = map.Plots:GetChildren()
+local SLOTS = #plots[1].Slots:GetChildren()
+
+-- safe eggs were bought with Robux: nobody can steal them, and rebirth keeps them.
+type Slot = { id: string, level: number, part: any, thief: any, safe: boolean }
+-- One table per player. An egg being stolen stays in the victim's slot
+-- until it is delivered, so an egg can never be lost or doubled.
+local profiles: { [Player]: any } = {}
+local challenges: { [Player]: any } = {} -- battles: who was asked, by whom, until when
+
+local function notice(player: Player, text: string)
+	noticeEvent:FireClient(player, text)
+end
+
+---------------------------------------------------------------- Making eggs
+local function makeEgg(id: string, level: number, caption: string, action: string?, hold: number?): any
+	local info = Config.BY_ID[id]
+	local size = 1 + (level - 1) * Config.LEVEL_SIZE
+	local egg = EggLook.make(info, size)
+	local board = Instance.new("BillboardGui")
+	board.Name = "Label"
+	board.Size = UDim2.fromScale(7, 2.4)
+	board.StudsOffset = Vector3.new(0, 1.6 + 2 * size, 0)
+	board.MaxDistance = 70
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 1
+	label.TextColor3 = info.color
+	label.TextStrokeTransparency = 0
+	label.Font = Enum.Font.FredokaOne
+	label.TextScaled = true
+	label.Text = Config.title(id, level) .. "\n" .. info.rarity .. "\n" .. caption
+	label.Parent = board
+	board.Parent = egg
+
+	if action then
+		local prompt = Instance.new("ProximityPrompt")
+		prompt.Name = "Prompt"
+		prompt.ObjectText = info.name
+		prompt.ActionText = action
+		prompt.HoldDuration = hold or 0
+		prompt.MaxActivationDistance = 9
+		prompt.RequiresLineOfSight = false
+		prompt.Parent = egg
+	end
+	return egg
+end
+
+local function pickEgg(firstIndex: number): string
+	for _, egg in Config.EGGS do
+		if egg.oneIn and math.random(egg.oneIn) == 1 then
+			return egg.id
+		end
+	end
+	local total = 0
+	for index = firstIndex, #Config.EGGS do
+		total += Config.EGGS[index].chance
+	end
+	local roll = math.random() * total
+	for index = firstIndex, #Config.EGGS do
+		roll -= Config.EGGS[index].chance
+		if roll <= 0 then
+			return Config.EGGS[index].id
+		end
+	end
+	return Config.EGGS[firstIndex].id
+end
+
+------------------------------------------------------------- Player numbers
+local function income(profile: any): number
+	local total = 0
+	for _, slot in profile.slots do
+		total += Config.earns(slot.id, slot.level)
+	end
+	-- Always at least $1 a second, so nobody gets stuck with nothing.
+	total = math.max(total, 1) * (1 + profile.rebirths * Config.REBIRTH_BONUS)
+	if profile.perks.double then
+		total *= 2
+	end
+	if profile.perks.vip then
+		total *= Config.VIP_BONUS
+	end
+	if profile.perks.pet then
+		total *= Config.PET_BONUS
+	end
+	return total
+end
+
+local function walkSpeed(profile: any): number
+	return if profile.perks.speed then Config.FAST_SPEED else Config.WALK_SPEED
+end
+
+local function rebirthCost(profile: any): number
+	return Config.REBIRTH_COST * Config.REBIRTH_GROWTH ^ profile.rebirths
+end
+
+local function refresh(profile: any)
+	local count = 0
+	for _ in profile.slots do
+		count += 1
+	end
+	local player = profile.player
+	profile.stats.Cash.Value = math.floor(profile.cash)
+	profile.stats.Eggs.Value = count
+	profile.stats.Wins.Value = profile.wins
+	profile.stats.Rebirths.Value = profile.rebirths
+	player:SetAttribute("Cash", profile.cash)
+	player:SetAttribute("Income", income(profile))
+	player:SetAttribute("RebirthCost", rebirthCost(profile))
+	profile.plot:SetAttribute("Pending", profile.pending)
+end
+
+local function freeSlot(profile: any): number?
+	for index = 1, SLOTS do
+		if not profile.slots[index] then
+			return index
+		end
+	end
+	return nil
+end
+
+local function rootOf(player: Player): any
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if humanoid and humanoid.Health > 0 then
+		return (character :: any):FindFirstChild("HumanoidRootPart"), humanoid
+	end
+	return nil, nil
+end
+
+local function isLocked(profile: any): boolean
+	return workspace:GetServerTimeNow() < profile.lockedUntil
+end
+
+local function lock(profile: any)
+	local extra = if profile.perks.lock then Config.SUPER_LOCK_EXTRA else 0
+	profile.lockedUntil = workspace:GetServerTimeNow() + Config.LOCK_SECONDS + extra
+	profile.plot:SetAttribute("LockedUntil", profile.lockedUntil)
+end
+
+------------------------------------------------------------------- Carrying
+
+-- Shows whether an egg is at home (solid) or being carried off (ghostly).
+local function setTaken(source: any, thief: any)
+	source.thief = thief
+	if source.part then
+		EggLook.ghost(source.part, thief ~= nil)
+		source.part.Prompt.Enabled = thief == nil
+	end
+end
+
+local function stopCarrying(profile: any)
+	local carry = profile.carry
+	if not carry then
+		return
+	end
+	profile.carry = nil
+	setTaken(carry.source, nil)
+	carry.visual:Destroy()
+	profile.player:SetAttribute("Carrying", nil)
+	local _, humanoid = rootOf(profile.player)
+	if humanoid then
+		humanoid.WalkSpeed = walkSpeed(profile)
+	end
+end
+
+local function startCarrying(profile: any, source: any, victim: any)
+	local root, humanoid = rootOf(profile.player)
+	if not root or source.thief or profile.carry then
+		return
+	end
+	if not freeSlot(profile) then
+		notice(profile.player, "Your base is full! Sell an egg first.")
+		return
+	end
+	local visual = makeEgg(source.id, source.level, "STOLEN!")
+	EggLook.place(visual, root.CFrame + Vector3.new(0, 5, 0))
+	visual.Anchored = false
+	visual.Massless = true
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0 = root
+	weld.Part1 = visual
+	weld.Parent = visual
+	visual.Parent = profile.player.Character
+	profile.carry = { source = source, victim = victim, visual = visual }
+	setTaken(source, profile.player)
+	humanoid.WalkSpeed = Config.CARRY_SPEED
+	profile.player:SetAttribute("Carrying", true)
+	notice(profile.player, "Run back to your base!")
+	if victim then
+		notice(victim.player, profile.player.DisplayName .. " is stealing your " .. Config.BY_ID[source.id].name .. "!")
+	end
+end
+
+---------------------------------------------------------------- Base eggs
+local function removeEgg(profile: any, index: number)
+	local slot = profile.slots[index]
+	if slot then
+		if slot.thief and profiles[slot.thief] then
+			stopCarrying(profiles[slot.thief])
+		end
+		profile.slots[index] = nil
+		slot.part:Destroy()
+	end
+end
+
+local function addEgg(profile: any, id: string, level: number, safe: boolean?): (Slot, number)
+	local index = freeSlot(profile) :: number
+	local price = Config.sells(id, level)
+	local egg = makeEgg(id, level, Config.money(Config.earns(id, level)) .. "/s" .. (if safe then " (safe)" else ""), "Steal", 1.2)
+	local pedestal = profile.plot.Slots[tostring(index)]
+	EggLook.place(egg, pedestal.CFrame + Vector3.new(0, 1 + egg.Size.Y / 2, 0))
+	egg:SetAttribute("Plot", tonumber(profile.plot.Name))
+	egg:SetAttribute("SellPrice", price)
+	egg:SetAttribute("Safe", safe == true)
+	local slot: Slot = { id = id, level = level, part = egg, thief = nil, safe = safe == true }
+	profile.slots[index] = slot
+
+	egg.Prompt.Triggered:Connect(function(player: Player)
+		local other = profiles[player]
+		if not other or profile.slots[index] ~= slot or slot.thief then
+			return
+		end
+		if other == profile then
+			removeEgg(profile, index)
+			profile.cash += price
+			refresh(profile)
+			notice(player, "Sold for " .. Config.money(price))
+		elseif slot.safe then
+			notice(player, "This egg is protected!")
+		elseif isLocked(profile) then
+			notice(player, "This base is locked!")
+		else
+			startCarrying(other, slot, profile)
+		end
+	end)
+	egg.Parent = eggFolder
+	refresh(profile)
+	return slot, index
+end
+
+-- Tells a player how rare their new egg is. Everyone hears about an elite one.
+local function announce(profile: any, id: string)
+	local info = Config.BY_ID[id]
+	notice(profile.player, string.upper(info.rarity) .. "! " .. info.name .. " (" .. Config.odds(id) .. " eggs)")
+	if info.oneIn then
+		for player in profiles do
+			if player ~= profile.player then
+				notice(player, profile.player.DisplayName .. " got a " .. info.name .. "! (" .. Config.odds(id) .. ")")
+			end
+		end
+	end
+end
+
+-- Auto Stealer: when somebody picks a rare egg, one owner of the pass who is
+-- ready grabs it. The loser gets the egg's sell price, and a locked base is safe.
+local function autoSteal(victim: any, slot: Slot, index: number)
+	if table.find(Config.EGGS, Config.BY_ID[slot.id]) < Config.FIRST_RARE or slot.safe then
+		return
+	end
+	task.wait(1.5)
+	if profiles[victim.player] ~= victim or victim.slots[index] ~= slot or slot.thief or isLocked(victim) then
+		return
+	end
+	local ready = {}
+	for _, profile in profiles do
+		if profile ~= victim and profile.perks.autosteal and os.clock() >= profile.nextAutoSteal and freeSlot(profile) then
+			table.insert(ready, profile)
+		end
+	end
+	if #ready == 0 then
+		return
+	end
+	local winner = ready[math.random(#ready)]
+	local info = Config.BY_ID[slot.id]
+	winner.nextAutoSteal = os.clock() + Config.AUTO_STEAL_EVERY
+	removeEgg(victim, index)
+	local price = Config.sells(slot.id, slot.level)
+	victim.cash += price
+	refresh(victim)
+	addEgg(winner, slot.id, slot.level)
+	notice(winner.player, "Your Auto Stealer grabbed a " .. info.name .. "!")
+	notice(victim.player, winner.player.DisplayName .. "'s Auto Stealer took your " .. info.name .. ". You got "
+		.. Config.money(price) .. ". Lock your base!")
+end
+
+-- Gives an egg bought with Robux, or keeps it waiting until there is room.
+local function giveSafeEgg(profile: any, id: string)
+	if freeSlot(profile) then
+		addEgg(profile, id, 1, true)
+	else
+		table.insert(profile.owed, id)
+		notice(profile.player, "Your base is full. Sell an egg to get your new one!")
+	end
+end
+
+local function deliver(profile: any)
+	local carry = profile.carry
+	local id, source, victim = carry.source.id, carry.source, carry.victim
+	local level = source.level
+	stopCarrying(profile)
+	if not freeSlot(profile) then
+		notice(profile.player, "No room! The egg went back.")
+		return
+	end
+	if victim then
+		for index, slot in victim.slots do
+			if slot == source then
+				removeEgg(victim, index)
+				break
+			end
+		end
+		refresh(victim)
+		notice(victim.player, profile.player.DisplayName .. " stole your " .. Config.BY_ID[id].name .. "!")
+	else
+		source.part:Destroy()
+		source.part = nil
+		source.id = nil
+		source.refillAt = os.clock() + Config.NEST_REFILL
+	end
+	local slot, index = addEgg(profile, id, level)
+	announce(profile, id)
+	task.spawn(autoSteal, profile, slot, index)
+end
+
+------------------------------------------------------------------- Conveyor
+local rainUntil = 0
+local function raining(): boolean
+	return workspace:GetServerTimeNow() < rainUntil
+end
+
+local function conveyorEgg(belt: any)
+	local id = pickEgg(if raining() then Config.FIRST_RARE else 1)
+	local info = Config.BY_ID[id]
+	local egg = makeEgg(id, 1, Config.money(info.price) .. "  (" .. Config.money(info.income) .. "/s)", "Buy " .. Config.money(info.price), 0.3)
+	-- Eggs travel from the dragon in the middle to the end of the map.
+	local half = Vector3.new(0, 0, belt.Size.Z / 2 * math.sign(belt.Position.Z))
+	local from = belt.Position + Vector3.new(0, 2.5, 0) - half
+	EggLook.place(egg, CFrame.new(from))
+	local sold = false
+	egg.Prompt.Triggered:Connect(function(player: Player)
+		local profile = profiles[player]
+		if sold or not profile then
+			return
+		end
+		if profile.cash < info.price then
+			notice(player, "You need " .. Config.money(info.price))
+		elseif not freeSlot(profile) then
+			notice(player, "Your base is full! Sell an egg first.")
+		else
+			sold = true
+			profile.cash -= info.price
+			egg:Destroy()
+			local slot, index = addEgg(profile, id, 1)
+			announce(profile, id)
+			task.spawn(autoSteal, profile, slot, index)
+		end
+	end)
+	egg.Parent = eggFolder
+	local tween = TweenService:Create(egg, TweenInfo.new(Config.EGG_TRAVEL, Enum.EasingStyle.Linear), {
+		CFrame = CFrame.new(from + half * 2),
+	})
+	tween:Play()
+	task.delay(Config.EGG_TRAVEL, function()
+		sold = true
+		egg:Destroy()
+	end)
+end
+
+task.spawn(function()
+	while true do
+		for _, belt in map.Conveyors:GetChildren() do
+			conveyorEgg(belt)
+		end
+		task.wait(if raining() then Config.RAIN_EGG_EVERY else Config.EGG_EVERY)
+	end
+end)
+
+--------------------------------------------------------------- Dragon's nest
+local dragon = map.Dragon
+dragon.PrimaryPart = dragon.Body
+local nestCenter: Vector3 = map.NestGround.Position
+local dragonHome: Vector3 = dragon.Body.Position
+local sleepUntil = 0 -- set by a Sleeping Potion
+local nests: { any } = {}
+
+local function fillNest(nest: any)
+	local id = pickEgg(Config.FIRST_RARE) -- the dragon only keeps rare eggs or better
+	local egg = makeEgg(id, 1, "Steal it while the dragon sleeps!", "Steal", 1)
+	EggLook.place(egg, CFrame.new(nest.spot + Vector3.new(0, 3.5, 0)))
+	nest.id, nest.part, nest.thief, nest.refillAt = id, egg, nil, nil
+	egg.Prompt.Triggered:Connect(function(player: Player)
+		local profile = profiles[player]
+		if profile and nest.part == egg then
+			startCarrying(profile, nest, nil)
+		end
+	end)
+	egg.Parent = eggFolder
+end
+for _, each in map.Nests:GetChildren() do
+	local nest = { spot = each.Position, level = 1 }
+	table.insert(nests, nest)
+	fillNest(nest)
+end
+
+local CYCLE = Config.DRAGON_SLEEP + Config.DRAGON_AWAKE
+RunService.Heartbeat:Connect(function(dt)
+	local awake = os.clock() % CYCLE > Config.DRAGON_SLEEP and os.clock() > sleepUntil
+	if dragon:GetAttribute("Awake") ~= awake then
+		dragon:SetAttribute("Awake", awake)
+	end
+	if not awake then
+		return
+	end
+	local here = dragon.Body.Position
+	local target, targetDistance, prey = dragonHome, math.huge, nil
+	for player in profiles do
+		local root, humanoid = rootOf(player)
+		if root then
+			local flat = Vector3.new(root.Position.X, here.Y, root.Position.Z)
+			local fromNest = (flat - Vector3.new(nestCenter.X, here.Y, nestCenter.Z)).Magnitude
+			local distance = (flat - here).Magnitude
+			if fromNest < Config.NEST_RADIUS and distance < targetDistance then
+				target, targetDistance, prey = flat, distance, humanoid
+			end
+		end
+	end
+	if prey and targetDistance < 8 then
+		prey.Health = 0
+		return
+	end
+	local offset = target - here
+	if offset.Magnitude > 0.5 then
+		local step = math.min(offset.Magnitude, Config.DRAGON_SPEED * dt)
+		local position = here + offset.Unit * step
+		dragon:PivotTo(CFrame.lookAt(position, position + offset.Unit))
+	end
+end)
+
+------------------------------------------------------------------ The bat
+local function giveBat(player: Player, golden: boolean?)
+	local tool = Instance.new("Tool")
+	tool.Name = "Bat"
+	tool.ToolTip = "Hit thieves to make them drop your egg"
+	tool.CanBeDropped = false
+	tool.Grip = CFrame.new(0, -1.4, 0)
+	local handle = Instance.new("Part")
+	handle.Name = "Handle"
+	handle.Size = Vector3.new(0.6, 4, 0.6)
+	handle.Color = if golden then Color3.fromRGB(255, 200, 40) else Color3.fromRGB(165, 110, 60)
+	handle.Material = if golden then Enum.Material.Neon else Enum.Material.Wood
+	handle.CanCollide = false
+	handle.Massless = true
+	handle.Parent = tool
+
+	local ready = true
+	tool.Activated:Connect(function()
+		local root = rootOf(player)
+		if not ready or not root then
+			return
+		end
+		ready = false
+		local swing = Instance.new("StringValue") -- plays Roblox's sword swing
+		swing.Name = "toolanim"
+		swing.Value = "Slash"
+		swing.Parent = tool
+		for other, profile in profiles do
+			local otherRoot = rootOf(other)
+			if other ~= player and otherRoot then
+				local offset = otherRoot.Position - root.Position
+				local near = offset.Magnitude < 9
+				if near and (offset.Magnitude < 2 or offset.Unit:Dot(root.CFrame.LookVector) > 0.2) then
+					if profile.carry then
+						notice(player, "Got them! The egg went back.")
+						notice(other, "You dropped the egg!")
+						stopCarrying(profile)
+					end
+					knockEvent:FireClient(other, root.CFrame.LookVector)
+				end
+			end
+		end
+		task.wait(0.8)
+		ready = true
+	end)
+	tool.Parent = player:FindFirstChildOfClass("Backpack")
+end
+
+------------------------------------------------------------ Saving, joining
+local storeOk, store = pcall(function()
+	return DataStoreService:GetDataStore("StealAnEgg_v1")
+end)
+
+local function save(profile: any): boolean
+	if not profile.canSave then
+		return false
+	end
+	local eggs, safeEggs = {}, {}
+	for _, id in profile.owed do
+		table.insert(safeEggs, { id = id, level = 1 })
+	end
+	for _, slot in profile.slots do
+		table.insert(if slot.safe then safeEggs else eggs, { id = slot.id, level = slot.level })
+	end
+	local ok, err = pcall(function()
+		store:SetAsync("player_" .. profile.player.UserId, {
+			cash = profile.cash + profile.pending,
+			rebirths = profile.rebirths,
+			wins = profile.wins,
+			eggs = eggs,
+			safeEggs = safeEggs,
+			receipts = profile.receipts,
+			lastDaily = profile.lastDaily,
+		})
+	end)
+	if not ok then
+		warn("Could not save " .. profile.player.Name .. ": " .. tostring(err))
+	end
+	return ok
+end
+
+local function vipTag(character: any)
+	local head = character:FindFirstChild("Head")
+	if not head or head:FindFirstChild("VipTag") then
+		return
+	end
+	local board = Instance.new("BillboardGui")
+	board.Name = "VipTag"
+	board.Size = UDim2.fromScale(3, 1)
+	board.StudsOffset = Vector3.new(0, 3, 0)
+	board.MaxDistance = 80
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 1
+	label.Text = "VIP"
+	label.TextColor3 = Color3.fromRGB(255, 205, 50)
+	label.TextStrokeTransparency = 0
+	label.Font = Enum.Font.FredokaOne
+	label.TextScaled = true
+	label.Parent = board
+	board.Parent = head
+end
+
+-- Things you can wear. Each is a folder of small parts held to the body.
+local function wear(character: any, name: string, build: (any, any) -> ())
+	local root = character:FindFirstChild("HumanoidRootPart")
+	if not root or character:FindFirstChild(name) then
+		return
+	end
+	local folder = Instance.new("Folder")
+	folder.Name = name
+	build(folder, root)
+	folder.Parent = character
+end
+
+local function attach(folder: any, body: any, size: Vector3, offset: CFrame, color: Color3, material: any, round: boolean?)
+	local piece = Instance.new("Part")
+	piece.Size = size
+	piece.Color = color
+	piece.Material = material
+	piece.CanCollide = false
+	piece.CanTouch = false
+	piece.CanQuery = false
+	piece.Massless = true
+	if round then
+		local mesh = Instance.new("SpecialMesh")
+		mesh.MeshType = Enum.MeshType.Sphere
+		mesh.Parent = piece
+	end
+	local weld = Instance.new("Weld")
+	weld.Part0 = body
+	weld.Part1 = piece
+	weld.C0 = offset
+	weld.Parent = piece
+	piece.Parent = folder
+end
+
+local RED, DARK_RED, GOLD = Color3.fromRGB(210, 45, 45), Color3.fromRGB(120, 25, 30), Color3.fromRGB(255, 200, 40)
+local function dress(profile: any)
+	local character = profile.player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not humanoid then
+		return
+	end
+	if profile.perks.jump then
+		humanoid.UseJumpPower = false
+		humanoid.JumpHeight = Config.JUMP_HEIGHT
+	end
+	if profile.perks.vip then
+		vipTag(character)
+	end
+	if profile.perks.trail then
+		wear(character, "RainbowTrail", function(folder, root)
+			local top, bottom = Instance.new("Attachment"), Instance.new("Attachment")
+			top.Position, bottom.Position = Vector3.new(0, 1, 0.5), Vector3.new(0, -2, 0.5)
+			top.Parent, bottom.Parent = root, root
+			local colors = {}
+			for step = 0, 6 do
+				table.insert(colors, ColorSequenceKeypoint.new(step / 6, Color3.fromHSV(step / 7, 0.8, 1)))
+			end
+			local trail = Instance.new("Trail")
+			trail.Attachment0, trail.Attachment1 = top, bottom
+			trail.Color = ColorSequence.new(colors)
+			trail.Transparency = NumberSequence.new(0.1, 1)
+			trail.Lifetime = 1.2
+			trail.LightEmission = 0.5
+			trail.Parent = folder
+		end)
+	end
+	if profile.perks.wings then
+		wear(character, "DragonWings", function(folder, root)
+			for _, side in { -1, 1 } do
+				local base = CFrame.new(side * 0.4, 0.8, 0.7) * CFrame.Angles(0, math.rad(side * -20), 0)
+				for step, length in { 4.2, 3.6, 2.8 } do
+					attach(folder, root, Vector3.new(length, 0.9, 0.15),
+						base * CFrame.Angles(0, 0, math.rad(side * (50 - step * 28))) * CFrame.new(side * length / 2, 0, 0),
+						if step == 2 then DARK_RED else RED, Enum.Material.SmoothPlastic, true)
+				end
+			end
+		end)
+	end
+	local head = character:FindFirstChild("Head")
+	if profile.perks.crown and head then
+		wear(character, "GoldenCrown", function(folder)
+			for step = 1, 8 do
+				attach(folder, head, Vector3.new(0.5, if step % 2 == 0 then 0.8 else 0.45, 0.12),
+					CFrame.new(0, 0.9, 0) * CFrame.Angles(0, math.rad(step * 45), 0) * CFrame.new(0, 0, 0.62), GOLD, Enum.Material.Neon)
+			end
+		end)
+	end
+	if profile.perks.pet then
+		wear(character, "BabyDragon", function(folder, root)
+			local at = CFrame.new(3.2, 2.2, 1)
+			local plain = Enum.Material.SmoothPlastic
+			attach(folder, root, Vector3.new(1.3, 1.2, 1.8), at, RED, plain, true)
+			attach(folder, root, Vector3.new(1.1, 1.1, 1.1), at * CFrame.new(0, 0.7, -1), RED, plain, true)
+			attach(folder, root, Vector3.new(0.7, 0.45, 0.6), at * CFrame.new(0, 0.55, -1.6), DARK_RED, plain, true)
+			attach(folder, root, Vector3.new(0.4, 0.4, 1.4), at * CFrame.new(0, 0, 1.3), DARK_RED, plain, true)
+			for _, side in { -1, 1 } do
+				attach(folder, root, Vector3.new(1.6, 0.12, 1), at * CFrame.new(side * 1.1, 0.5, 0.1) * CFrame.Angles(0, 0, math.rad(side * 25)), DARK_RED, plain, true)
+				attach(folder, root, Vector3.new(0.22, 0.3, 0.22), at * CFrame.new(side * 0.3, 0.9, -1.45), Color3.fromRGB(255, 230, 60), Enum.Material.Neon, true)
+			end
+		end)
+	end
+end
+
+local function onCharacter(profile: any, character: any)
+	local player = profile.player
+	stopCarrying(profile)
+	local humanoid = character:WaitForChild("Humanoid", 10)
+	character:WaitForChild("HumanoidRootPart", 10)
+	task.wait(0.1) -- let Roblox finish its own spawn placement first
+	if player.Character ~= character or not humanoid then
+		return
+	end
+	humanoid.WalkSpeed = walkSpeed(profile)
+	humanoid.Died:Connect(function()
+		stopCarrying(profile)
+	end)
+	character:PivotTo(profile.plot.Floor.CFrame + Vector3.new(0, 4, 0))
+	giveBat(player, profile.perks.vip)
+	dress(profile)
+end
+
+---------------------------------------------------------------- Robux shop
+local function givePerk(profile: any, key: string)
+	if profile.perks[key] then
+		return
+	end
+	profile.perks[key] = true
+	profile.player:SetAttribute("Perk_" .. key, true)
+	refresh(profile)
+	local root, humanoid = rootOf(profile.player)
+	if not root then
+		return -- perks are applied on the next spawn
+	end
+	dress(profile)
+	if key == "speed" and not profile.carry then
+		humanoid.WalkSpeed = walkSpeed(profile)
+	elseif key == "vip" then
+		for _, holder in { profile.player.Character, profile.player:FindFirstChildOfClass("Backpack") } do
+			local bat = holder:FindFirstChild("Bat")
+			if bat then
+				bat:Destroy()
+				giveBat(profile.player, true)
+			end
+		end
+	end
+end
+
+local function giveProduct(profile: any, product: any)
+	if product.key == "rain" then
+		rainUntil = math.max(rainUntil, workspace:GetServerTimeNow()) + Config.RAIN_SECONDS
+		map:SetAttribute("RainUntil", rainUntil)
+		for player in profiles do
+			notice(player, profile.player.DisplayName .. " started an EGG RAIN!")
+		end
+	elseif product.key == "potion" then
+		sleepUntil = math.max(sleepUntil, os.clock()) + Config.POTION_SECONDS
+		for player in profiles do
+			notice(player, profile.player.DisplayName .. " put the dragon to sleep! Grab the eggs!")
+		end
+	elseif product.key == "shield" then
+		profile.lockedUntil = math.max(profile.lockedUntil, workspace:GetServerTimeNow()) + Config.SHIELD_SECONDS
+		profile.plot:SetAttribute("LockedUntil", profile.lockedUntil)
+		notice(profile.player, "Your base is shielded!")
+	elseif product.egg then
+		giveSafeEgg(profile, product.egg)
+		announce(profile, product.egg)
+	else
+		local amount = Config.cashAmount(income(profile), product.minutes, product.least)
+		profile.cash += amount
+		refresh(profile)
+		notice(profile.player, "You got " .. Config.money(amount) .. "!")
+	end
+end
+
+-- Roblox calls this for every paid product, and repeats it until we answer
+-- PurchaseGranted. We only answer that once the purchase is safely saved, and
+-- remember each receipt so that nobody is paid twice or loses their Robux.
+MarketplaceService.ProcessReceipt = function(receipt: any): any
+	local player = Players:GetPlayerByUserId(receipt.PlayerId)
+	local profile = player and profiles[player]
+	if not profile or not profile.canSave then
+		return Enum.ProductPurchaseDecision.NotProcessedYet
+	end
+	if not table.find(profile.receipts, receipt.PurchaseId) then
+		local product
+		for _, each in Config.PRODUCTS do
+			if each.id ~= 0 and each.id == receipt.ProductId then
+				product = each
+			end
+		end
+		if not product then
+			warn("Unknown product " .. tostring(receipt.ProductId) .. ": check the ids in Config")
+			return Enum.ProductPurchaseDecision.NotProcessedYet
+		end
+		table.insert(profile.receipts, receipt.PurchaseId)
+		if #profile.receipts > 50 then
+			table.remove(profile.receipts, 1)
+		end
+		giveProduct(profile, product)
+	end
+	return if save(profile)
+		then Enum.ProductPurchaseDecision.PurchaseGranted
+		else Enum.ProductPurchaseDecision.NotProcessedYet
+end
+
+MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player: Player, passId: number, bought: boolean)
+	local profile = profiles[player]
+	for _, pass in Config.PASSES do
+		if profile and bought and pass.id ~= 0 and pass.id == passId then
+			givePerk(profile, pass.key)
+			notice(player, "Thank you! " .. pass.name .. " is yours.")
+		end
+	end
+end)
+
+local function loadPasses(profile: any)
+	for _, pass in Config.PASSES do
+		if pass.id ~= 0 then
+			task.spawn(function()
+				for _ = 1, 3 do
+					local ok, owns = pcall(function()
+						return MarketplaceService:UserOwnsGamePassAsync(profile.player.UserId, pass.id)
+					end)
+					if ok then
+						if owns and profiles[profile.player] == profile then
+							givePerk(profile, pass.key)
+						end
+						return
+					end
+					task.wait(3)
+				end
+			end)
+		end
+	end
+end
+
+local function buy(profile: any, key: any)
+	local player = profile.player
+	local free = RunService:IsStudio()
+	for _, pass in Config.PASSES do
+		if pass.key == key and not profile.perks[key] then
+			if pass.id ~= 0 then
+				MarketplaceService:PromptGamePassPurchase(player, pass.id)
+			elseif free then
+				givePerk(profile, key)
+				notice(player, "Studio test: " .. pass.name .. " is on")
+			end
+		end
+	end
+	for _, product in Config.PRODUCTS do
+		if product.key == key then
+			if product.egg and not freeSlot(profile) then
+				notice(player, "Your base is full! Sell an egg first.")
+			elseif product.id == 0 then
+				if free then
+					giveProduct(profile, product)
+				end
+			elseif profile.canSave then
+				MarketplaceService:PromptProductPurchase(player, product.id)
+			else -- never take Robux for something we could not save
+				notice(player, "The shop is resting. Please rejoin and try again.")
+			end
+		end
+	end
+end
+
+local function claimDaily(profile: any)
+	if not profile.canSave and not RunService:IsStudio() then
+		notice(profile.player, "The gift is resting. Please rejoin and try again.")
+		return
+	end
+	if os.time() < profile.lastDaily + Config.DAILY_HOURS * 3600 then
+		return
+	end
+	profile.lastDaily = os.time()
+	profile.player:SetAttribute("NextDaily", profile.lastDaily + Config.DAILY_HOURS * 3600)
+	local amount = Config.cashAmount(income(profile), Config.DAILY_MINUTES, Config.DAILY_LEAST)
+	profile.cash += amount
+	refresh(profile)
+	notice(profile.player, "Daily gift: " .. Config.money(amount) .. "! Come back tomorrow.")
+	save(profile)
+end
+
+local joining: { [Player]: boolean } = {}
+local function onPlayer(player: Player)
+	if joining[player] or profiles[player] then
+		return
+	end
+	joining[player] = true
+	local loaded, saved = false, nil
+	if storeOk then
+		loaded, saved = pcall(function()
+			return store:GetAsync("player_" .. player.UserId)
+		end)
+	end
+	joining[player] = nil
+	if player.Parent ~= Players then
+		return -- left while loading
+	end
+	local plot
+	for _, each in plots do
+		if not each:GetAttribute("Owner") then
+			plot = each
+			break
+		end
+	end
+	if not plot then
+		player:Kick("This server is full. Please try another one!")
+		return
+	end
+	plot:SetAttribute("Owner", player.DisplayName)
+
+	local folder = Instance.new("Folder")
+	folder.Name = "leaderstats"
+	local stats = {}
+	for _, name in { "Cash", "Eggs", "Wins", "Rebirths" } do
+		local value = Instance.new("IntValue")
+		value.Name = name
+		value.Parent = folder
+		stats[name] = value
+	end
+	local profile = {
+		player = player, plot = plot, stats = stats, slots = {}, carry = nil, pending = 0,
+		cash = Config.START_CASH, rebirths = 0, lockedUntil = 0,
+		perks = {}, receipts = {}, lastDaily = 0, owed = {}, nextAutoSteal = 0,
+		wins = 0, nextBattle = 0,
+		canSave = loaded, -- never save after a failed load: it would erase progress
+	}
+	profiles[player] = profile
+	player:SetAttribute("Plot", tonumber(plot.Name))
+	if type(saved) == "table" then
+		profile.cash = saved.cash or Config.START_CASH
+		profile.rebirths = saved.rebirths or 0
+		profile.receipts = saved.receipts or {}
+		profile.lastDaily = saved.lastDaily or 0
+		profile.wins = saved.wins or 0
+		for _, egg in saved.safeEggs or {} do -- first, so they always get a place
+			if not Config.BY_ID[egg.id] then
+				continue
+			elseif freeSlot(profile) then
+				addEgg(profile, egg.id, egg.level, true)
+			else
+				table.insert(profile.owed, egg.id)
+			end
+		end
+		for _, egg in saved.eggs or {} do
+			if Config.BY_ID[egg.id] and freeSlot(profile) then
+				addEgg(profile, egg.id, egg.level)
+			end
+		end
+	end
+	player:SetAttribute("NextDaily", profile.lastDaily + Config.DAILY_HOURS * 3600)
+	lock(profile)
+	refresh(profile)
+	folder.Parent = player
+	loadPasses(profile)
+
+	player.CharacterAdded:Connect(function(character)
+		onCharacter(profile, character)
+	end)
+	if player.Character then
+		task.spawn(onCharacter, profile, player.Character)
+	end
+	notice(player, if loaded then "Buy eggs from the conveyor!" else "Saving is off right now. Have fun!")
+end
+
+local function onLeave(player: Player)
+	local profile = profiles[player]
+	if not profile then
+		return
+	end
+	stopCarrying(profile)
+	for _, slot in profile.slots do
+		if slot.thief and profiles[slot.thief] then
+			notice(slot.thief, "The owner left, so the egg is gone.")
+			stopCarrying(profiles[slot.thief])
+		end
+		slot.part:Destroy()
+	end
+	profiles[player] = nil
+	challenges[player] = nil
+	profile.plot:SetAttribute("Owner", nil)
+	profile.plot:SetAttribute("LockedUntil", nil)
+	profile.plot:SetAttribute("Pending", nil)
+	save(profile)
+end
+
+local function rebirth(profile: any)
+	local player = profile.player
+	local cost = rebirthCost(profile)
+	if profile.cash < cost then
+		notice(player, "Rebirth costs " .. Config.money(cost))
+		return
+	end
+	for index = 1, SLOTS do
+		if profile.slots[index] and not profile.slots[index].safe then
+			removeEgg(profile, index)
+		end
+	end
+	profile.rebirths += 1
+	profile.cash = Config.START_CASH
+	profile.pending = 0
+	refresh(profile)
+	notice(player, "Rebirth! You now earn more from every egg.")
+end
+
+---------------------------------------------------------- Merging, battles
+local function merge(profile: any)
+	local best, bestValue = nil, -1
+	for a = 1, SLOTS do
+		for b = a + 1, SLOTS do
+			local one, two = profile.slots[a], profile.slots[b]
+			if one and two and one.id == two.id and one.level == two.level and one.level < Config.MAX_LEVEL
+				and not one.thief and not two.thief then
+				-- Best eggs first, and keep Robux eggs together when possible.
+				local value = Config.earns(one.id, one.level) * 2 + (if one.safe == two.safe then 1 else 0)
+				if value > bestValue then
+					best, bestValue = { a, b }, value
+				end
+			end
+		end
+	end
+	if not best then
+		notice(profile.player, "Get 2 of the same egg and level to merge!")
+		return
+	end
+	local one, two = profile.slots[best[1]], profile.slots[best[2]]
+	removeEgg(profile, best[1])
+	removeEgg(profile, best[2])
+	addEgg(profile, one.id, one.level + 1, one.safe or two.safe)
+	notice(profile.player, "Merged! You made a " .. Config.title(one.id, one.level + 1) .. "!")
+end
+
+local function champion(profile: any): Slot?
+	local best
+	for _, slot in profile.slots do
+		if not best or Config.earns(slot.id, slot.level) > Config.earns(best.id, best.level) then
+			best = slot
+		end
+	end
+	return best
+end
+
+local function canBattle(profile: any, tell: Player): boolean
+	local wait = math.ceil(profile.nextBattle - os.clock())
+	if wait > 0 then
+		notice(tell, profile.player.DisplayName .. "'s egg is resting for " .. wait .. "s")
+	elseif not champion(profile) then
+		notice(tell, profile.player.DisplayName .. " needs an egg to battle!")
+	else
+		return true
+	end
+	return false
+end
+
+-- rival is another player's profile, or nil for a wild egg.
+local function battle(profile: any, rival: any)
+	local mine = champion(profile) :: Slot
+	local other: any = rival and champion(rival)
+	if not rival then
+		local near = table.find(Config.EGGS, Config.BY_ID[mine.id]) + math.random(-1, 1)
+		local wild = Config.EGGS[math.clamp(near, 1, #Config.EGGS - 1)] -- never the elite
+		other = { id = wild.id, level = math.random(1, mine.level) }
+	end
+	local power, otherPower = Config.earns(mine.id, mine.level), Config.earns(other.id, other.level)
+	local won = power > otherPower or (power == otherPower and math.random(2) == 1)
+	local show = {
+		{ name = profile.player.DisplayName, id = mine.id, level = mine.level, power = power },
+		{ name = if rival then rival.player.DisplayName else "Wild egg", id = other.id, level = other.level, power = otherPower },
+	}
+	local winner = if won then profile else rival
+	for _, each in { profile, rival } do
+		each.nextBattle = os.clock() + Config.BATTLE_EVERY
+		battleEvent:FireClient(each.player, "show", show, if won then 1 else 2)
+	end
+	task.wait(Config.BATTLE_SECONDS)
+	if winner and profiles[winner.player] == winner then
+		local prize = Config.cashAmount(income(winner), Config.BATTLE_MINUTES, Config.BATTLE_LEAST)
+		winner.cash += prize
+		winner.wins += 1
+		refresh(winner)
+		notice(winner.player, "You won the battle! +" .. Config.money(prize))
+	end
+end
+
+local function challenge(profile: any, target: any)
+	if target == "wild" then
+		if canBattle(profile, profile.player) then
+			battle(profile, nil)
+		end
+		return
+	end
+	local rivalPlayer = type(target) == "number" and Players:GetPlayerByUserId(target)
+	local rival = rivalPlayer and profiles[rivalPlayer]
+	if not rival or rival == profile or not canBattle(profile, profile.player) or not canBattle(rival, profile.player) then
+		return
+	end
+	local asked = challenges[rivalPlayer]
+	if asked and os.clock() < asked.ends then
+		notice(profile.player, rivalPlayer.DisplayName .. " is busy. Try again soon!")
+		return
+	end
+	challenges[rivalPlayer] = { from = profile, ends = os.clock() + 15 }
+	battleEvent:FireClient(rivalPlayer, "ask", profile.player.DisplayName)
+	notice(profile.player, "Waiting for " .. rivalPlayer.DisplayName .. "...")
+end
+
+local function answer(profile: any, yes: any)
+	local asked = challenges[profile.player]
+	challenges[profile.player] = nil
+	if not asked or os.clock() > asked.ends or profiles[asked.from.player] ~= asked.from then
+		return
+	elseif yes ~= true then
+		notice(asked.from.player, profile.player.DisplayName .. " said no thanks.")
+	elseif canBattle(profile, profile.player) and canBattle(asked.from, profile.player) then
+		battle(asked.from, profile)
+	end
+end
+
+actionEvent.OnServerEvent:Connect(function(player, action, key)
+	local profile = profiles[player]
+	if not profile then
+		return
+	elseif action == "rebirth" then
+		rebirth(profile)
+	elseif action == "daily" then
+		claimDaily(profile)
+	elseif action == "buy" then
+		buy(profile, key)
+	elseif action == "merge" then
+		merge(profile)
+	elseif action == "battle" then
+		challenge(profile, key)
+	elseif action == "answer" then
+		answer(profile, key)
+	end
+end)
+
+---------------------------------------------------------------- Main loops
+local function near(root: any, part: any, distance: number): boolean
+	local offset = root.Position - part.Position
+	return Vector3.new(offset.X, 0, offset.Z).Magnitude < distance and math.abs(offset.Y) < 10
+end
+
+task.spawn(function() -- stepping on pads, and bringing eggs home
+	while task.wait(0.15) do
+		for _, nest in nests do
+			if nest.refillAt and os.clock() > nest.refillAt then
+				fillNest(nest)
+			end
+		end
+		for player, profile in profiles do
+			if #profile.owed > 0 and freeSlot(profile) then
+				addEgg(profile, table.remove(profile.owed, 1), 1, true)
+			end
+			local root = rootOf(player)
+			if root then
+				local plot = profile.plot
+				if profile.pending >= 1 and near(root, plot.CollectPad, 4.5) then
+					profile.cash += profile.pending
+					profile.pending = 0
+					refresh(profile)
+				end
+				local unlockedFor = workspace:GetServerTimeNow() - profile.lockedUntil
+				if unlockedFor > Config.LOCK_COOLDOWN and near(root, plot.LockButton, 4) then
+					lock(profile)
+					notice(player, "Base locked!")
+				end
+				if profile.carry then
+					local offset = root.Position - plot.Floor.Position
+					local size = plot.Floor.Size
+					if math.abs(offset.X) < size.X / 2 and math.abs(offset.Z) < size.Z / 2 then
+						deliver(profile)
+					end
+				end
+			end
+		end
+	end
+end)
+
+task.spawn(function() -- eggs earn money
+	while task.wait(1) do
+		for _, profile in profiles do
+			profile.pending += income(profile)
+			if profile.perks.collect then
+				profile.cash += profile.pending
+				profile.pending = 0
+				refresh(profile)
+			end
+			profile.plot:SetAttribute("Pending", profile.pending)
+		end
+	end
+end)
+
+task.spawn(function()
+	while task.wait(120) do
+		for _, player in Players:GetPlayers() do
+			if profiles[player] then
+				save(profiles[player])
+			end
+		end
+	end
+end)
+
+Players.PlayerAdded:Connect(onPlayer)
+Players.PlayerRemoving:Connect(onLeave)
+for _, player in Players:GetPlayers() do
+	task.spawn(onPlayer, player)
+end
+
+game:BindToClose(function()
+	local waiting = 0
+	for _, profile in profiles do
+		waiting += 1
+		task.spawn(function()
+			save(profile)
+			waiting -= 1
+		end)
+	end
+	local deadline = os.clock() + 20
+	while waiting > 0 and os.clock() < deadline do
+		task.wait()
+	end
+end)
