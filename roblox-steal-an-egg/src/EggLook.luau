@@ -144,6 +144,20 @@ local STYLES: { [string]: (any, any) -> () } = {
 	scales = function(egg, info)
 		scales(egg, info.color, info.color:Lerp(BLACK, 0.4))
 	end,
+	christmas = function(egg, _) -- red and green with white snow on top and golden lights
+		local green, gold = Color3.fromRGB(30, 150, 65), Color3.fromRGB(255, 215, 70)
+		rings({ { -42, 6 }, { -10, 8 } }, function(place, number)
+			add(egg, Vector3.new(0.45, 1.2, 0.25), place * CFrame.Angles(0, 0, math.rad(35)), if number % 2 == 0 then WHITE else green, nil, true)
+		end)
+		rings({ { 18, 8 } }, function(place)
+			add(egg, Vector3.new(0.4, 0.4, 0.4), place, gold, Enum.Material.Neon, true)
+		end)
+		rings({ { 42, 7 }, { 68, 4 } }, function(place)
+			add(egg, Vector3.new(1.2, 1, 0.4), place, WHITE, nil, true)
+		end)
+		add(egg, Vector3.new(0.8, 0.8, 0.8), CFrame.new(0, 2.2, 0), gold, Enum.Material.Neon, true)
+		sparkle(egg, WHITE, 8)
+	end,
 	goldscales = function(egg, info)
 		scales(egg, info.color, info.color:Lerp(Color3.fromRGB(200, 90, 0), 0.5), Enum.Material.Metal)
 		horns(egg, Color3.fromRGB(255, 240, 150), 3)

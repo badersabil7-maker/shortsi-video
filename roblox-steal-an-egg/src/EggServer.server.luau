@@ -274,7 +274,7 @@ end
 -- Tells a player how rare their new egg is. Everyone hears about an elite one.
 local function announce(profile: any, id: string)
 	local info = Config.BY_ID[id]
-	notice(profile.player, string.upper(info.rarity) .. "! " .. info.name .. " (" .. Config.odds(id) .. " eggs)")
+	notice(profile.player, string.upper(info.rarity) .. "! " .. info.name .. " (" .. Config.odds(id) .. (if info.christmas then ")" else " eggs)"))
 	if info.oneIn then
 		for player in profiles do
 			if player ~= profile.player then
@@ -1179,6 +1179,250 @@ actionEvent.OnServerEvent:Connect(function(player, action, key)
 	end
 end)
 
+------------------------------------------- Events, mystery gifts and eggs
+local surprises = Instance.new("Folder")
+surprises.Name = "Surprises"
+surprises.Parent = map
+local goldUntil = 0
+local function isChristmas(): boolean
+	return os.time() < Config.CHRISTMAS_ENDS
+end
+
+local function hatch(profile: any, id: string)
+	if freeSlot(profile) then
+		local slot, index = addEgg(profile, id, 1)
+		announce(profile, id)
+		task.spawn(autoSteal, profile, slot, index)
+	else
+		profile.cash += Config.sells(id, 1)
+		refresh(profile)
+		notice(profile.player, "Base full! Your " .. Config.BY_ID[id].name .. " was sold for " .. Config.money(Config.sells(id, 1)))
+	end
+end
+
+local function openMysteryEgg(profile: any)
+	hatch(profile, pickEgg(Config.FIRST_RARE))
+end
+
+local function openGift(profile: any, christmas: boolean)
+	if christmas and math.random() * 100 < Config.CHRISTMAS_EGG_CHANCE then
+		hatch(profile, "xmas")
+		return
+	end
+	local roll, prize = math.random() * 100, Config.GIFTS[1]
+	for _, each in Config.GIFTS do
+		roll -= each.chance
+		if roll <= 0 then
+			prize = each
+			break
+		end
+	end
+	if prize.egg then
+		notice(profile.player, "Mystery Gift: a Mystery Egg!")
+		openMysteryEgg(profile)
+	elseif prize.shield then
+		profile.lockedUntil = math.max(profile.lockedUntil, workspace:GetServerTimeNow()) + prize.shield
+		profile.plot:SetAttribute("LockedUntil", profile.lockedUntil)
+		notice(profile.player, "Mystery Gift: your base is locked " .. prize.shield .. "s longer!")
+	else
+		local amount = Config.cashAmount(income(profile), prize.minutes, prize.least)
+		profile.cash += amount
+		refresh(profile)
+		notice(profile.player, "Mystery Gift: " .. Config.money(amount) .. "!")
+	end
+end
+
+local function giftBox(christmas: boolean): any
+	local gift = Instance.new("Part")
+	gift.Size = Vector3.new(3.4, 3, 3.4)
+	gift.Color = if not christmas then Color3.fromHSV(math.random(), 0.75, 1)
+		elseif math.random(2) == 1 then Color3.fromRGB(215, 35, 50) else Color3.fromRGB(30, 150, 65)
+	gift.Material = Enum.Material.SmoothPlastic
+	local plain = Enum.Material.SmoothPlastic
+	attach(gift, gift, Vector3.new(3.8, 0.8, 3.8), CFrame.new(0, 1.6, 0), gift.Color, plain)
+	attach(gift, gift, Vector3.new(0.7, 3.9, 3.9), CFrame.new(0, 0.1, 0), Color3.new(1, 1, 1), plain)
+	attach(gift, gift, Vector3.new(3.9, 3.9, 0.7), CFrame.new(0, 0.1, 0), Color3.new(1, 1, 1), plain)
+	for _, side in { -1, 1 } do -- the bow
+		attach(gift, gift, Vector3.new(1.8, 1, 0.8), CFrame.new(side * 0.8, 2.5, 0) * CFrame.Angles(0, 0, math.rad(side * 25)), GOLD, plain, true)
+	end
+	return gift
+end
+
+-- Drops a gift or a mystery egg from the sky. The first player to open it wins.
+local function dropSurprise(isEgg: boolean, christmas: boolean)
+	local thing = if isEgg then EggLook.make(Config.MYSTERY_EGG, 1.2) else giftBox(christmas)
+	thing.Name = if isEgg then "Mystery Egg" elseif christmas then "Christmas Present" else "Mystery Gift"
+	thing.Anchored = true
+	thing.CanCollide = false
+	local board = Instance.new("BillboardGui")
+	board.Size = UDim2.fromScale(8, 2)
+	board.StudsOffset = Vector3.new(0, 4.5, 0)
+	board.MaxDistance = 160
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 1
+	label.Text = "? " .. thing.Name .. " ?"
+	label.TextColor3 = if isEgg then Color3.fromRGB(215, 150, 255) else Color3.fromRGB(255, 225, 60)
+	label.Font = Enum.Font.FredokaOne
+	label.TextScaled = true
+	local outline = Instance.new("UIStroke")
+	outline.Thickness = 2
+	outline.Parent = label
+	label.Parent = board
+	board.Parent = thing
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = "Prompt"
+	prompt.ObjectText = thing.Name
+	prompt.ActionText = "Open (free)"
+	prompt.HoldDuration = 0.3
+	prompt.MaxActivationDistance = 10
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = thing
+
+	-- On the grass between the conveyors and the bases, near the bases in use.
+	local count = 0
+	for _ in profiles do
+		count += 1
+	end
+	local reach = math.min(150 + count * 10, 380)
+	local x = math.random(24, 36) * (if math.random(2) == 1 then 1 else -1)
+	local z = math.random(70, reach) * (if math.random(2) == 1 then 1 else -1)
+	local ground = CFrame.new(x, if isEgg then 2.6 else 1.6, z)
+	EggLook.place(thing, ground + Vector3.new(0, 70, 0))
+	local opened = false
+	prompt.Triggered:Connect(function(player: Player)
+		local profile = profiles[player]
+		if opened or not profile then
+			return
+		end
+		opened = true
+		thing:Destroy()
+		if isEgg then
+			openMysteryEgg(profile)
+		else
+			openGift(profile, christmas)
+		end
+	end)
+	thing.Parent = surprises
+	TweenService:Create(thing, TweenInfo.new(1.6, Enum.EasingStyle.Bounce, Enum.EasingDirection.Out), { CFrame = ground }):Play()
+	task.delay(Config.SURPRISE_SECONDS, function()
+		if not opened then
+			opened = true
+			thing:Destroy()
+		end
+	end)
+end
+
+local function startEvent(event: any)
+	local seconds = event.seconds or Config.EVENT_SECONDS
+	local ends = workspace:GetServerTimeNow() + seconds
+	map:SetAttribute("EventName", event.name)
+	map:SetAttribute("EventEnds", ends)
+	for player in profiles do
+		notice(player, event.name .. "! " .. event.text)
+	end
+	if event.key == "gold" then
+		goldUntil = ends
+		map:SetAttribute("GoldUntil", ends)
+	elseif event.key == "rain" then
+		rainUntil = math.max(rainUntil, ends) -- never shortens a rain somebody bought
+		map:SetAttribute("RainUntil", rainUntil)
+	elseif event.key == "nap" then
+		sleepUntil = math.max(sleepUntil, os.clock() + seconds)
+	else
+		local count = 0
+		for _ in profiles do
+			count += 1
+		end
+		local drops = math.clamp(4 + count, 5, 20) * (if event.key == "christmas" then 2 else 1)
+		for _ = 1, drops do
+			dropSurprise(event.key == "mystery", event.key == "christmas")
+			task.wait(seconds * 0.7 / drops)
+		end
+	end
+end
+
+task.spawn(function()
+	local last: any, wait = nil, if isChristmas() then Config.CHRISTMAS_FIRST else Config.EVENT_FIRST
+	while true do
+		map:SetAttribute("NextEvent", workspace:GetServerTimeNow() + wait)
+		task.wait(wait)
+		local event: any = Config.CHRISTMAS
+		if not isChristmas() or last == event then
+			repeat
+				event = Config.EVENTS[math.random(#Config.EVENTS)]
+			until event ~= last or #Config.EVENTS == 1
+		end
+		last, wait = event, Config.EVENT_EVERY
+		task.spawn(startEvent, event)
+	end
+end)
+
+task.spawn(function()
+	while true do
+		task.wait(Config.GIFT_EVERY)
+		if next(profiles) then
+			dropSurprise(false, isChristmas())
+		end
+	end
+end)
+
+-- Christmas trees beside the dragon. EggClient makes the snow.
+local function christmasTree(parent: any, x: number, z: number)
+	local function block(size: Vector3, y: number, turn: number, color: Color3, material: any)
+		local part = Instance.new("Part")
+		part.Anchored = true
+		part.CanCollide = false
+		part.Size = size
+		part.CFrame = CFrame.new(x, y, z) * CFrame.Angles(0, math.rad(turn), 0)
+		part.Color = color
+		part.Material = material
+		part.Parent = parent
+	end
+	block(Vector3.new(2.5, 5, 2.5), 2.5, 0, Color3.fromRGB(120, 75, 45), Enum.Material.Wood)
+	for layer = 0, 5 do
+		local wide = 12 - layer * 1.9
+		local y = 5.5 + layer * 2.6
+		for turn = 0, 45, 45 do
+			block(Vector3.new(wide, 2.6, wide), y, turn, Color3.fromRGB(25, 130, 60), Enum.Material.SmoothPlastic)
+			block(Vector3.new(wide * 0.8, 0.4, wide * 0.8), y + 1.4, turn, Color3.new(1, 1, 1), Enum.Material.SmoothPlastic)
+		end
+		for step = 1, 6 do -- lights
+			local angle = math.rad(step * 60 + layer * 30)
+			local light = Instance.new("Part")
+			light.Shape = Enum.PartType.Ball
+			light.Anchored = true
+			light.CanCollide = false
+			light.Size = Vector3.new(1, 1, 1)
+			light.Position = Vector3.new(x + math.cos(angle) * wide * 0.56, y - 0.6, z + math.sin(angle) * wide * 0.56)
+			light.Color = Color3.fromHSV((step + layer) % 6 / 6, 0.8, 1)
+			light.Material = Enum.Material.Neon
+			light.Parent = parent
+		end
+	end
+	for turn = 0, 45, 45 do -- the star
+		block(Vector3.new(2.4, 2.4, 2.4), 22, turn, Color3.fromRGB(255, 215, 70), Enum.Material.Neon)
+	end
+end
+
+if isChristmas() then
+	map:SetAttribute("Christmas", true)
+	local trees = Instance.new("Folder")
+	trees.Name = "ChristmasTrees"
+	for _, side in { -1, 1 } do
+		christmasTree(trees, 30, side * 58)
+		christmasTree(trees, -30, side * 58)
+	end
+	trees.Parent = map
+	task.spawn(function()
+		while isChristmas() do
+			task.wait(60)
+		end
+		map:SetAttribute("Christmas", nil)
+		trees:Destroy()
+	end)
+end
+
 ---------------------------------------------------------------- Main loops
 local function near(root: any, part: any, distance: number): boolean
 	local offset = root.Position - part.Position
@@ -1224,7 +1468,7 @@ end)
 task.spawn(function() -- eggs earn money
 	while task.wait(1) do
 		for _, profile in profiles do
-			profile.pending += income(profile)
+			profile.pending += income(profile) * (if workspace:GetServerTimeNow() < goldUntil then 2 else 1)
 			if profile.perks.collect then
 				profile.cash += profile.pending
 				profile.pending = 0

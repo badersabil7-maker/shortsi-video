@@ -422,7 +422,7 @@ battleEvent.OnClientEvent:Connect(function(kind: string, detail: any, winner: an
 end)
 
 local rainBanner = box("TextLabel", UDim2.fromOffset(300, 40), UDim2.new(0.5, 0, 0, 22), Vector2.new(0.5, 0), Color3.fromRGB(125, 60, 220))
-rainBanner.Visible = false
+rainBanner.Visible = false -- also shows events, and the time until the next one
 
 knockEvent.OnClientEvent:Connect(function(direction: Vector3)
 	local character = player.Character
@@ -525,6 +525,31 @@ local function bend(name: string, x: number, y: number, z: number, lift: number?
 		joint.motor.C0 = joint.rest * CFrame.new(0, lift or 0, 0) * CFrame.Angles(math.rad(x), math.rad(y), math.rad(z))
 	end
 end
+-- Snow falls around the camera while it is Christmas.
+local cloud = Instance.new("Part")
+cloud.Size = Vector3.new(90, 1, 90)
+cloud.Transparency = 1
+cloud.Anchored = true
+cloud.CanCollide = false
+cloud.CanTouch = false
+cloud.CanQuery = false
+cloud.Parent = workspace
+local snow = Instance.new("ParticleEmitter")
+snow.EmissionDirection = Enum.NormalId.Bottom
+snow.Rate = 110
+snow.Lifetime = NumberRange.new(5)
+snow.Speed = NumberRange.new(8, 12)
+snow.SpreadAngle = Vector2.new(12, 12)
+snow.Size = NumberSequence.new(0.45)
+snow.Color = ColorSequence.new(Color3.new(1, 1, 1))
+snow.LightEmission = 0.5
+snow.Enabled = false
+snow.Parent = cloud
+RunService.RenderStepped:Connect(function()
+	snow.Enabled = map:GetAttribute("Christmas") == true
+	cloud.CFrame = CFrame.new(workspace.CurrentCamera.CFrame.Position + Vector3.new(0, 28, 0))
+end)
+
 local up, walk = 0, 0 -- 0 asleep to 1 awake, 0 still to 1 walking
 local lastSpot = map.Dragon.Body.Position
 RunService.RenderStepped:Connect(function(dt)
@@ -563,7 +588,8 @@ RunService.RenderStepped:Connect(function(dt)
 end)
 
 while true do
-	cash.Text = Config.money(player:GetAttribute("Cash") or 0) .. "  +" .. Config.money(player:GetAttribute("Income") or 0) .. "/s"
+	local gold = (map:GetAttribute("GoldUntil") or 0) > workspace:GetServerTimeNow()
+	cash.Text = Config.money(player:GetAttribute("Cash") or 0) .. "  +" .. Config.money((player:GetAttribute("Income") or 0) * (if gold then 2 else 1)) .. "/s"
 	rebirthText.Text = Config.money(player:GetAttribute("RebirthCost") or 0)
 	local now = workspace:GetServerTimeNow()
 	for _, plot in map.Plots:GetChildren() do
@@ -590,8 +616,17 @@ while true do
 	end
 	updateShop()
 	local rain = (map:GetAttribute("RainUntil") or 0) - now
-	rainBanner.Visible = rain > 0
-	rainBanner.Text = "EGG RAIN " .. math.ceil(math.max(rain, 0)) .. "s"
+	local event = (map:GetAttribute("EventEnds") or 0) - now
+	local nextEvent = math.ceil(math.max((map:GetAttribute("NextEvent") or 0) - now, 0))
+	rainBanner.Visible = event > 0 or rain > 0 or nextEvent > 0
+	rainBanner.BackgroundColor3 = if event > 0 or rain > 0 then (if map:GetAttribute("Christmas") then Color3.fromRGB(200, 35, 50) else Color3.fromRGB(125, 60, 220)) else Color3.fromRGB(35, 80, 185)
+	if event > 0 then
+		rainBanner.Text = map:GetAttribute("EventName") .. " " .. math.ceil(event) .. "s"
+	elseif rain > 0 then
+		rainBanner.Text = "EGG RAIN " .. math.ceil(rain) .. "s"
+	else
+		rainBanner.Text = string.format("Next event in %d:%02d", nextEvent // 60, nextEvent % 60)
+	end
 	local awake = map.Dragon:GetAttribute("Awake")
 	dragonSign.Text = if awake then "AWAKE! RUN!" else "Zzz..."
 	dragonSign.TextColor3 = if awake then Color3.fromRGB(255, 80, 60) else Color3.fromRGB(150, 220, 255)

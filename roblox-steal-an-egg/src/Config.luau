@@ -59,6 +59,35 @@ Config.BATTLE_MINUTES = 1 -- the prize is this many minutes of income
 Config.BATTLE_LEAST = 200
 Config.BATTLE_SECONDS = 7 -- how long the battle screen shows
 
+-- EVENTS: one starts by itself every few minutes, never the same one twice in a row.
+Config.EVENT_FIRST = 120 -- seconds until a new server's first event
+Config.EVENT_EVERY = 300 -- seconds from one event to the next
+Config.EVENT_SECONDS = 60
+Config.EVENTS = {
+	{ key = "gold", name = "GOLD RUSH", text = "Every egg earns 2x cash!" },
+	{ key = "rain", name = "EGG RAIN", text = "Only Rare or better eggs!" },
+	{ key = "nap", name = "DRAGON NAP", text = "The dragon sleeps. Take its eggs!" },
+	{ key = "mystery", name = "MYSTERY EGG DROP", text = "Free Mystery Eggs are falling! Find them!" },
+	{ key = "gifts", name = "GIFT PARTY", text = "Mystery Gifts are everywhere! Open them!" },
+}
+-- CHRISTMAS: until this time it snows, there are Christmas trees, and every second
+-- event (and the first one in every server) is this one. It turns itself off.
+Config.CHRISTMAS_ENDS = 1799020800 -- January 4, 2027, 00:00 UTC
+Config.CHRISTMAS_FIRST = 20 -- seconds until a new server's first Christmas event
+Config.CHRISTMAS_EGG_CHANCE = 10 -- out of 100 Christmas presents
+Config.CHRISTMAS = { key = "christmas", name = "CHRISTMAS PARTY", text = "Open presents to find the Christmas Egg!", seconds = 120 }
+-- MYSTERY GIFTS AND EGGS lie on the map and are always free. Do not sell them for
+-- Robux or cash: Roblox has extra rules for random items that people pay for.
+Config.GIFT_EVERY = 45 -- seconds between gifts outside of events
+Config.SURPRISE_SECONDS = 90 -- unopened ones disappear after this long
+Config.GIFTS = { -- chance: out of 100
+	{ chance = 50, minutes = 3, least = 300 },
+	{ chance = 25, minutes = 10, least = 1500 },
+	{ chance = 15, shield = 60 },
+	{ chance = 10, egg = true }, -- a Mystery Egg
+}
+Config.MYSTERY_EGG = { id = "mystery", name = "Mystery Egg", rarity = "???", style = "stars", color = Color3.fromRGB(110, 50, 210) }
+
 Config.PET_BONUS = 1.25
 Config.JUMP_HEIGHT = 14.4
 Config.POTION_SECONDS = 60
@@ -90,6 +119,7 @@ Config.EGGS = {
 	{ id = "crystal", name = "Crystal Egg", rarity = "Epic", price = 8000, income = 150, chance = 4, style = "crystals", color = Color3.fromRGB(120, 240, 240) },
 	{ id = "diamond", name = "Diamond Egg", rarity = "Epic", price = 20000, income = 330, chance = 2, style = "diamond", color = Color3.fromRGB(150, 215, 255) },
 	{ id = "galaxy", name = "Galaxy Egg", rarity = "Legendary", price = 40000, income = 600, chance = 1.2, style = "stars", color = Color3.fromRGB(150, 80, 250) },
+	{ id = "xmas", name = "Christmas Egg", rarity = "Legendary", price = 60000, income = 900, chance = 0, christmas = true, style = "christmas", color = Color3.fromRGB(215, 35, 50) },
 	{ id = "scale", name = "Dragon Scale Egg", rarity = "Legendary", price = 90000, income = 1250, chance = 0.6, style = "scales", color = Color3.fromRGB(45, 170, 80) },
 	{ id = "dragon", name = "Golden Dragon Egg", rarity = "Mythic", price = 250000, income = 3000, chance = 0.2, style = "goldscales", color = Color3.fromRGB(255, 200, 40) },
 	{ id = "elite", name = "Mythic Elite Dragon Egg", rarity = "MYTHIC ELITE", price = 5000000, income = 200000, chance = 0, oneIn = 100000, style = "elite", color = Color3.fromRGB(255, 50, 100) },
@@ -122,6 +152,9 @@ end
 -- "1 in 640": how often an egg comes out of a conveyor.
 function Config.odds(id: string): string
 	local egg, total = Config.BY_ID[id], 0
+	if egg.christmas then
+		return "only from Christmas presents"
+	end
 	for _, each in Config.EGGS do
 		total += each.chance
 	end

@@ -45,4 +45,8 @@ In Studio every shop item is free, so you can test it. To sell them for real:
 Eggs bought with Robux can't be stolen or lost in a battle, and are kept after a rebirth.
 In a battle between players the stronger egg wins and the winner takes the loser's egg.
 
+Every 5 minutes an event starts by itself: Gold Rush, Egg Rain, Dragon Nap, Mystery Egg Drop or Gift Party.
+Until January 4, 2027 it is Christmas: snow, trees, and presents that can hold the Christmas Egg.
+Mystery Gifts and Mystery Eggs are free to find on the map. Keep them free: Roblox has extra rules for random items people pay for.
+
 `src/` and `build.py` regenerate the file (`python3 build.py`); this overwrites edits made in Studio.
