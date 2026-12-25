@@ -30,10 +30,10 @@ In Studio every shop item is free, so you can test it. To sell them for real:
 | Baby Dragon | Pass | 299 |
 | VIP | Pass | 349 |
 | 2x Cash | Pass | 399 |
-| Dragon Friend | Pass | 499 |
 | AUTO STEALER | Pass | 10,000 |
 | Bag of Cash | Developer Product | 50 |
 | Sleeping Potion | Developer Product | 50 |
+| Dragon Friend | Developer Product | 99 |
 | Base Shield | Developer Product | 75 |
 | Egg Rain | Developer Product | 99 |
 | Vault of Cash | Developer Product | 149 |

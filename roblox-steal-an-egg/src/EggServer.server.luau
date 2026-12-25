@@ -734,6 +734,9 @@ local function giveProduct(profile: any, product: any)
 		for player in profiles do
 			notice(player, profile.player.DisplayName .. " put the dragon to sleep! Grab the eggs!")
 		end
+	elseif product.key == "friend" then
+		givePerk(profile, "friend") -- not saved, so it ends when the player leaves
+		notice(profile.player, "The dragon is your friend until you leave the game!")
 	elseif product.key == "shield" then
 		profile.lockedUntil = math.max(profile.lockedUntil, workspace:GetServerTimeNow()) + Config.SHIELD_SECONDS
 		profile.plot:SetAttribute("LockedUntil", profile.lockedUntil)
@@ -828,6 +831,8 @@ local function buy(profile: any, key: any)
 		if product.key == key then
 			if product.egg and not freeSlot(profile) then
 				notice(player, "Your base is full! Sell an egg first.")
+			elseif profile.perks[key] then -- never sell it twice in one visit
+				notice(player, "You already have " .. product.name .. "!")
 			elseif product.id == 0 then
 				if free then
 					giveProduct(profile, product)

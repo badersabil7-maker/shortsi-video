@@ -34,12 +34,12 @@ Config.PASSES = { -- bought once, kept forever
 	{ key = "pet", id = 2133514418, price = 299, name = "Baby Dragon", text = "A pet that flies with you. +25% cash" },
 	{ key = "vip", id = 2133212697, price = 349, name = "VIP", text = "Gold VIP tag, golden bat and +10% cash" },
 	{ key = "double", id = 2132937178, price = 399, name = "2x Cash", text = "Every egg earns double, forever" },
-	{ key = "friend", id = 0, price = 499, name = "Dragon Friend", text = "The dragon never attacks you" },
 	{ key = "autosteal", id = 2133320890, price = 10000, name = "AUTO STEALER", text = "Grabs a rare egg when someone picks one, once a minute. Locked bases are safe" },
 }
 Config.PRODUCTS = { -- can be bought again and again
 	{ key = "cash", id = 3751596230, price = 50, name = "Bag of Cash", text = "15 minutes of income", minutes = 15, least = 1000 },
 	{ key = "potion", id = 3751596299, price = 50, name = "Sleeping Potion", text = "The dragon sleeps for 60 seconds" },
+	{ key = "friend", id = 0, price = 99, name = "Dragon Friend", text = "The dragon won't attack you until you leave the game" },
 	{ key = "shield", id = 3751596371, price = 75, name = "Base Shield", text = "Lock your base for 3 minutes, right now" },
 	{ key = "rain", id = 3751596425, price = 99, name = "Egg Rain", text = "60 seconds of only Rare or better eggs, for everyone" },
 	{ key = "bigcash", id = 3751596495, price = 149, name = "Vault of Cash", text = "2 hours of income", minutes = 120, least = 10000 },
