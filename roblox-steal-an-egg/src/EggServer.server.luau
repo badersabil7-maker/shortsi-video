@@ -2,6 +2,7 @@
 local DataStoreService = game:GetService("DataStoreService")
 local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
+local PolicyService = game:GetService("PolicyService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
@@ -76,24 +77,40 @@ local function makeEgg(id: string, level: number, caption: string, action: strin
 	return egg
 end
 
-local function pickEgg(firstIndex: number): string
-	for _, egg in Config.EGGS do
-		if egg.oneIn and math.random(egg.oneIn) == 1 then
-			return egg.id
+-- The best lucky pet in the server helps everyone.
+local function serverLuck(): number
+	local luck = 1
+	for _, profile in profiles do
+		for _, pet in Config.LUCK_PETS do
+			if profile.perks[pet.key] then
+				luck = math.max(luck, pet.luck)
+			end
 		end
 	end
-	local total = 0
-	for index = firstIndex, #Config.EGGS do
-		total += Config.EGGS[index].chance
-	end
-	local roll = math.random() * total
-	for index = firstIndex, #Config.EGGS do
-		roll -= Config.EGGS[index].chance
-		if roll <= 0 then
-			return Config.EGGS[index].id
+	return luck
+end
+
+local function pickEgg(firstIndex: number): string
+	local chances = Config.chances(firstIndex, serverLuck())
+	local roll = math.random()
+	for index = #Config.EGGS, firstIndex, -1 do
+		local id = Config.EGGS[index].id
+		roll -= chances[id]
+		if roll < 0 then
+			return id
 		end
 	end
 	return Config.EGGS[firstIndex].id
+end
+
+local function cashPet(profile: any): any
+	local best
+	for _, pet in Config.CASH_PETS do
+		if profile.pets[pet.key] and (not best or pet.multiplier > best.multiplier) then
+			best = pet
+		end
+	end
+	return best
 end
 
 ------------------------------------------------------------- Player numbers
@@ -112,6 +129,10 @@ local function income(profile: any): number
 	end
 	if profile.perks.pet then
 		total *= Config.PET_BONUS
+	end
+	local pet = cashPet(profile)
+	if pet then
+		total *= pet.multiplier
 	end
 	return total
 end
@@ -274,11 +295,11 @@ end
 -- Tells a player how rare their new egg is. Everyone hears about an elite one.
 local function announce(profile: any, id: string)
 	local info = Config.BY_ID[id]
-	notice(profile.player, string.upper(info.rarity) .. "! " .. info.name .. " (" .. Config.odds(id) .. (if info.event then ")" else " eggs)"))
+	notice(profile.player, string.upper(info.rarity) .. "! " .. info.name .. " (" .. Config.odds(id, serverLuck()) .. (if info.event then ")" else " eggs)"))
 	if info.oneIn or info.event then
 		for player in profiles do
 			if player ~= profile.player then
-				notice(player, profile.player.DisplayName .. " got a " .. info.name .. "! (" .. Config.odds(id) .. ")")
+				notice(player, profile.player.DisplayName .. " got a " .. info.name .. "! (" .. Config.odds(id, serverLuck()) .. ")")
 			end
 		end
 	end
@@ -544,6 +565,7 @@ local function save(profile: any): boolean
 			safeEggs = safeEggs,
 			receipts = profile.receipts,
 			lastDaily = profile.lastDaily,
+			pets = profile.pets,
 		})
 	end)
 	if not ok then
@@ -607,6 +629,126 @@ local function attach(folder: any, body: any, size: Vector3, offset: CFrame, col
 	weld.Parent = piece
 	piece.Parent = folder
 	return piece
+end
+
+-- Pets, built from small parts around a point. They look towards -Z like players do.
+local function buildPet(folder: any, root: any, key: string, at: CFrame, size: number)
+	local rgb, plain, neon = Color3.fromRGB, Enum.Material.SmoothPlastic, Enum.Material.Neon
+	local white, black = Color3.new(1, 1, 1), rgb(25, 20, 30)
+	local function add(wide: number, high: number, long: number, x: number, y: number, z: number, color: Color3, material: any?, block: boolean?, turnX: number?, turnZ: number?): any
+		return attach(folder, root, Vector3.new(wide, high, long) * size,
+			at * CFrame.new(x * size, y * size, z * size) * CFrame.Angles(math.rad(turnX or 0), 0, math.rad(turnZ or 0)), color, material or plain, not block)
+	end
+	-- Everything that has a left and a right side.
+	local function both(wide: number, high: number, long: number, x: number, y: number, z: number, color: Color3, material: any?, block: boolean?, turnX: number?, turnZ: number?)
+		for _, side in { -1, 1 } do
+			add(wide, high, long, x * side, y, z, color, material, block, turnX, (turnZ or 0) * side)
+		end
+	end
+	local function eyes(x: number, y: number, z: number)
+		both(0.3, 0.38, 0.16, x, y, z, black)
+		both(0.12, 0.14, 0.1, x - 0.04, y + 0.08, z - 0.06, white, neon)
+	end
+	local function feet(x: number, front: number, back: number, high: number, color: Color3)
+		both(0.42, high, 0.42, x, high / 2, front, color)
+		both(0.42, high, 0.42, x, high / 2, back, color)
+	end
+	if key == "chick" then
+		local yellow, orange = rgb(255, 220, 60), rgb(255, 145, 40)
+		add(1.5, 1.4, 1.5, 0, 0.95, 0.1, yellow)
+		add(1.15, 1.1, 1.1, 0, 1.9, -0.25, yellow)
+		add(0.4, 0.24, 0.5, 0, 1.8, -0.85, orange)
+		both(0.3, 0.8, 1, 0.75, 1, 0.15, rgb(245, 195, 35), nil, nil, 0, 14)
+		both(0.4, 0.16, 0.6, 0.35, 0.12, -0.1, orange)
+		add(0.2, 0.5, 0.2, 0, 2.5, -0.2, orange, nil, nil, 20)
+		eyes(0.3, 2, -0.72)
+	elseif key == "bunny" then
+		local pink = rgb(255, 160, 195)
+		add(1.4, 1.35, 1.8, 0, 0.95, 0.2, white)
+		add(1.25, 1.2, 1.15, 0, 1.85, -0.6, white)
+		both(0.38, 1.5, 0.28, 0.32, 2.95, -0.5, white, nil, nil, 6, -10)
+		both(0.2, 1.1, 0.14, 0.32, 2.95, -0.63, pink, nil, nil, 6, -10)
+		add(0.7, 0.7, 0.7, 0, 1.1, 1.2, white)
+		add(0.24, 0.18, 0.18, 0, 1.75, -1.18, pink)
+		feet(0.4, -0.4, 0.7, 0.45, white)
+		eyes(0.33, 1.98, -1.1)
+	elseif key == "fox" then
+		local orange, dark = rgb(255, 125, 40), rgb(60, 35, 35)
+		add(1.25, 1.2, 2, 0, 1.15, 0.2, orange)
+		add(0.95, 0.8, 1, 0, 0.95, -0.45, white)
+		add(1.35, 1.15, 1.15, 0, 1.95, -0.85, orange)
+		add(0.6, 0.45, 0.8, 0, 1.7, -1.4, white)
+		add(0.24, 0.2, 0.2, 0, 1.82, -1.8, black)
+		both(0.5, 0.85, 0.3, 0.42, 2.65, -0.75, orange, nil, nil, 0, -14)
+		both(0.24, 0.45, 0.2, 0.45, 2.65, -0.88, dark, nil, nil, 0, -14)
+		add(0.85, 0.85, 1.7, 0, 1.6, 1.6, orange, nil, nil, 35)
+		add(0.65, 0.65, 0.8, 0, 2.15, 2.25, white, nil, nil, 35)
+		feet(0.38, -0.4, 0.8, 0.7, dark)
+		eyes(0.36, 2.08, -1.36)
+	elseif key == "unicorn" then
+		add(1.3, 1.3, 2.1, 0, 1.6, 0.3, white)
+		add(0.8, 1.5, 0.85, 0, 2.4, -0.6, white, nil, nil, -20)
+		add(0.95, 0.95, 1.4, 0, 3.05, -1.1, white)
+		add(0.7, 0.6, 0.5, 0, 2.9, -1.65, rgb(255, 200, 220))
+		for step = 0, 2 do -- the horn gets thinner
+			add(0.34 - step * 0.1, 0.5, 0.34 - step * 0.1, 0, 3.7 + step * 0.4, -1.35 - step * 0.12, rgb(255, 215, 70), neon, nil, -17)
+		end
+		for step = 0, 4 do -- rainbow mane and tail
+			local color = Color3.fromHSV(step / 5.5, 0.55, 1)
+			add(0.5, 0.65, 0.6, 0, 3.55 - step * 0.35, -0.75 + step * 0.22, color)
+			add(0.45, 0.5, 0.5, 0, 2 - step * 0.22, 1.35 + step * 0.16, color)
+		end
+		feet(0.4, -0.35, 0.95, 1.1, rgb(240, 235, 250))
+		both(0.24, 0.45, 0.2, 0.3, 3.6, -0.85, white)
+		eyes(0.4, 3.12, -1.45)
+	elseif key == "luckycat" then
+		local gold, red, green = rgb(255, 200, 50), rgb(225, 35, 55), rgb(70, 235, 110)
+		add(1.5, 1.6, 1.4, 0, 0.95, 0.1, gold)
+		add(0.95, 1, 0.5, 0, 0.9, -0.5, rgb(255, 240, 190))
+		add(1.5, 1.25, 1.25, 0, 2.15, -0.05, gold)
+		both(0.45, 0.65, 0.3, 0.48, 2.85, 0, gold, nil, nil, 0, -18)
+		both(0.22, 0.35, 0.2, 0.48, 2.85, -0.12, rgb(255, 150, 170), nil, nil, 0, -18)
+		add(1.15, 0.3, 1.15, 0, 1.6, 0, red)
+		add(0.36, 0.36, 0.36, 0, 1.45, -0.62, rgb(255, 240, 120), neon)
+		add(0.45, 1.2, 0.45, 0.85, 2.15, -0.35, gold) -- the waving paw
+		add(0.45, 0.8, 0.45, -0.7, 0.9, -0.45, gold, nil, nil, 35)
+		both(0.5, 0.35, 0.7, 0.45, 0.2, -0.45, gold)
+		add(0.2, 0.15, 0.15, 0, 2.1, -0.68, rgb(255, 120, 140))
+		for step = 0, 3 do -- a four-leaf clover over its head
+			add(0.42, 0.42, 0.18, math.cos(step * math.pi / 2) * 0.28, 3.75 + math.sin(step * math.pi / 2) * 0.28, 0, green, neon)
+		end
+		eyes(0.36, 2.28, -0.6)
+	elseif key == "icephoenix" then
+		local ice, blue, pale = rgb(110, 225, 255), rgb(40, 130, 255), rgb(220, 250, 255)
+		add(1.2, 1.4, 1.7, 0, 1.4, 0, ice)
+		add(0.85, 0.95, 0.6, 0, 1.3, -0.65, pale)
+		add(0.95, 0.95, 0.95, 0, 2.35, -0.75, ice)
+		add(0.3, 0.3, 0.6, 0, 2.25, -1.35, rgb(255, 205, 70))
+		for step = 0, 2 do
+			add(0.16, 0.8 - step * 0.12, 0.2, 0, 3 - step * 0.1, -0.7 + step * 0.28, pale, neon, nil, 15 + step * 22)
+			both(2.1 - step * 0.35, 0.14, 0.7, 1.35 - step * 0.12, 2.1 - step * 0.42, 0.1 + step * 0.4, if step == 1 then blue else ice, neon, nil, 0, 32 - step * 20)
+			add(0.35, 0.16, 2.2 - step * 0.2, (step - 1) * 0.5, 1.05 - step * 0.02, 1.7, if step == 1 then pale else blue, neon, nil, 14)
+		end
+		eyes(0.3, 2.48, -1.12)
+	elseif key == "galaxydragon" then
+		local night, violet, pink, star = rgb(50, 25, 110), rgb(160, 80, 255), rgb(255, 90, 210), rgb(255, 235, 130)
+		add(1.4, 1.35, 2, 0, 1.35, 0.1, night)
+		add(0.95, 0.95, 1.5, 0, 1.15, -0.2, violet)
+		add(1.35, 1.2, 1.25, 0, 2.45, -0.85, night)
+		add(0.85, 0.6, 0.75, 0, 2.2, -1.5, violet)
+		both(0.24, 0.85, 0.24, 0.4, 3.25, -0.6, star, neon, nil, 25, -12)
+		for step = 0, 2 do
+			both(2 - step * 0.35, 0.14, 0.75, 1.45 - step * 0.15, 2.35 - step * 0.45, 0.15 + step * 0.4, if step == 1 then pink else violet, neon, nil, 0, 34 - step * 20)
+			add(0.75 - step * 0.18, 0.7 - step * 0.18, 0.95, 0, 1.15 + step * 0.12, 1.35 + step * 0.7, night)
+			add(0.2, 0.4, 0.4, 0, 2.15 - step * 0.2, 0.05 + step * 0.6, pink, neon)
+		end
+		add(0.6, 0.6, 0.6, 0, 1.6, 3.3, star, neon)
+		for step = 1, 7 do
+			add(0.16, 0.16, 0.16, math.cos(step * 2.4) * 0.72, 1.4 + math.sin(step * 1.7) * 0.5, math.sin(step * 2.4) * 0.9, white, neon)
+		end
+		feet(0.42, -0.45, 0.75, 0.75, night)
+		both(0.34, 0.42, 0.18, 0.38, 2.6, -1.36, rgb(120, 255, 240), neon)
+	end
 end
 
 local RED, DARK_RED, GOLD = Color3.fromRGB(210, 45, 45), Color3.fromRGB(120, 25, 30), Color3.fromRGB(255, 200, 40)
@@ -678,6 +820,32 @@ local function dress(profile: any)
 	end
 end
 
+-- The best cash pet walks on the left, and the best lucky pet flies above it.
+local function dressPets(profile: any)
+	local character = profile.player.Character
+	if not character then
+		return
+	end
+	local lucky
+	for _, pet in Config.LUCK_PETS do
+		if profile.perks[pet.key] and (not lucky or pet.luck > lucky.luck) then
+			lucky = pet
+		end
+	end
+	for name, pet in { CashPet = cashPet(profile) or false, LuckyPet = lucky or false } do
+		local old = character:FindFirstChild(name)
+		if old and pet and old:GetAttribute("Pet") ~= pet.key then
+			old:Destroy()
+		end
+		if pet then
+			wear(character, name, function(folder, root)
+				folder:SetAttribute("Pet", pet.key)
+				buildPet(folder, root, pet.key, if pet.luck then CFrame.new(-4, 1.2, 1.5) else CFrame.new(-3.6, -3, 0.5), if pet.luck then 1 else 0.85)
+			end)
+		end
+	end
+end
+
 local function onCharacter(profile: any, character: any)
 	local player = profile.player
 	stopCarrying(profile)
@@ -694,6 +862,7 @@ local function onCharacter(profile: any, character: any)
 	character:PivotTo(profile.plot.Floor.CFrame + Vector3.new(0, 4, 0))
 	giveBat(player, profile.perks.vip)
 	dress(profile)
+	dressPets(profile)
 end
 
 ---------------------------------------------------------------- Robux shop
@@ -709,6 +878,7 @@ local function givePerk(profile: any, key: string)
 		return -- perks are applied on the next spawn
 	end
 	dress(profile)
+	dressPets(profile)
 	if key == "speed" and not profile.carry then
 		humanoid.WalkSpeed = walkSpeed(profile)
 	elseif key == "vip" then
@@ -817,6 +987,14 @@ end
 local function buy(profile: any, key: any)
 	local player = profile.player
 	local free = RunService:IsStudio()
+	for _, list in { Config.PASSES, Config.PRODUCTS } do
+		for _, each in list do
+			if each.key == key and (each.luck or each.random) and not profile.luckAllowed then
+				notice(player, "Sorry, luck items are not available in your country.")
+				return
+			end
+		end
+	end
 	for _, pass in Config.PASSES do
 		if pass.key == key and not profile.perks[key] then
 			if pass.id ~= 0 then
@@ -843,6 +1021,41 @@ local function buy(profile: any, key: any)
 				notice(player, "The shop is resting. Please rejoin and try again.")
 			end
 		end
+	end
+end
+
+local function buyPet(profile: any, key: any)
+	for _, pet in Config.CASH_PETS do
+		if pet.key == key and not profile.pets[key] then
+			local best = cashPet(profile)
+			if best and best.multiplier >= pet.multiplier then
+				notice(profile.player, "You already have a better pet!")
+			elseif profile.cash < pet.cost then
+				notice(profile.player, "You need " .. Config.money(pet.cost))
+			else
+				profile.cash -= pet.cost
+				profile.pets[key] = true
+				profile.player:SetAttribute("Pet_" .. key, true)
+				refresh(profile)
+				dressPets(profile)
+				notice(profile.player, pet.name .. " is yours! You now earn " .. pet.multiplier .. "x cash.")
+			end
+		end
+	end
+end
+
+-- Some countries do not allow paid luck. Until Roblox says yes, nothing with luck is sold.
+local function loadPolicy(profile: any)
+	for _ = 1, 3 do
+		local ok, policy = pcall(function()
+			return PolicyService:GetPolicyInfoForPlayerAsync(profile.player)
+		end)
+		if ok then
+			profile.luckAllowed = not policy.ArePaidRandomItemsRestricted
+			profile.player:SetAttribute("LuckAllowed", profile.luckAllowed)
+			return
+		end
+		task.wait(3)
 	end
 end
 
@@ -905,7 +1118,7 @@ local function onPlayer(player: Player)
 		player = player, plot = plot, stats = stats, slots = {}, carry = nil, pending = 0,
 		cash = Config.START_CASH, rebirths = 0, lockedUntil = 0,
 		perks = {}, receipts = {}, lastDaily = 0, owed = {}, nextAutoSteal = 0,
-		wins = 0, nextBattle = 0,
+		wins = 0, nextBattle = 0, pets = {}, luckAllowed = false,
 		canSave = loaded, -- never save after a failed load: it would erase progress
 	}
 	profiles[player] = profile
@@ -916,6 +1129,12 @@ local function onPlayer(player: Player)
 		profile.receipts = saved.receipts or {}
 		profile.lastDaily = saved.lastDaily or 0
 		profile.wins = saved.wins or 0
+		for _, pet in Config.CASH_PETS do
+			if saved.pets and saved.pets[pet.key] then
+				profile.pets[pet.key] = true
+				player:SetAttribute("Pet_" .. pet.key, true)
+			end
+		end
 		for _, egg in saved.safeEggs or {} do -- first, so they always get a place
 			if not Config.BY_ID[egg.id] then
 				continue
@@ -936,6 +1155,7 @@ local function onPlayer(player: Player)
 	refresh(profile)
 	folder.Parent = player
 	loadPasses(profile)
+	task.spawn(loadPolicy, profile)
 
 	player.CharacterAdded:Connect(function(character)
 		onCharacter(profile, character)
@@ -1178,6 +1398,8 @@ actionEvent.OnServerEvent:Connect(function(player, action, key)
 		buy(profile, key)
 	elseif action == "merge" then
 		merge(profile)
+	elseif action == "pet" then
+		buyPet(profile, key)
 	elseif action == "battle" then
 		challenge(profile, key)
 	elseif action == "answer" then
@@ -1504,6 +1726,7 @@ end)
 
 task.spawn(function() -- eggs earn money
 	while task.wait(1) do
+		map:SetAttribute("Luck", serverLuck())
 		for _, profile in profiles do
 			profile.pending += income(profile) * (if workspace:GetServerTimeNow() < goldUntil then 2 else 1)
 			if profile.perks.collect then

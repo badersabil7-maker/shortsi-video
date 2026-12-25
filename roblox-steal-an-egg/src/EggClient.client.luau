@@ -163,7 +163,7 @@ layout.Parent = list
 
 -- Two pages, so nothing hides at the bottom of one long list.
 local ROW_HEIGHT, ROW_GAP = 66, 8
-local pageRows: { [string]: { any } } = { products = {}, passes = {} }
+local pageRows: { [string]: { any } } = { products = {}, passes = {}, pets = {}, odds = {} }
 local pageButtons: { [string]: any } = {}
 local function showPage(chosen: string)
 	for page, rows in pageRows do
@@ -175,9 +175,9 @@ local function showPage(chosen: string)
 	list.CanvasSize = UDim2.fromOffset(0, #pageRows[chosen] * (ROW_HEIGHT + ROW_GAP))
 	list.CanvasPosition = Vector2.zero
 end
-for index, page in { "products", "passes" } do
-	local button = box("TextButton", UDim2.new(0.5, -14, 0, 42), UDim2.new((index - 1) / 2, if index == 1 then 10 else 4, 0, 56), Vector2.zero, Color3.fromRGB(35, 80, 185), panel)
-	button.Text = if index == 1 then "Eggs & Cash" else "Passes"
+for index, page in { "products", "passes", "pets", "odds" } do
+	local button = box("TextButton", UDim2.new(0.25, -10, 0, 42), UDim2.new((index - 1) / 4, 5, 0, 56), Vector2.zero, Color3.fromRGB(35, 80, 185), panel)
+	button.Text = ({ "Eggs & Cash", "Passes", "Pets", "Egg Odds" })[index]
 	button.Activated:Connect(function()
 		showPage(page)
 	end)
@@ -222,7 +222,7 @@ end)
 
 local shopRows = {}
 local function shopRow(entry: any, kind: Enum.InfoType)
-	local detail, button = row(if kind == Enum.InfoType.Product then "products" else "passes", entry.name, if entry.price >= 10000 then Color3.fromRGB(200, 30, 80) elseif entry.egg then Color3.fromRGB(125, 70, 220) else Color3.fromRGB(40, 120, 220), function()
+	local detail, button = row(if kind == Enum.InfoType.Product then "products" elseif entry.luck then "pets" else "passes", entry.name, if entry.price >= 10000 then Color3.fromRGB(200, 30, 80) elseif entry.egg then Color3.fromRGB(125, 70, 220) else Color3.fromRGB(40, 120, 220), function()
 		actionEvent:FireServer("buy", entry.key)
 	end)
 	detail.Text = entry.text
@@ -239,6 +239,62 @@ local function shopRow(entry: any, kind: Enum.InfoType)
 	end
 	table.insert(shopRows, made)
 end
+local petRows = {}
+for _, pet in Config.CASH_PETS do
+	local detail, button = row("pets", pet.name, Color3.fromRGB(40, 160, 90), function()
+		actionEvent:FireServer("pet", pet.key)
+	end)
+	detail.Text = "Earn " .. pet.multiplier .. "x cash. Your best pet counts"
+	petRows[pet] = button
+end
+-- The exact chances, as Roblox asks for anything that sells luck.
+local function percent(chance: number?): string
+	return if chance then string.format("%.4g%%", chance * 100) else "0%"
+end
+local oddsRows = {}
+do
+	local detail, button = row("odds", "Chance of each egg", Color3.fromRGB(35, 80, 185), function() end)
+	detail.Text = "Conveyors, with luck now, 2x, 3x, 5x. Rounded numbers"
+	button.Visible = false
+end
+for _, egg in Config.EGGS do
+	if not egg.event then
+		local detail, button = row("odds", egg.name, egg.color, function() end)
+		button.Visible = false
+		detail.Size = UDim2.new(1, -8, 0, 30)
+		oddsRows[egg.id] = detail
+	end
+end
+do
+	local detail, button = row("odds", "Special event eggs", Config.RARITY_COLORS.EVENT, function() end)
+	detail.Text = "0% on conveyors. One falls in each event"
+	button.Visible = false
+end
+local oddsLuck = 0
+local function updateOdds()
+	local luck = map:GetAttribute("Luck") or 1
+	if luck == oddsLuck then
+		return
+	end
+	oddsLuck = luck
+	local now, rain = Config.chances(1, luck), Config.chances(Config.FIRST_RARE, luck)
+	local two, three, five = Config.chances(1, 2), Config.chances(1, 3), Config.chances(1, 5)
+	for id, detail in oddsRows do
+		detail.Text = string.format("Now %s | 2x %s | 3x %s | 5x %s | Rain, nest, mystery now %s",
+			percent(now[id]), percent(two[id]), percent(three[id]), percent(five[id]), percent(rain[id]))
+	end
+end
+
+-- "6.25% to 11.76%": Epic or better eggs without and with this luck.
+local function epicShare(luck: number): string
+	local total = 0
+	local chances = Config.chances(1, luck)
+	for index = Config.LUCK_FROM, #Config.EGGS do
+		total += chances[Config.EGGS[index].id]
+	end
+	return percent(total)
+end
+
 for _, pass in Config.PASSES do
 	shopRow(pass, Enum.InfoType.GamePass)
 end
@@ -252,10 +308,18 @@ local function updateShop()
 	local wait = (player:GetAttribute("NextDaily") or 0) - os.time()
 	dailyText.Text = Config.money(Config.cashAmount(earning, Config.DAILY_MINUTES, Config.DAILY_LEAST)) .. ", once a day"
 	dailyButton.Text = if wait > 0 then string.format("%dh %dm", wait // 3600, wait % 3600 // 60) else "Claim"
+	updateOdds()
+	for pet, button in petRows do
+		button.Text = if player:GetAttribute("Pet_" .. pet.key) then "Owned" else Config.money(pet.cost)
+	end
 	shopText.Text = if wait > 0 then "Shop" else "Free gift!"
 	for _, each in shopRows do
 		local entry = each.entry
-		each.button.Text = if player:GetAttribute("Perk_" .. entry.key) then "Owned" else each.price
+		local blocked = (entry.luck or entry.random) and not player:GetAttribute("LuckAllowed")
+		each.button.Text = if player:GetAttribute("Perk_" .. entry.key) then "Owned" elseif blocked then "Unavailable" else each.price
+		if entry.luck then
+			each.detail.Text = entry.text .. ". Epic+ eggs: " .. epicShare(1) .. " to " .. epicShare(entry.luck)
+		end
 		if entry.minutes then
 			each.detail.Text = Config.money(Config.cashAmount(earning, entry.minutes, entry.least)) .. " (" .. entry.text .. ")"
 		end
@@ -422,6 +486,8 @@ battleEvent.OnClientEvent:Connect(function(kind: string, detail: any, winner: an
 end)
 
 local rainBanner = box("TextLabel", UDim2.fromOffset(300, 40), UDim2.new(0.5, 0, 0, 22), Vector2.new(0.5, 0), Color3.fromRGB(125, 60, 220))
+local luckLabel = box("TextLabel", UDim2.fromOffset(120, 34), UDim2.new(0.5, 158, 0, 25), Vector2.zero, Color3.fromRGB(30, 150, 75))
+luckLabel.Visible = false
 rainBanner.Visible = false -- also shows events, and the time until the next one
 
 knockEvent.OnClientEvent:Connect(function(direction: Vector3)
@@ -616,6 +682,9 @@ while true do
 	end
 	updateShop()
 	local rain = (map:GetAttribute("RainUntil") or 0) - now
+	local luck = map:GetAttribute("Luck") or 1
+	luckLabel.Visible = luck > 1
+	luckLabel.Text = "🍀 " .. luck .. "x luck"
 	local event = (map:GetAttribute("EventEnds") or 0) - now
 	local nextEvent = math.ceil(math.max((map:GetAttribute("NextEvent") or 0) - now, 0))
 	rainBanner.Visible = event > 0 or rain > 0 or nextEvent > 0

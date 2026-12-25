@@ -31,6 +31,9 @@ In Studio every shop item is free, so you can test it. To sell them for real:
 | VIP | Pass | 349 |
 | 2x Cash | Pass | 399 |
 | AUTO STEALER | Pass | 10,000 |
+| Lucky Cat | Pass | 149 |
+| Ice Phoenix | Pass | 399 |
+| Galaxy Dragon | Pass | 999 |
 | Bag of Cash | Developer Product | 50 |
 | Sleeping Potion | Developer Product | 50 |
 | Dragon Friend | Developer Product | 99 |
@@ -45,6 +48,9 @@ In Studio every shop item is free, so you can test it. To sell them for real:
 
 Eggs bought with Robux can't be stolen or lost in a battle, and are kept after a rebirth.
 In a battle between players the stronger egg wins and the winner takes the loser's egg.
+
+Cash pets multiply income and are bought with game cash. Lucky pets are passes that raise the chance of Epic or better eggs
+for the whole server; the Egg Odds page in the shop must stay, because Roblox requires it for paid luck.
 
 Every 5 minutes an event starts by itself: Gold Rush, Egg Rain, Dragon Nap, Mystery Egg Drop or Gift Party.
 Each event drops one special egg that can only be won there; the first player to reach it keeps it.

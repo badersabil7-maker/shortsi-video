@@ -36,12 +36,32 @@ Config.PASSES = { -- bought once, kept forever
 	{ key = "double", id = 2132937178, price = 399, name = "2x Cash", text = "Every egg earns double, forever" },
 	{ key = "autosteal", id = 2133320890, price = 10000, name = "AUTO STEALER", text = "Grabs a rare egg when someone picks one, once a minute. Locked bases are safe" },
 }
+-- LUCKY PETS are passes too. luck makes Epic or better eggs that many times more
+-- common for the whole server; only the best one in the server counts. Roblox rules
+-- for paid luck: the shop's Egg Odds page shows every chance, and players whose
+-- country does not allow it cannot buy them (the server checks).
+Config.LUCK_PETS = {
+	{ key = "luckycat", id = 0, price = 149, luck = 2, name = "Lucky Cat", text = "2x luck for your whole server" },
+	{ key = "icephoenix", id = 0, price = 399, luck = 3, name = "Ice Phoenix", text = "3x luck for your whole server" },
+	{ key = "galaxydragon", id = 0, price = 999, luck = 5, name = "Galaxy Dragon", text = "5x luck for your whole server" },
+}
+for _, pet in Config.LUCK_PETS do
+	table.insert(Config.PASSES, pet)
+end
+Config.LUCK_FROM = 6 -- EGGS from this line down (Epic or better) get the luck
+-- CASH PETS are bought with game cash and kept after a rebirth. The best one counts.
+Config.CASH_PETS = {
+	{ key = "chick", name = "Chick", cost = 2500, multiplier = 1.1 },
+	{ key = "bunny", name = "Bunny", cost = 20000, multiplier = 1.25 },
+	{ key = "fox", name = "Fox", cost = 150000, multiplier = 1.5 },
+	{ key = "unicorn", name = "Unicorn", cost = 1000000, multiplier = 2 },
+}
 Config.PRODUCTS = { -- can be bought again and again
 	{ key = "cash", id = 3751596230, price = 50, name = "Bag of Cash", text = "15 minutes of income", minutes = 15, least = 1000 },
 	{ key = "potion", id = 3751596299, price = 50, name = "Sleeping Potion", text = "The dragon sleeps for 60 seconds" },
 	{ key = "friend", id = 0, price = 99, name = "Dragon Friend", text = "The dragon won't attack you until you leave the game" },
 	{ key = "shield", id = 3751596371, price = 75, name = "Base Shield", text = "Lock your base for 3 minutes, right now" },
-	{ key = "rain", id = 3751596425, price = 99, name = "Egg Rain", text = "60 seconds of only Rare or better eggs, for everyone" },
+	{ key = "rain", id = 3751596425, price = 99, name = "Egg Rain", text = "60 seconds of only Rare or better eggs, for everyone", random = true },
 	{ key = "bigcash", id = 3751596495, price = 149, name = "Vault of Cash", text = "2 hours of income", minutes = 120, least = 10000 },
 	{ key = "eggdiamond", id = 3751596553, price = 299, name = "Diamond Egg", text = "Yours to keep: it can't be stolen", egg = "diamond" },
 	{ key = "hugecash", id = 3751596599, price = 399, name = "Mountain of Cash", text = "8 hours of income", minutes = 480, least = 50000 },
@@ -161,16 +181,37 @@ function Config.title(id: string, level: number): string
 	return Config.BY_ID[id].name .. (if level > 1 then " Lv " .. level else "")
 end
 
+-- The exact chance of every egg (0 to 1, together 1). first is where the list
+-- starts: 1 on a conveyor, FIRST_RARE in an Egg Rain, the nest or a Mystery Egg.
+function Config.chances(first: number, luck: number): { [string]: number }
+	local result, special, total = {}, 0, 0
+	local function weight(index: number): number
+		return Config.EGGS[index].chance * (if index >= Config.LUCK_FROM then luck else 1)
+	end
+	for index, egg in Config.EGGS do
+		if egg.oneIn then
+			result[egg.id] = luck / egg.oneIn
+			special += luck / egg.oneIn
+		elseif index >= first then
+			total += weight(index)
+		end
+	end
+	for index = first, #Config.EGGS do
+		local egg = Config.EGGS[index]
+		if not egg.oneIn then
+			result[egg.id] = (1 - special) * weight(index) / total
+		end
+	end
+	return result
+end
+
 -- "1 in 640": how often an egg comes out of a conveyor.
-function Config.odds(id: string): string
-	local egg, total = Config.BY_ID[id], 0
+function Config.odds(id: string, luck: number?): string
+	local egg = Config.BY_ID[id]
 	if egg.event then
 		return "only one in each event"
 	end
-	for _, each in Config.EGGS do
-		total += each.chance
-	end
-	local number = tostring(egg.oneIn or math.max(1, math.floor(total / egg.chance + 0.5)))
+	local number = tostring(math.max(1, math.floor(1 / Config.chances(1, luck or 1)[id] + 0.5)))
 	return "1 in " .. number:reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", "")
 end
 
