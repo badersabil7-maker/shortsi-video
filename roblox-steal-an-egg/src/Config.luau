@@ -34,6 +34,7 @@ Config.PASSES = { -- bought once, kept forever
 	{ key = "pet", id = 2133514418, price = 299, name = "Baby Dragon", text = "A pet that flies with you. +25% cash" },
 	{ key = "vip", id = 2133212697, price = 349, name = "VIP", text = "Gold VIP tag, golden bat and +10% cash" },
 	{ key = "double", id = 2132937178, price = 399, name = "2x Cash", text = "Every egg earns double, forever" },
+	{ key = "friend", id = 0, price = 499, name = "Dragon Friend", text = "The dragon never attacks you" },
 	{ key = "autosteal", id = 2133320890, price = 10000, name = "AUTO STEALER", text = "Grabs a rare egg when someone picks one, once a minute. Locked bases are safe" },
 }
 Config.PRODUCTS = { -- can be bought again and again

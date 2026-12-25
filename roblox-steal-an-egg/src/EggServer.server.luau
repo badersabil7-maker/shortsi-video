@@ -446,9 +446,9 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 	local here = dragon.Body.Position
 	local target, targetDistance, prey = dragonHome, math.huge, nil
-	for player in profiles do
+	for player, profile in profiles do
 		local root, humanoid = rootOf(player)
-		if root then
+		if root and not profile.perks.friend then
 			local flat = Vector3.new(root.Position.X, here.Y, root.Position.Z)
 			local fromNest = (flat - Vector3.new(nestCenter.X, here.Y, nestCenter.Z)).Magnitude
 			local distance = (flat - here).Magnitude
