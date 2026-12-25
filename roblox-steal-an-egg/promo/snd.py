@@ -1,5 +1,5 @@
 import numpy as np,wave
-SR=44100;CUT=[0,2.6,4.6,7,9.4,11.4,14.1,16.4,18.4,21.4,24.3,27.9,31.2,33.9,37.3];D=CUT[-1];N=int(D*SR);mus=np.zeros(N+SR*3);fx=np.zeros(N+SR*3);rng=np.random.default_rng(4)
+SR=44100;CUT=[0,2.6,4.6,7,9.4,11.4,14.1,16.4,18.4,21.4,24.3,27.9,31.2,33.9,38.9];D=CUT[-1];N=int(D*SR);mus=np.zeros(N+SR*3);fx=np.zeros(N+SR*3);rng=np.random.default_rng(4)
 T=lambda d:np.arange(int(d*SR))/SR
 def put(b,x,at,g=1):
     i=int(at*SR);b[i:i+len(x)]+=x[:max(0,len(b)-i)]*g
