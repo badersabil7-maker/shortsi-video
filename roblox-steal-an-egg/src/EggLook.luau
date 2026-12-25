@@ -64,6 +64,16 @@ local function sparkle(egg: any, color: Color3, rate: number)
 	shine.Parent = egg
 end
 
+-- For the very best eggs: many sparkles and a light.
+local function shine(egg: any, color: Color3)
+	sparkle(egg, color, 14)
+	local light = Instance.new("PointLight")
+	light.Color = color
+	light.Range = 16
+	light.Brightness = 3
+	light.Parent = egg
+end
+
 -- Overlapping scales, like a dragon's skin.
 local function scales(egg: any, light: Color3, dark: Color3, material: any)
 	rings({ { -48, 6 }, { -16, 8 }, { 16, 8 }, { 46, 6 }, { 72, 3 } }, function(place, number)
@@ -158,6 +168,71 @@ local STYLES: { [string]: (any, any) -> () } = {
 		add(egg, Vector3.new(0.8, 0.8, 0.8), CFrame.new(0, 2.2, 0), gold, Enum.Material.Neon, true)
 		sparkle(egg, WHITE, 8)
 	end,
+	moon = function(egg, info) -- craters and a few stars
+		rings({ { -38, 4 }, { 0, 5 }, { 38, 4 } }, function(place, number)
+			local wide = 0.6 + number % 3 * 0.25
+			add(egg, Vector3.new(wide + 0.25, wide + 0.25, 0.16), place, info.color:Lerp(WHITE, 0.6), nil, true)
+			add(egg, Vector3.new(wide, wide, 0.24), place, info.color:Lerp(BLACK, 0.28), nil, true)
+		end)
+		rings({ { -18, 4 }, { 62, 3 } }, function(place)
+			add(egg, Vector3.new(0.3, 0.3, 0.3), place * CFrame.Angles(0, 0, math.rad(45)), Color3.fromRGB(255, 235, 120), Enum.Material.Neon)
+		end)
+		shine(egg, Color3.fromRGB(170, 200, 255))
+	end,
+	party = function(egg, _) -- confetti and a big bow
+		rings({ { -50, 6 }, { -22, 9 }, { 8, 10 }, { 38, 8 } }, function(place, number)
+			add(egg, Vector3.new(0.42, 0.42, 0.2), place, Color3.fromHSV(number * 0.38 % 1, 0.8, 1), nil, number % 2 == 0)
+		end)
+		local pink = Color3.fromRGB(255, 45, 110)
+		add(egg, Vector3.new(0.7, 0.7, 0.7), CFrame.new(0, 2.05, 0), pink, nil, true)
+		for _, side in { -1, 1 } do
+			add(egg, Vector3.new(1.4, 0.95, 0.6), CFrame.new(side * 0.8, 2.3, 0) * CFrame.Angles(0, 0, math.rad(side * 25)), pink, nil, true)
+		end
+		shine(egg, Color3.fromRGB(255, 120, 190))
+	end,
+	rainbow = function(egg, _) -- one color for each stripe, on clouds
+		for stripe = 0, 6 do
+			local up = 66 - stripe * 17
+			rings({ { up, if stripe == 0 then 5 else 9 } }, function(place)
+				add(egg, Vector3.new(1.25, 0.62, 0.3), place, Color3.fromHSV(stripe / 8, 0.78, 1), nil, true)
+			end)
+		end
+		rings({ { -52, 6 } }, function(place)
+			add(egg, Vector3.new(1.2, 0.9, 0.9), place, WHITE, nil, true)
+		end)
+		shine(egg, WHITE)
+	end,
+	treasure = function(egg, _) -- gold with colored gems
+		egg.Material = Enum.Material.Metal
+		egg.Reflectance = 0.2
+		local dark = Color3.fromRGB(190, 120, 10)
+		for _, up in { -24, 24 } do
+			rings({ { up, 12 } }, function(place)
+				add(egg, Vector3.new(0.85, 0.24, 0.24), place, dark, Enum.Material.Metal)
+			end)
+		end
+		rings({ { -46, 5 }, { 0, 7 }, { 48, 5 } }, function(place, number)
+			add(egg, Vector3.new(0.6, 0.6, 0.45), place * CFrame.Angles(0, 0, math.rad(45)),
+				({ Color3.fromRGB(230, 30, 60), Color3.fromRGB(30, 200, 110), Color3.fromRGB(40, 120, 255) })[number % 3 + 1], Enum.Material.Neon)
+		end)
+		shine(egg, Color3.fromRGB(255, 210, 70))
+	end,
+	phantom = function(egg, _) -- dark, with two eyes on each side and a glowing ring
+		local glow = Color3.fromRGB(190, 90, 255)
+		rings({ { -46, 6 }, { 50, 6 } }, function(place)
+			add(egg, Vector3.new(0.3, 1.1, 0.3), place * CFrame.Angles(math.rad(-25), 0, 0), glow, Enum.Material.Neon, true)
+		end)
+		for _, front in { 90, 270 } do
+			for _, side in { -20, 20 } do
+				add(egg, Vector3.new(0.6, 0.85, 0.3), onShell(12, front + side), Color3.fromRGB(120, 255, 240), Enum.Material.Neon, true)
+			end
+		end
+		for step = 1, 16 do
+			local turn = CFrame.Angles(math.rad(18), 0, 0) * CFrame.Angles(0, math.rad(step * 22.5), 0)
+			add(egg, Vector3.new(0.95, 0.16, 0.3), turn * CFrame.new(0, 0, 2.3), glow, Enum.Material.Neon)
+		end
+		shine(egg, glow)
+	end,
 	goldscales = function(egg, info)
 		scales(egg, info.color, info.color:Lerp(Color3.fromRGB(200, 90, 0), 0.5), Enum.Material.Metal)
 		horns(egg, Color3.fromRGB(255, 240, 150), 3)
@@ -170,12 +245,7 @@ local STYLES: { [string]: (any, any) -> () } = {
 		rings({ { 0, 8 } }, function(place)
 			add(egg, Vector3.new(0.35, 0.35, 0.7), place * CFrame.Angles(0, 0, math.rad(45)), Color3.fromRGB(255, 40, 90), Enum.Material.Neon)
 		end)
-		sparkle(egg, Color3.fromRGB(255, 60, 120), 14)
-		local light = Instance.new("PointLight")
-		light.Color = Color3.fromRGB(255, 50, 110)
-		light.Range = 16
-		light.Brightness = 3
-		light.Parent = egg
+		shine(egg, Color3.fromRGB(255, 50, 110))
 	end,
 }
 
@@ -200,6 +270,7 @@ function EggLook.make(info: any, size: number): any
 		egg.Size = RADIUS * 2
 		egg.Color = info.color
 		egg.Material = Enum.Material.SmoothPlastic
+		egg.Reflectance = 0.06 -- a little polish
 		egg.Anchored = true
 		egg.CanCollide = false
 		egg.CanTouch = false

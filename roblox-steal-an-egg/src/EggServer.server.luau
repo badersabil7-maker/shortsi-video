@@ -274,8 +274,8 @@ end
 -- Tells a player how rare their new egg is. Everyone hears about an elite one.
 local function announce(profile: any, id: string)
 	local info = Config.BY_ID[id]
-	notice(profile.player, string.upper(info.rarity) .. "! " .. info.name .. " (" .. Config.odds(id) .. (if info.christmas then ")" else " eggs)"))
-	if info.oneIn then
+	notice(profile.player, string.upper(info.rarity) .. "! " .. info.name .. " (" .. Config.odds(id) .. (if info.event then ")" else " eggs)"))
+	if info.oneIn or info.event then
 		for player in profiles do
 			if player ~= profile.player then
 				notice(player, profile.player.DisplayName .. " got a " .. info.name .. "! (" .. Config.odds(id) .. ")")
@@ -467,7 +467,7 @@ RunService.Heartbeat:Connect(function(dt)
 		local position = here + offset.Unit * step
 		-- Turn smoothly instead of snapping round.
 		local facing = CFrame.lookAt(position, position + offset.Unit)
-		dragon.Body.CFrame = CFrame.new(position) * dragon.Body.CFrame.Rotation:Lerp(facing.Rotation, math.min(dt * 5, 1))
+		dragon.Body.CFrame = CFrame.new(position) * dragon.Body.CFrame.Rotation:Lerp(facing.Rotation, math.min(dt * 12, 1))
 	end
 end)
 
@@ -586,7 +586,7 @@ local function wear(character: any, name: string, build: (any, any) -> ())
 	folder.Parent = character
 end
 
-local function attach(folder: any, body: any, size: Vector3, offset: CFrame, color: Color3, material: any, round: boolean?)
+local function attach(folder: any, body: any, size: Vector3, offset: CFrame, color: Color3, material: any, round: boolean?): any
 	local piece = Instance.new("Part")
 	piece.Size = size
 	piece.Color = color
@@ -606,6 +606,7 @@ local function attach(folder: any, body: any, size: Vector3, offset: CFrame, col
 	weld.C0 = offset
 	weld.Parent = piece
 	piece.Parent = folder
+	return piece
 end
 
 local RED, DARK_RED, GOLD = Color3.fromRGB(210, 45, 45), Color3.fromRGB(120, 25, 30), Color3.fromRGB(255, 200, 40)
@@ -1180,6 +1181,12 @@ actionEvent.OnServerEvent:Connect(function(player, action, key)
 end)
 
 ------------------------------------------- Events, mystery gifts and eggs
+local clouds = Instance.new("Clouds")
+clouds.Cover = 0.55
+clouds.Density = 0.6
+clouds.Color = Color3.new(1, 1, 1)
+clouds.Parent = workspace:FindFirstChildOfClass("Terrain")
+
 local surprises = Instance.new("Folder")
 surprises.Name = "Surprises"
 surprises.Parent = map
@@ -1204,11 +1211,7 @@ local function openMysteryEgg(profile: any)
 	hatch(profile, pickEgg(Config.FIRST_RARE))
 end
 
-local function openGift(profile: any, christmas: boolean)
-	if christmas and math.random() * 100 < Config.CHRISTMAS_EGG_CHANCE then
-		hatch(profile, "xmas")
-		return
-	end
+local function openGift(profile: any)
 	local roll, prize = math.random() * 100, Config.GIFTS[1]
 	for _, each in Config.GIFTS do
 		roll -= each.chance
@@ -1248,21 +1251,31 @@ local function giftBox(christmas: boolean): any
 	return gift
 end
 
--- Drops a gift or a mystery egg from the sky. The first player to open it wins.
-local function dropSurprise(isEgg: boolean, christmas: boolean)
-	local thing = if isEgg then EggLook.make(Config.MYSTERY_EGG, 1.2) else giftBox(christmas)
-	thing.Name = if isEgg then "Mystery Egg" elseif christmas then "Christmas Present" else "Mystery Gift"
+-- Drops something from the sky, and the first player to open it wins. kind is
+-- "gift", "present" (Christmas), "mystery", or the id of an event's special egg.
+local function dropSurprise(kind: string)
+	local special = Config.BY_ID[kind]
+	local isEgg = special ~= nil or kind == "mystery"
+	local thing = if special then EggLook.make(special, 1.8) elseif isEgg then EggLook.make(Config.MYSTERY_EGG, 1.2) else giftBox(kind == "present")
+	thing.Name = if special then special.name elseif isEgg then "Mystery Egg" elseif kind == "present" then "Christmas Present" else "Mystery Gift"
 	thing.Anchored = true
 	thing.CanCollide = false
 	local board = Instance.new("BillboardGui")
 	board.Size = UDim2.fromScale(8, 2)
 	board.StudsOffset = Vector3.new(0, 4.5, 0)
 	board.MaxDistance = 160
+	if special then -- a sign and a beam of light that everyone can see from far away
+		board.Size = UDim2.new(10, 80, 2.5, 20)
+		board.StudsOffset = Vector3.new(0, 7, 0)
+		board.MaxDistance = 2000
+		board.AlwaysOnTop = true
+		attach(thing, thing, Vector3.new(2.5, 200, 2.5), CFrame.new(0, 100, 0), Config.RARITY_COLORS.EVENT, Enum.Material.Neon).Transparency = 0.6
+	end
 	local label = Instance.new("TextLabel")
 	label.Size = UDim2.fromScale(1, 1)
 	label.BackgroundTransparency = 1
-	label.Text = "? " .. thing.Name .. " ?"
-	label.TextColor3 = if isEgg then Color3.fromRGB(215, 150, 255) else Color3.fromRGB(255, 225, 60)
+	label.Text = if special then "ONLY ONE: " .. thing.Name else "? " .. thing.Name .. " ?"
+	label.TextColor3 = if special then Config.RARITY_COLORS.EVENT elseif isEgg then Color3.fromRGB(215, 150, 255) else Color3.fromRGB(255, 225, 60)
 	label.Font = Enum.Font.FredokaOne
 	label.TextScaled = true
 	local outline = Instance.new("UIStroke")
@@ -1278,6 +1291,9 @@ local function dropSurprise(isEgg: boolean, christmas: boolean)
 	prompt.MaxActivationDistance = 10
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = thing
+	if special then
+		prompt.ActionText = "Take it (free)"
+	end
 
 	-- On the grass between the conveyors and the bases, near the bases in use.
 	local count = 0
@@ -1287,7 +1303,7 @@ local function dropSurprise(isEgg: boolean, christmas: boolean)
 	local reach = math.min(150 + count * 10, 380)
 	local x = math.random(24, 36) * (if math.random(2) == 1 then 1 else -1)
 	local z = math.random(70, reach) * (if math.random(2) == 1 then 1 else -1)
-	local ground = CFrame.new(x, if isEgg then 2.6 else 1.6, z)
+	local ground = CFrame.new(x, if special then 3.8 elseif isEgg then 2.6 else 1.6, z)
 	EggLook.place(thing, ground + Vector3.new(0, 70, 0))
 	local opened = false
 	prompt.Triggered:Connect(function(player: Player)
@@ -1295,12 +1311,18 @@ local function dropSurprise(isEgg: boolean, christmas: boolean)
 		if opened or not profile then
 			return
 		end
+		if special and not freeSlot(profile) then
+			notice(player, "Your base is full! Sell an egg, quick!")
+			return
+		end
 		opened = true
 		thing:Destroy()
-		if isEgg then
+		if special then
+			hatch(profile, kind)
+		elseif isEgg then
 			openMysteryEgg(profile)
 		else
-			openGift(profile, christmas)
+			openGift(profile)
 		end
 	end)
 	thing.Parent = surprises
@@ -1321,6 +1343,16 @@ local function startEvent(event: any)
 	for player in profiles do
 		notice(player, event.name .. "! " .. event.text)
 	end
+	task.delay(Config.SPECIAL_AFTER, function()
+		for _, egg in Config.EGGS do
+			if egg.event == event.key then
+				dropSurprise(egg.id)
+				for player in profiles do
+					notice(player, "The only " .. egg.name .. " is falling! Follow the light!")
+				end
+			end
+		end
+	end)
 	if event.key == "gold" then
 		goldUntil = ends
 		map:SetAttribute("GoldUntil", ends)
@@ -1336,7 +1368,7 @@ local function startEvent(event: any)
 		end
 		local drops = math.clamp(4 + count, 5, 20) * (if event.key == "christmas" then 2 else 1)
 		for _ = 1, drops do
-			dropSurprise(event.key == "mystery", event.key == "christmas")
+			dropSurprise(if event.key == "mystery" then "mystery" elseif event.key == "christmas" then "present" else "gift")
 			task.wait(seconds * 0.7 / drops)
 		end
 	end
@@ -1362,7 +1394,7 @@ task.spawn(function()
 	while true do
 		task.wait(Config.GIFT_EVERY)
 		if next(profiles) then
-			dropSurprise(false, isChristmas())
+			dropSurprise(if isChristmas() then "present" else "gift")
 		end
 	end
 end)

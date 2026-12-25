@@ -557,8 +557,8 @@ RunService.RenderStepped:Connect(function(dt)
 	local moving = (spot - lastSpot).Magnitude > dt * 3
 	lastSpot = spot
 	local awake = map.Dragon:GetAttribute("Awake") == true
-	up += ((if awake then 1 else 0) - up) * math.min(dt * 4, 1)
-	walk += ((if moving then 1 else 0) - walk) * math.min(dt * 6, 1)
+	up += ((if awake then 1 else 0) - up) * math.min(dt * 9, 1)
+	walk += ((if moving then 1 else 0) - walk) * math.min(dt * 12, 1)
 	if (workspace.CurrentCamera.CFrame.Position - spot).Magnitude > 320 then
 		return -- too far away to see
 	end
@@ -580,7 +580,7 @@ RunService.RenderStepped:Connect(function(dt)
 		local rise = if each == 1 then -13 elseif each == 2 then -4 else 2
 		bend("Tail" .. each, rise * down, sin(t * 2 - each * 0.7) * 9 * up + 27 * down, 0)
 	end
-	local step = sin(t * 7) * 24 * walk
+	local step = sin(t * 11) * 28 * walk
 	bend("FrontL", step, 0, 0)
 	bend("BackR", step, 0, 0)
 	bend("FrontR", -step, 0, 0)
