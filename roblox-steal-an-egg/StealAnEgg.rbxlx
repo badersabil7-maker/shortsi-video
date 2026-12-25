@@ -28961,7 +28961,7 @@ Config.PRODUCTS = { -- can be bought again and again
 	{ key = "eggelite", id = 3751596760, price = 50000, name = "MYTHIC ELITE DRAGON EGG", text = "1 in 100,000 on the map. It can't be stolen", egg = "elite" },
 }
 -- MERGE: two eggs of the same kind and level become one of the next level.
-Config.MAX_LEVEL = 5 -- the elite egg must earn more than any other egg at this level
+Config.MAX_LEVEL = 5 -- the cosmic egg must earn more than any other egg at this level, and the elite egg more than the rest
 Config.LEVEL_INCOME = 2.5 -- each level earns this many times more
 Config.LEVEL_SIZE = 0.15 -- and is this much bigger
 -- BATTLE: the stronger egg wins, never luck. The winner takes the loser's egg.
@@ -29043,6 +29043,7 @@ Config.EGGS = {
 	{ id = "phantom", name = "Phantom Egg", rarity = "EVENT", price = 170000, income = 2100, chance = 0, event = "mystery", style = "phantom", color = Color3.fromRGB(70, 25, 130) },
 	{ id = "dragon", name = "Golden Dragon Egg", rarity = "Mythic", price = 250000, income = 3000, chance = 0.2, style = "goldscales", color = Color3.fromRGB(255, 200, 40) },
 	{ id = "elite", name = "Mythic Elite Dragon Egg", rarity = "MYTHIC ELITE", price = 5000000, income = 200000, chance = 0, oneIn = 100000, style = "elite", color = Color3.fromRGB(255, 50, 100) },
+	{ id = "cosmic", name = "Cosmic Dragon Egg", rarity = "COSMIC", price = 50000000, income = 10000000, chance = 0, oneIn = 1000000, style = "cosmic", color = Color3.fromRGB(90, 230, 255) },
 }
 Config.RARITY_COLORS = {
 	Common = Color3.fromRGB(120, 235, 110),
@@ -29051,6 +29052,7 @@ Config.RARITY_COLORS = {
 	Legendary = Color3.fromRGB(255, 205, 40),
 	Mythic = Color3.fromRGB(255, 75, 75),
 	EVENT = Color3.fromRGB(255, 145, 40),
+	COSMIC = Color3.fromRGB(90, 230, 255),
 	["MYTHIC ELITE"] = Color3.fromRGB(255, 80, 200),
 }
 Config.BY_ID = {}
@@ -29333,6 +29335,28 @@ local STYLES: { [string]: (any, any) -> () } = {
 		scales(egg, info.color, info.color:Lerp(Color3.fromRGB(200, 90, 0), 0.5), Enum.Material.Metal)
 		horns(egg, Color3.fromRGB(255, 240, 150), 3)
 		sparkle(egg, info.color, 6)
+	end,
+	cosmic = function(egg, _) -- white-gold dragon scales, two rings, a crown and little planets
+		local ice, violet, gold = Color3.fromRGB(90, 230, 255), Color3.fromRGB(150, 70, 255), Color3.fromRGB(255, 215, 80)
+		egg.Color = Color3.fromRGB(15, 10, 45)
+		scales(egg, Color3.fromRGB(30, 20, 90), Color3.fromRGB(85, 40, 190), Enum.Material.Metal)
+		rings({ { -32, 6 }, { 0, 8 }, { 31, 7 } }, function(place, number)
+			add(egg, Vector3.new(0.3, 0.3, 0.75), place * CFrame.Angles(0, 0, math.rad(45)), if number % 2 == 0 then WHITE else ice, Enum.Material.Neon)
+		end)
+		horns(egg, gold, 7)
+		add(egg, Vector3.new(0.9, 0.9, 0.9), CFrame.new(0, 2.5, 0) * CFrame.Angles(math.rad(45), 0, math.rad(45)), ice, Enum.Material.Neon)
+		for ring, tilted in { 24, -24 } do
+			local flat = CFrame.Angles(math.rad(tilted), 0, math.rad(tilted / 2))
+			local reach = 2.3 + ring * 0.25
+			for step = 1, 16 do
+				add(egg, Vector3.new(1.08, 0.14, 0.3), flat * CFrame.Angles(0, math.rad(step * 22.5), 0) * CFrame.new(0, 0, reach),
+					if ring == 1 then ice else violet, Enum.Material.Neon)
+			end
+			for step = 0, 1 do
+				add(egg, Vector3.new(0.6, 0.6, 0.6), flat * CFrame.Angles(0, math.rad(step * 180 + ring * 60), 0) * CFrame.new(0, 0, reach), gold, Enum.Material.Neon, true)
+			end
+		end
+		shine(egg, ice)
 	end,
 	elite = function(egg, _)
 		egg.Color = Color3.fromRGB(20, 10, 30)
@@ -30458,7 +30482,7 @@ local function battle(profile: any, rival: any)
 	local other: any = rival and champion(rival)
 	if not rival then
 		local near = table.find(Config.EGGS, Config.BY_ID[mine.id]) + math.random(-1, 1)
-		local wild = Config.EGGS[math.clamp(near, 1, #Config.EGGS - 1)] -- never the elite
+		local wild = Config.EGGS[math.clamp(near, 1, #Config.EGGS - 2)] -- never the elite or cosmic
 		other = { id = wild.id, level = math.random(1, mine.level) }
 	end
 	local power, otherPower = Config.earns(mine.id, mine.level), Config.earns(other.id, other.level)

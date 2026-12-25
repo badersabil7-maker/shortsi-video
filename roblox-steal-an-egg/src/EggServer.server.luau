@@ -1045,7 +1045,7 @@ local function battle(profile: any, rival: any)
 	local other: any = rival and champion(rival)
 	if not rival then
 		local near = table.find(Config.EGGS, Config.BY_ID[mine.id]) + math.random(-1, 1)
-		local wild = Config.EGGS[math.clamp(near, 1, #Config.EGGS - 1)] -- never the elite
+		local wild = Config.EGGS[math.clamp(near, 1, #Config.EGGS - 2)] -- never the elite or cosmic
 		other = { id = wild.id, level = math.random(1, mine.level) }
 	end
 	local power, otherPower = Config.earns(mine.id, mine.level), Config.earns(other.id, other.level)

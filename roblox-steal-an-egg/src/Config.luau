@@ -49,7 +49,7 @@ Config.PRODUCTS = { -- can be bought again and again
 	{ key = "eggelite", id = 3751596760, price = 50000, name = "MYTHIC ELITE DRAGON EGG", text = "1 in 100,000 on the map. It can't be stolen", egg = "elite" },
 }
 -- MERGE: two eggs of the same kind and level become one of the next level.
-Config.MAX_LEVEL = 5 -- the elite egg must earn more than any other egg at this level
+Config.MAX_LEVEL = 5 -- the cosmic egg must earn more than any other egg at this level, and the elite egg more than the rest
 Config.LEVEL_INCOME = 2.5 -- each level earns this many times more
 Config.LEVEL_SIZE = 0.15 -- and is this much bigger
 -- BATTLE: the stronger egg wins, never luck. The winner takes the loser's egg.
@@ -131,6 +131,7 @@ Config.EGGS = {
 	{ id = "phantom", name = "Phantom Egg", rarity = "EVENT", price = 170000, income = 2100, chance = 0, event = "mystery", style = "phantom", color = Color3.fromRGB(70, 25, 130) },
 	{ id = "dragon", name = "Golden Dragon Egg", rarity = "Mythic", price = 250000, income = 3000, chance = 0.2, style = "goldscales", color = Color3.fromRGB(255, 200, 40) },
 	{ id = "elite", name = "Mythic Elite Dragon Egg", rarity = "MYTHIC ELITE", price = 5000000, income = 200000, chance = 0, oneIn = 100000, style = "elite", color = Color3.fromRGB(255, 50, 100) },
+	{ id = "cosmic", name = "Cosmic Dragon Egg", rarity = "COSMIC", price = 50000000, income = 10000000, chance = 0, oneIn = 1000000, style = "cosmic", color = Color3.fromRGB(90, 230, 255) },
 }
 Config.RARITY_COLORS = {
 	Common = Color3.fromRGB(120, 235, 110),
@@ -139,6 +140,7 @@ Config.RARITY_COLORS = {
 	Legendary = Color3.fromRGB(255, 205, 40),
 	Mythic = Color3.fromRGB(255, 75, 75),
 	EVENT = Color3.fromRGB(255, 145, 40),
+	COSMIC = Color3.fromRGB(90, 230, 255),
 	["MYTHIC ELITE"] = Color3.fromRGB(255, 80, 200),
 }
 Config.BY_ID = {}

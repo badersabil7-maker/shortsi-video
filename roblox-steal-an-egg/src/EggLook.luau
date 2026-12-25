@@ -238,6 +238,28 @@ local STYLES: { [string]: (any, any) -> () } = {
 		horns(egg, Color3.fromRGB(255, 240, 150), 3)
 		sparkle(egg, info.color, 6)
 	end,
+	cosmic = function(egg, _) -- white-gold dragon scales, two rings, a crown and little planets
+		local ice, violet, gold = Color3.fromRGB(90, 230, 255), Color3.fromRGB(150, 70, 255), Color3.fromRGB(255, 215, 80)
+		egg.Color = Color3.fromRGB(15, 10, 45)
+		scales(egg, Color3.fromRGB(30, 20, 90), Color3.fromRGB(85, 40, 190), Enum.Material.Metal)
+		rings({ { -32, 6 }, { 0, 8 }, { 31, 7 } }, function(place, number)
+			add(egg, Vector3.new(0.3, 0.3, 0.75), place * CFrame.Angles(0, 0, math.rad(45)), if number % 2 == 0 then WHITE else ice, Enum.Material.Neon)
+		end)
+		horns(egg, gold, 7)
+		add(egg, Vector3.new(0.9, 0.9, 0.9), CFrame.new(0, 2.5, 0) * CFrame.Angles(math.rad(45), 0, math.rad(45)), ice, Enum.Material.Neon)
+		for ring, tilted in { 24, -24 } do
+			local flat = CFrame.Angles(math.rad(tilted), 0, math.rad(tilted / 2))
+			local reach = 2.3 + ring * 0.25
+			for step = 1, 16 do
+				add(egg, Vector3.new(1.08, 0.14, 0.3), flat * CFrame.Angles(0, math.rad(step * 22.5), 0) * CFrame.new(0, 0, reach),
+					if ring == 1 then ice else violet, Enum.Material.Neon)
+			end
+			for step = 0, 1 do
+				add(egg, Vector3.new(0.6, 0.6, 0.6), flat * CFrame.Angles(0, math.rad(step * 180 + ring * 60), 0) * CFrame.new(0, 0, reach), gold, Enum.Material.Neon, true)
+			end
+		end
+		shine(egg, ice)
+	end,
 	elite = function(egg, _)
 		egg.Color = Color3.fromRGB(20, 10, 30)
 		scales(egg, Color3.fromRGB(35, 20, 50), Color3.fromRGB(170, 20, 60), Enum.Material.Metal)
