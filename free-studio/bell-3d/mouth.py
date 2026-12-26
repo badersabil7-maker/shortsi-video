@@ -1,6 +1,6 @@
 import soundfile as sf,numpy as np,json
 for p,d in((1,'bell1'),(2,'bell'),(3,'bell3')):
-    x,sr=sf.read(f'../{d}/voice.wav');J=json.load(open(f't{p}.json'));N=round(J['dur']*30)+2;o=[];r=[]
+    x,sr=sf.read(f'voice{p}.wav');J=json.load(open(f't{p}.json'));N=round(J['dur']*30)+2;o=[];r=[]
     for i in range(N):
         a=int((i/30-.012)*sr);w=x[max(0,a):a+int(.045*sr)];
         if len(w)<200:o.append(0);r.append(0);continue

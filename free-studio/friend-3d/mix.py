@@ -35,11 +35,11 @@ for p in(1,2,3):
         add(boom(),.1,.5);add(gasp(),.35,.22);add(whoosh(.35),L[4]['e']-.55,.3);add(ding(),L[4]['e']-.1,.18);add(ding(2637),L[6]['e']+.05,.16)
         add(engine(1.9),L[7]['s']-.2,.3);add(squeal(),L[7]['s']+1.15,.07);add(thunk(),L[8]['s']-.1,.5);add(gasp(),L[8]['e']-.6,.2);add(boom(),L[11]['s']-.02,.7)
     if p==2:
-        steps(.05,L[0]['e']+.2);add(whoosh(),L[1]['s'],.2);add(boom(),L[6]['e']-.35,.6);add(f(r.normal(size=int(.35*sr)),1500,8000)*np.exp(-q_(.35)*9),L[6]['e']-.35,.25)
+        steps(.0,L[0]['e']+.2);add(boom(),.03,.5);add(whoosh(),L[1]['s'],.2);add(boom(),L[6]['e']-.35,.6);add(f(r.normal(size=int(.35*sr)),1500,8000)*np.exp(-q_(.35)*9),L[6]['e']-.35,.25)
         for i,n in enumerate((784,784,1047)):add(pluck(n,.5),L[7]['s']-.28+i*.12,.2)
         add(gasp(),L[8]['e']-.3,.25);add(thunk(),L[9]['e']-.15,.8);add(whoosh(.6),L[10]['s']+.5,.25);add(boom(),L[11]['s']-.05,.6);add(ding(1568),L[11]['e']+.2,.12)
     if p==3:
-        add(boom(),.1,.4);add(ding(1568),L[1]['e']-.2,.12)
+        add(boom(),.03,.5);add(gasp(),.1,.2);add(ding(1568),L[1]['e']-.2,.12)
         q=q_(L[4]['e']-L[4]['s']+.4);add(f(r.normal(size=len(q)),500,3500)*np.sin(np.pi*q/q[-1])**.5,L[4]['s']-.1,.12)
         add(gasp(),L[6]['e']-.1,.2);add(ding(2637),L[7]['s']+.6,.1);add(thunk(),L[8]['s'],.5);add(engine(L[8]['e']-L[8]['s']+.3),L[8]['s'],.16)
         for y in(0,.09):add(thunk(),L[9]['s']+.75+y,.9)
