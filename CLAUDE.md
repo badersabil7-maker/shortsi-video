@@ -12,4 +12,5 @@
   - Scary and mystery
 - Use free tools only. No paid credits. See `free-studio/README.md`.
 - Use original characters only. Nothing that looks like LEGO, Roblox or another brand.
+- Make Shorts only for now. Start long videos after the channel gets some views and subscribers.
 - Channel: The Untold Story.
