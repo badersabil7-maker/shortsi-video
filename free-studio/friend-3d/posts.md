@@ -20,7 +20,7 @@ An original animated story made with AI help. All characters and places are fict
 
 ## Part 2, friend_part2.mp4
 
-Title: Why was my poor friend's face on EVERY screen? 😱 (Part 2)
+Title: Why was my poor friend on the GIANT screen? 😱 (Part 2)
 
 Description:
 
