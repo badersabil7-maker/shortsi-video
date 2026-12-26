@@ -11,6 +11,7 @@
   - Hidden celebrity friend: a friend turns out to be secretly famous
   - Scary and mystery
 - Use free tools only. No paid credits. See `free-studio/README.md`.
+- The main character (the storyteller) is always the same boy in every story: same face, same brown hair, same red hoodie, blue pants and white shoes. In code this is `person()` with no options in `free-studio/bell-3d/lib.js`. Never change his look, and never give another character the same look.
 - Use original characters only. Nothing that looks like LEGO, Roblox or another brand.
 - Make Shorts only for now. Start long videos after the channel gets some views and subscribers.
 - Channel: The Untold Story.
