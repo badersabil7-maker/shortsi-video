@@ -3,6 +3,9 @@
 - Every story has exactly three parts.
 - Every part ends on a cliffhanger, including Part 3.
 - Every part starts with a strong hook in the first 5 seconds.
+- The very first frame shows the problem, never a calm setup. The first line speaks to the viewer ("you") or puts them inside the scene.
+- Every sentence gets its own moving shot. Cut lines that only explain.
+- Stop when the story stops: about one second after the last line. No closing question and no "Watch Part 2" screen in the video. Put the question in the description. See `free-studio/topics/lessons.md`.
 - Mix the story types. Do not make only scary stories. Rotate through:
   - Funny
   - Technical (tech)
