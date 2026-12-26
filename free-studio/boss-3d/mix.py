@@ -42,7 +42,7 @@ for p in(1,2,3):
         for j in range(n):q=q_(.09);a_=np.sin(2*np.pi*(500+300*r.random()+2600*q)*q)*np.sin(np.pi*q/.09);i=int(r.random()*1.4*sr);o[i:i+len(a_)]+=a_
         return o
     if p==1:
-        add(boom(),.75,.6);add(whoosh(.7),.5,.2);add(gasp(),L[1]['s'],.2);add(ding(1568),L[2]['s']+.2,.1)
+        add(boom(),.03,.7);add(whoosh(.7),.0,.2);add(gasp(),L[1]['s'],.2);add(ding(1568),L[2]['s']+.2,.1)
         for y in np.arange(L[3]['s'],L[3]['e'],.45):add(thunk(),y,.18)
         add(whoosh(.4),L[4]['s'],.2);add(thunk(),L[5]['e']-.35,.5);add(rumble(1.7),L[6]['s'],.75);add(boom(),L[6]['s']+.2,.5)
         for y in(0,.05,.1):add(thunk(),L[7]['s']+.95+y,.45)
