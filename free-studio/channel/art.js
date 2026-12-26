@@ -1,0 +1,8 @@
+const{chromium}=require('playwright'),fs=require('fs');(async()=>{const b=await chromium.launch(),p=await b.newPage();p.on('pageerror',e=>console.log(e.message));await p.goto('file://'+__dirname+'/scene.html');
+const go=async(w,h,f,n)=>{const d=await p.evaluate(([w,h,f])=>{cv.width=w;cv.height=h;eval(f);return cv.toDataURL('image/png').split(',')[1]},[w,h,f]);fs.writeFileSync(n,Buffer.from(d,'base64'))};
+await go(800,800,`g.fillStyle=lg(0,0,0,800,'#1b1450','#5a3c8c');g.fillRect(0,0,800,800);E(400,400,370,370,rg(400,400,370,'#fff3dc','#e3c2c8'));P('#110b22',[190,800],[290,570],[510,570],[610,800]);at(400,560,2.35,()=>bell(1))`,'logo.png');
+const banner=n=>`g.fillStyle=lg(0,0,0,1152,'#15103a','#3a2a70','#7a4c8f');g.fillRect(0,0,2048,1152);for(let i=0;i<130;i++){g.globalAlpha=.3+.6*rnd(i+7);E(rnd(i)*2048,rnd(i+99)*620,2.5,2.5,'#fff')}g.globalAlpha=1;E(1024,430,420,420,rg(1024,430,420,'#f7e3c844','#f7e3c800'));
+for(let i=0;i<7;i++)house(i*310-40,960,265,250+rnd(i+2)*70,i+3,[i%3==0?0:1,i%2]);g.fillStyle=lg(0,960,0,1152,'#4a3768','#17102b');g.fillRect(0,960,2048,192);
+at(1530,985,.62,()=>ringer(0,{eyes:1}));at(520,985,.86,()=>kid(1,{eye:1.2,lx:1}));for(let i=0;i<8;i++)E(i*290,1000,380,70,rg(i*290,1000,380,'#c7afdc66','#c7afdc00'));
+g.textAlign='center';g.lineJoin='round';g.font='800 104px "Liberation Sans"';g.lineWidth=24;g.strokeStyle='#0a0618';g.strokeText('${n}',1024,590);g.fillStyle='#ffd35c';g.fillText('${n}',1024,590);g.font='700 42px "Liberation Sans"';g.lineWidth=14;g.strokeText('Strange towns. One rule. Don\\'t break it.',1024,668);g.fillStyle='#fff';g.fillText('Strange towns. One rule. Don\\'t break it.',1024,668)`;
+await go(2048,1152,banner('Bell Town Stories'),'banner.png');await b.close()})()
