@@ -5,4 +5,4 @@ const banner=n=>`g.fillStyle=lg(0,0,0,1152,'#15103a','#3a2a70','#7a4c8f');g.fill
 for(let i=0;i<7;i++)house(i*310-40,960,265,250+rnd(i+2)*70,i+3,[i%3==0?0:1,i%2]);g.fillStyle=lg(0,960,0,1152,'#4a3768','#17102b');g.fillRect(0,960,2048,192);
 at(1530,985,.62,()=>ringer(0,{eyes:1}));at(520,985,.86,()=>kid(1,{eye:1.2,lx:1}));for(let i=0;i<8;i++)E(i*290,1000,380,70,rg(i*290,1000,380,'#c7afdc66','#c7afdc00'));
 g.textAlign='center';g.lineJoin='round';g.font='800 104px "Liberation Sans"';g.lineWidth=24;g.strokeStyle='#0a0618';g.strokeText('${n}',1024,590);g.fillStyle='#ffd35c';g.fillText('${n}',1024,590);g.font='700 42px "Liberation Sans"';g.lineWidth=14;g.strokeText('Strange towns. One rule. Don\\'t break it.',1024,668);g.fillStyle='#fff';g.fillText('Strange towns. One rule. Don\\'t break it.',1024,668)`;
-await go(2048,1152,banner('Bell Town Stories'),'banner.png');await b.close()})()
+await go(2048,1152,banner('The Untold Story'),'banner.png');await b.close()})()
