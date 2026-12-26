@@ -4,7 +4,7 @@ Each goes public at 10 PM Saudi time (19:00 UTC) on The Untold Story.
 
 ## Part 1, December 27, bell_part1.mp4
 
-Title: Everyone hides when this bell rings. Would you look? 🔔 (Part 1)
+Title: Everyone hides when the bell rings. And I saw why. 🔔 (Part 1)
 
 Description:
 
