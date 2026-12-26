@@ -1,6 +1,6 @@
 # Posts for My Poor Friend
 
-Scheduled for December 30, December 31 and January 1, 10 PM Saudi time, The Untold Story. Upload only after the owner says the hook is okay.
+Scheduled for December 30, December 31 and January 1, 10 PM Saudi time, The Untold Story. The owner said the hook is strong on December 26, 2026, so these can be uploaded.
 
 ## Part 1, friend_part1.mp4
 
