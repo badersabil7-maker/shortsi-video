@@ -1,6 +1,6 @@
 # Posts for My Poor Friend
 
-Not scheduled yet. Suggested: December 30, December 31 and January 1, 10 PM Saudi time, The Untold Story.
+Scheduled for December 30, December 31 and January 1, 10 PM Saudi time, The Untold Story. Upload only after the owner says the hook is okay.
 
 ## Part 1, friend_part1.mp4
 

@@ -117,4 +117,16 @@ view(0,1.5,5.9,0,1.36,0,33);cam.aspect=W/H;
 hemi.intensity=1.15;key.intensity=2.1;key.color.set('#ffe6d0');rim.intensity=3;rim.color.set('#ff7ad8');sc.environmentIntensity=.3;
 lit(p1,.0,1.5,2.6,1.6,'#ffc060');R.toneMappingExposure=1.05;R.render(sc,cam);
 g.drawImage(R.domElement,0,0);const q=g.createRadialGradient(540,960,430,540,960,760);q.addColorStop(0,'rgba(20,8,50,0)');q.addColorStop(1,'rgba(20,8,50,.6)');g.fillStyle=q;g.fillRect(0,0,W,H)};
+
+window.banner=()=>{const BW=2048,BH=1152;cv.width=BW;cv.height=BH;R.setSize(BW,BH,false);cam.aspect=BW/BH;
+use(SCH,'x',ME,FR,VI,DR);SCH.visible=false;sc.fog.density=0;mask.visible=true;
+const arms=()=>ME.userData.arm.forEach((a,j)=>{const s=j?1:-1;a.rotation.set(-.62,0,s*.06);a.userData.f.rotation.set(-1.2,0,-s*.3)});
+put(ME,-2.2,0,.5,.12);pose(ME,1,{scared:1,eye:1.18,smile:.75,noblink:1,brow:.8});arms();book.position.set(0,.79,.58);book.rotation.set(-.12,0,.05);book.scale.setScalar(.66);
+put(FR,2.2,0,.5,-.15);pose(FR,1,{lx:-.4,noblink:1,eye:1.1});
+put(VI,-3.75,0,-.6,.2,1.05);pose(VI,1,{smile:1,noblink:1,lx:.4});
+put(DR,3.95,0,-1.2,-.2,1.3);DR.userData.body.add(mesh(new T.CylinderGeometry(.13,.17,.4,24),M('#e0b090',.6),0,1.22,0));pose(DR,1,{noblink:1,mouth:0});
+back.position.set(0,1.6,-4);back.scale.setScalar(16);stars.forEach((q,i)=>q.position.set((rnd(i+3)-.5)*11,-.4+rnd(i+31)*4.2,-2));
+view(0,1.85,10.5,0,1.5,0,29);hemi.intensity=1.15;key.intensity=2.1;key.color.set('#ffe6d0');rim.intensity=3;rim.color.set('#ff7ad8');sc.environmentIntensity=.3;R.toneMappingExposure=1.05;R.render(sc,cam);g.drawImage(R.domElement,0,0);
+const T1=(s,y,z,c)=>{g.font=`800 ${z}px Poppins`;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=z*.2;g.strokeStyle='#1a0b40';g.strokeText(s,1024,y);g.fillStyle=c;g.fillText(s,1024,y)};
+T1('THE UNTOLD',500,104,'#fff');T1('STORY',612,118,'#ffc84a');T1('Every story has a twist',706,38,'#fff')};
 window.ready=1;
