@@ -20,4 +20,5 @@
 
 - Claude manages the channel: stories, titles, captions, hashtags, pictures and schedule. No need to ask about each step.
 - Always show the owner each new video before it is uploaded, and ask if the hook is strong. Upload only after the owner says the hook is okay.
+- Every day, check online which video topics are getting millions of views, and use those topics for the next stories. Take only the idea. Never copy a title, script, character or scene. Keep notes in `free-studio/topics/README.md`.
 - Never pay, upgrade or enter a card.
