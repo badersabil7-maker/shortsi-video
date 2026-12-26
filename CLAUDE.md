@@ -15,3 +15,9 @@
 - Use original characters only. Nothing that looks like LEGO, Roblox or another brand.
 - Make Shorts only for now. Start long videos after the channel gets some views and subscribers.
 - Channel: The Untold Story.
+
+# How we work (from the channel owner, December 26, 2026)
+
+- Claude manages the channel: stories, titles, captions, hashtags, pictures and schedule. No need to ask about each step.
+- Always show the owner each new video before it is uploaded, and ask if the hook is strong. Upload only after the owner says the hook is okay.
+- Never pay, upgrade or enter a card.
