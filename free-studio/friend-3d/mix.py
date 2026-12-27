@@ -1,5 +1,6 @@
 import numpy as np, soundfile as sf, json,sys
 from scipy.signal import butter,sosfilt,resample_poly
+CU=open('../cues.py').read()
 sr=48000;r=np.random.default_rng(5)
 f=lambda x,lo,hi:sosfilt(butter(2,[lo,hi],'band',fs=sr,output='sos'),x)
 def q_(d):return np.arange(int(d*sr))/sr
@@ -44,6 +45,7 @@ for p in(1,2,3):
         add(gasp(),L[6]['e']-.1,.2);add(ding(2637),L[7]['s']+.6,.1);add(thunk(),L[8]['s'],.5);add(engine(L[8]['e']-L[8]['s']+.3),L[8]['s'],.16)
         for y in(0,.09):add(thunk(),L[9]['s']+.75+y,.9)
         add(boom(),L[10]['e']+.1,.8)
+    exec(CU);cues('rich',p)
     v,_=sf.read(f'voice{p}.wav');v=resample_poly(v,2,1)[:N];v=np.pad(v,(0,N-len(v)))
-    e=np.convolve(abs(v),np.ones(4800)/4800,'same');y=v+m*(1-.5*np.clip(e*9,0,1));y*=np.minimum(1,(D-t)*4)
+    e=np.convolve(abs(v),np.ones(4800)/4800,'same');y=v+m*(1-.6*np.clip(e*9,0,1));y*=np.minimum(1,(D-t)*4)
     sf.write(f'raw{p}.wav',np.tanh(y*1.1)*.9,sr)

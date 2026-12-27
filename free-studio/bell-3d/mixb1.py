@@ -22,6 +22,7 @@ for x in np.arange(L[8]['s'],L[10]['s'],.75):
     q=np.arange(int(.3*sr))/sr;h=np.sin(2*np.pi*55*q)*np.exp(-q*16);add(h,x,.35);add(h,x+.2,.22)
 for x in(L[9]['s']+.1,L[9]['s']+1.15):add(bell(3),x,.28)
 add(bell(4,123),L[10]['e']+.05,.5)
+exec(open('../cues.py').read());cues('bell',1)
 v,s0=sf.read('voice1.wav');v=resample_poly(v,2,1)[:N];v=np.pad(v,(0,N-len(v)))
-e=np.convolve(abs(v),np.ones(4800)/4800,'same');y=v+m*(1-.45*np.clip(e*9,0,1));y*=np.minimum(1,(D-t)*4)
+e=np.convolve(abs(v),np.ones(4800)/4800,'same');y=v+m*(1-.58*np.clip(e*9,0,1));y*=np.minimum(1,(D-t)*4)
 sf.write('raw1.wav',np.tanh(y*1.1)*.9,sr)

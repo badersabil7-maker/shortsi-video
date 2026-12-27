@@ -1,5 +1,6 @@
 import numpy as np, soundfile as sf, json,sys
 from scipy.signal import butter,sosfilt,resample_poly
+CU=open('../cues.py').read()
 sr=48000;r=np.random.default_rng(5)
 f=lambda x,lo,hi:sosfilt(butter(2,[lo,hi],'band',fs=sr,output='sos'),x)
 def q_(d):return np.arange(int(d*sr))/sr
@@ -46,7 +47,7 @@ for p in(1,2,3):
         for y in np.arange(L[3]['s'],L[3]['e'],.45):add(thunk(),y,.18)
         add(whoosh(.4),L[4]['s'],.2);add(thunk(),L[5]['e']-.35,.5);add(rumble(1.7),L[6]['s'],.75);add(boom(),L[6]['s']+.2,.5)
         for y in(0,.05,.1):add(thunk(),L[7]['s']+.95+y,.45)
-        add(boom(),L[10]['s']+1.42,.7);add(boom(),L[11]['e']+.2,.8);add(gasp(),L[11]['e']+.25,.3)
+        add(boom(),L[10]['s']+.85,.7);add(boom(),L[11]['e']+.2,.8);add(gasp(),L[11]['e']+.25,.3)
     if p==2:
         add(boom(),.1,.5);add(gasp(),L[0]['s']+2.2,.22)
         for y in np.arange(L[2]['s'],L[2]['e']+.1,.57):add(boom(),y,.4)
@@ -54,10 +55,11 @@ for p in(1,2,3):
         add(ring(),L[8]['s']-.1,.2);add(ring(),L[8]['s']+.65,.2);add(thunk(),L[9]['s']+.2,.35);add(boom(),L[10]['e']+.12,.8)
     if p==3:
         add(boom(),.1,.6);add(engine(L[1]['e']-L[1]['s']+.4),L[1]['s']-.15,.4);add(squeal(),L[1]['e']-.3,.05)
-        add(slam(),L[2]['s']+.82,1.3);add(boom(),L[2]['s']+.82,.6);add(ding(2093),L[3]['s']+.3,.12);add(bub(9),L[4]['s'],.13);add(bub(5),L[5]['s']-.2,.08)
+        add(slam(),L[2]['s']+.1,1.3);add(boom(),L[2]['s']+.1,.6);add(ding(2093),L[3]['s']+.3,.12);add(bub(9),L[4]['s'],.13);add(bub(5),L[5]['s']-.2,.08)
         add(ding(2637),L[7]['e']-.35,.14);add(boom(),L[8]['e']-.75,.7);add(whoosh(.6),L[9]['s']+.45,.3)
         for y in(0,.06):add(thunk(),L[9]['s']+.8+y,.4)
         add(whoosh(.3),L[10]['e']+.42,.3);add(thunk(),L[10]['e']+.68,.7);add(boom(),L[10]['e']+.7,.7)
+    exec(CU);cues('boss',p)
     v,_=sf.read(f'voice{p}.wav');v=resample_poly(v,2,1)[:N];v=np.pad(v,(0,N-len(v)))
-    e=np.convolve(abs(v),np.ones(4800)/4800,'same');y=v+m*(1-.5*np.clip(e*9,0,1));y*=np.minimum(1,(D-t)*4)
+    e=np.convolve(abs(v),np.ones(4800)/4800,'same');y=v+m*(1-.6*np.clip(e*9,0,1));y*=np.minimum(1,(D-t)*4)
     sf.write(f'raw{p}.wav',np.tanh(y*1.1)*.9,sr)

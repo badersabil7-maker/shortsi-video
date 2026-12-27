@@ -42,7 +42,9 @@ u.eye=[-1,1].map(s=>{const pu=G(mesh(SP,M(o.iris||'#5b3a26',.2),0,0,0,{s:[.068,.
 u.brow=[-1,1].map(s=>{const b=mesh(cap(.021,.13),hair,s*.18,.235,.425,{r:[0,s*.35,Math.PI/2+s*.18],cast:false});q.add(b);return b});
 u.mo=mesh(SP,M('#5a1f2c',.5),0,-.215,.405,{s:[.06,.05,.03],cast:false});const sm=new T.TorusGeometry(.17,.02,10,30,Math.PI*.86);u.sm=mesh(sm,M('#4a1522',.4),0,-.11,.418,{r:[.22,0,Math.PI*1.07],cast:false});u.sm.visible=false;u.te=mesh(SP,M('#fff6ea',.35),0,.6,.6,{s:[.66,.2,.28],cast:false});u.to=mesh(SP,M('#d8606c',.5),0,-.55,.58,{s:[.62,.36,.3],cast:false});u.mo.add(u.te,u.to);
 u.lid=[-1,1].map(s=>{const l=mesh(new T.TorusGeometry(.105,.015,10,26,Math.PI*.8),M('#5a2c2c',.6),s*.18,.085,.432,{r:[0,s*.38,Math.PI*1.1],cast:false});l.visible=false;q.add(l);return l});
-q.add(u.mo,u.sm);
+q.add(u.mo,u.sm);u.fr=mesh(new T.TorusGeometry(.12,.02,10,30,Math.PI*.8),M('#4a1522',.4),0,-.33,.395,{r:[.35,0,Math.PI*.1],cast:false});u.fr.visible=false;q.add(u.fr);
+const tm=new T.MeshStandardMaterial({color:'#a9d8ff',roughness:.05,emissive:'#3f8fe8',emissiveIntensity:.3,transparent:true,opacity:.8});u.tear=[];for(const s of[-1,1]){const w=mesh(SP,tm,s*.18,-.075,.43,{s:[.085,.02,.03],cast:false});w.visible=false;q.add(w);u.tear.push({w,s});for(let j=0;j<4;j++){const d=mesh(SP,tm,0,0,0,{s:[.026,.04,.02],cast:false});d.visible=false;q.add(d);u.tear.push({d,s,j})}}
+u.sweat=mesh(SP,tm,0,0,0,{s:[.024,.036,.018],cast:false});u.sweat.visible=false;q.add(u.sweat);
 // hair
 const cp=(rx,ry,rz,th,tilt)=>mesh(new T.SphereGeometry(1,40,24,0,Math.PI*2,0,Math.PI*th),hair,0,.02,-.02,{s:[rx,ry,rz],r:[tilt,0,0]});hair.side=T.DoubleSide;
 if(o.hair==='bun'){q.add(cp(.53,.52,.51,.5,-.42),mesh(SP,hair,0,.5,-.2,{s:[.21,.19,.21]}),mesh(SP,hair,0,-.02,-.2,{s:[.47,.5,.34]}));for(const s of[-1,1])q.add(mesh(SP,hair,s*.24,.34,.27,{s:[.27,.12,.16],r:[.5,0,-s*.55]}))}
@@ -55,14 +57,18 @@ export const gz=(t,f,s=.09,sd=0)=>{const L=Math.PI/f,n=Math.floor(t/L),v=i=>(i%2
 let VO=[];export const voice=a=>VO=a||[];
 const blinkAt=(t,ph)=>{const L=2.9,x=t+ph*7.3,n=Math.floor(x/L),s=(x-n*L)-(.5+1.9*rnd(n+ph*31));const one=q=>q<0||q>.23?0:q<.08?ease(q/.08):q<.12?1:1-ease((q-.12)/.11);return Math.max(one(s),rnd(n+ph*13+4)>.72?one(s-.3):0)};
 let PH=0;
-export function pose(p,t,o={}){const u=p.userData,b=Math.sin(t*2.6+(o.ph||0));u.body.scale.y=1+b*.008;const ph=p.userData.ph??=PH++,bk=o.noblink?0:blinkAt(t,ph),bl=1-.93*bk,ms=o.noblink?0:.07*gz(t,4.3,.05,ph*9);
-u.eye.forEach((e,i)=>{const k=o.eye??1;e.scale.set(mix(1,k,.6)*(1+.05*bk),k*bl,1);e.visible=bk<.88;u.lid[i].visible=bk>=.88;const gw=o.glow||0,d=e.userData;d.pu.visible=gw<.5;d.pu.position.set(cl((o.lx||0)+ms,-1.05,1.05)*.042-(i?1:-1)*.014,cl(o.ly||0,-1,1)*.05,.052);d.pu.scale.setScalar(1/Math.sqrt(k));d.wm.emissive.set('#ffb52e');d.wm.emissiveIntensity=gw*1.1;u.gl[i].material.opacity=gw*.3});
-u.brow.forEach((e,i)=>{const s=i?1:-1;e.position.y=.235+((o.eye??1)-1)*.13+(o.brow||0)*.03;e.position.y-=bk*.018;e.rotation.z=Math.PI/2-s*mix(.12+.2*(o.fear||0),-.35,+o.angry||0)});
-const vi=t*30,v0=VO[Math.floor(vi)]||[0,0],v1=VO[Math.floor(vi)+1]||v0,op=o.talk?mix(v0[0],v1[0],vi%1):0,wd=mix(v0[1],v1[1],vi%1),smk=o.talk&&op>.08?0:+o.smile||0;
+export const EMO=new Map();
+export function pose(p,t,o={}){{const e=EMO.get(p);if(e)o={...o,...e}}const u=p.userData,TR=+(o.trem??(o.fear?.45*o.fear:o.scared?.3:0)),SD=+(o.sad||0),CR=+(o.cry||0);const b=Math.sin(t*2.6+(o.ph||0));u.body.scale.y=1+b*.008;const ph=p.userData.ph??=PH++,bk=o.noblink?0:blinkAt(t,ph),bl=1-.93*bk,ms=o.noblink?0:.07*gz(t,4.3,.05,ph*9);
+u.eye.forEach((e,i)=>{const k=o.eye??1;e.scale.set(mix(1,k,.6)*(1+.05*bk),k*bl,1);e.visible=bk<.88;u.lid[i].visible=bk>=.88;const gw=o.glow||0,d=e.userData;d.pu.visible=gw<.5;d.pu.position.set(cl((o.lx||0)+ms,-1.05,1.05)*.042-(i?1:-1)*.014,cl(o.ly||0,-1,1)*.05,.052);d.pu.scale.setScalar((1-.16*Math.min(1,TR))/Math.sqrt(k));d.wm.emissive.set('#ffb52e');d.wm.emissiveIntensity=gw*1.1;u.gl[i].material.opacity=gw*.3});
+u.brow.forEach((e,i)=>{const s=i?1:-1;e.position.y=.235+((o.eye??1)-1)*.13+(o.brow||0)*.03;e.position.y+=.02*SD+.008*Math.sin(t*9)*TR-bk*.018-.03*(+o.angry||0);e.rotation.z=Math.PI/2-s*mix(.12+.3*Math.max(o.fear||0,SD*1.25),-.42,+o.angry||0)});
+const vi=t*30,v0=VO[Math.floor(vi)]||[0,0],v1=VO[Math.floor(vi)+1]||v0,op=o.talk?mix(v0[0],v1[0],vi%1):0,wd=mix(v0[1],v1[1],vi%1),smk=(o.talk&&op>.08)||CR>.3||SD>.3&&!o.smile?0:+o.smile||0,LD=1+.45*(+o.loud||0);
 u.sm.visible=smk>.05;u.mo.visible=!u.sm.visible;u.sm.scale.set(mix(.4,1,smk),mix(.3,1,smk),1);
-if(o.talk)u.mo.scale.set(mix(.05,.092,wd)*(1-.1*op),.013+.092*op*mix(1,.72,wd),.032);else{const r=o.mouth??.35;u.mo.scale.set(.055+.012*r,.02+.05*r+.002*b,.03)}
+if(o.talk)u.mo.scale.set(mix(.05,.092,wd)*(1-.1*op),.013+.092*op*mix(1,.72,wd)*LD,.032);else{const r=o.mouth??.35;u.mo.scale.set(.055+.012*r,.02+.05*r+.002*b,.03)}
+u.fr.visible=SD>.3&&!u.sm.visible&&!(o.talk&&op>.08)&&(o.talk||(o.mouth??0)<.5);if(u.fr.visible){u.mo.visible=false;u.fr.scale.set(.85+.15*SD,.45+.45*SD+.05*Math.sin(t*23)*TR,1)}
+const wx=.49,wy=.47,wz=.455;u.tear.forEach(c=>{if(c.w){c.w.visible=CR>.05&&bk<.6;return}const f=((t*.62+c.j*.25+(c.s>0?.13:0))%1),y=-.08-.27*ease(f),x=c.s*(.2+.035*f);c.d.visible=CR>c.j*.22+.02;c.d.position.set(x,y,wz*Math.sqrt(Math.max(.05,1-(x/wx)**2-(y/wy)**2))+.008);c.d.scale.set(.026*(1-.3*f),.045,.018)});
+{const f=(t*.45)%1,x=.4,y=.14-.36*f;u.sweat.visible=TR>.35&&!o.glow;u.sweat.position.set(x,y,wz*Math.sqrt(Math.max(.03,1-(x/wx)**2-(y/wy)**2))+.012)}
 u.te.visible=u.mo.scale.y>.045;u.to.visible=u.mo.scale.y>.04;
-u.head.rotation.set(o.hx||0,(o.hy||0),(o.hz||0)+b*.012);const w=o.walk?Math.sin(t*o.walk+(o.ph||0)):0,am=o.run?1.1:.65;if(u.leg){u.leg[0].rotation.x=w*am;u.leg[1].rotation.x=-w*am}p.userData.body.position.y=Math.abs(w)*.05;u.body.rotation.x=o.lean||0;
+u.head.rotation.set(o.hx||0,(o.hy||0),(o.hz||0)+b*.012+TR*(.011*Math.sin(t*41)+.007*Math.sin(t*67+1)));const w=o.walk?Math.sin(t*o.walk+(o.ph||0)):0,am=o.run?1.1:.65;if(u.leg){u.leg[0].rotation.x=w*am;u.leg[1].rotation.x=-w*am}p.userData.body.position.y=Math.abs(w)*.05;u.body.rotation.x=o.lean||0;u.body.position.x=TR*.007*Math.sin(t*53);if(CR>.3){const z=Math.max(0,Math.sin(t*7.5))**4;u.body.position.y+=.03*z*CR;u.head.rotation.x-=.05*z*CR}
 u.arm.forEach((a,i)=>{const s=i?1:-1,f=a.userData.f;a.rotation.set((i?w:-w)*am,0,s*.2);f.rotation.set(o.run?-1.1:-.18,0,0)});
 if(o.wave!=null){const a=u.arm[o.waveArm??1],s=(o.waveArm??1)?1:-1;a.rotation.set(-.15,0,s*1.75);a.userData.f.rotation.set(0,0,s*(.95+Math.sin(o.wave)*.42))}
 if(o.knock!=null){const a=u.arm[1];a.rotation.set(-1.95,0,.12);a.userData.f.rotation.set(-.55+o.knock*.55,0,0)}
