@@ -18,6 +18,7 @@
   - Rich versus poor: the boy telling the story is poor and the other boy is rich
   - Hidden celebrity friend: a friend turns out to be secretly famous
   - Scary and mystery
+- Countdown videos ("5 funny things") with real clips are a separate test format the owner asked for on December 27, 2026: one video, no parts, numbers on the side. Use only clips that are free to reuse, never streamers' videos without permission. See `free-studio/real-top5/README.md`.
 - Use free tools only. No paid credits. See `free-studio/README.md`.
 - The main character (the storyteller) is always the same boy in every story: same face, same brown hair, same red hoodie, blue pants and white shoes. In code this is `person()` with no options in `free-studio/bell-3d/lib.js`. Never change his look, and never give another character the same look.
 - Use original characters only. Nothing that looks like LEGO, Roblox or another brand.
