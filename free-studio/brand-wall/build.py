@@ -4,7 +4,7 @@ i1=next(i for i,l in enumerate(B) if l.startswith('// ---- feelings'))
 top='\n'.join(B[:i0+1]);tail='\n'.join(B[i1:])
 a=tail.index('const FEEL=');b=tail.index('// ---- post');tail=tail[:a]+open('feel.js').read()+tail[b:]
 import re
-tail=re.sub(r"const HOT=/[^\n]*?/i,","const HOT=/zero|right here|free|comment|a deal|tag one|one slot|it's over|number one/i,",tail)
+tail=re.sub(r"const HOT=/[^\n]*?/i,","const HOT=/zero|right here|free|comment|a deal|mention|one slot|number one/i,",tail)
 tail=re.sub(r"COL=\{[^}]*\}","COL={}",tail)
 tail=tail.replace('PT=t;meH.visible=false;','PT=t;')
 tail=tail.replace('PEOPLE=[ME,BIG,','PEOPLE=[ME,')

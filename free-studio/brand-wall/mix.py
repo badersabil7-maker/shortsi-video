@@ -54,7 +54,7 @@ for p in(1,):
     add(boom(),.05,.45);add(boom(),E_(0)-.55,.35);add(whoosh(.45),S(1)-.15,.2);add(ding(2093),S(1)+.4,.12)
     add(thunk(),S(2)+.5,.9);arp(win,S(2)+.55,.1);add(ding(1568),S(3)+.45,.12)
     add(whoosh(.35),S(4)-.1,.16);add(ding(2093),S(4)+.95,.16);add(ding(2637),S(4)+1.05,.12)
-    add(ding(1568),S(5)+.7,.12);add(whoosh(.4),S(6)-.1,.14);add(boom(),E_(6)-.5,.4)
+    add(whoosh(.4),S(5)-.1,.14);add(whoosh(.3),S(6)-.05,.14);add(ding(1568),S(6)+.4,.14)
     add(whoosh(.5),E_(7)+.05,.2);add(ding(2093),E_(7)+.35,.14)
     v,_=sf.read(f'voice{p}.wav');v=resample_poly(v,2,1)[:N];v=np.pad(v,(0,N-len(v)))
     e=np.convolve(abs(v),np.ones(4800)/4800,'same');y=v+m*(1-.6*np.clip(e*9,0,1));y*=np.minimum(1,(D-t)*4)
