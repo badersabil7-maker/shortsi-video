@@ -1,3 +1,9 @@
+# Current status (owner, December 27, 2026). This comes before every rule below.
+
+- All old projects are cancelled: The Untold Story and STRANGE BUT TRUE. Do not make, schedule or upload anything for them unless the owner asks again.
+- No automatic uploads and no scheduled tasks, on any channel. The owner posts every video by hand.
+- The only active project is 100 Slots (YouTube and Instagram): see `free-studio/brand-wall/README.md`. For each video, give the owner the video file, title, description and hashtags.
+
 # Story rules (from the channel owner)
 
 - Every story has exactly three parts.
