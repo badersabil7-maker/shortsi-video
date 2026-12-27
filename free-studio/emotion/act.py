@@ -12,7 +12,25 @@ MOOD=dict(
  mon=(.88,1,1.1,0,0,1.25,.2),
  hero=(1.1,1.04,1.6,0,0,1.15,.2))
 k=Kokoro('models/k.onnx','models/v.bin');r=np.random.default_rng(2)
+CLEAN=False
+# clean voices: the free voice as it is. A child is a light voice played a little faster, nothing else is changed.
+NAT=dict(N=('am_michael',1,1.04),K=('am_puck',1.13,.97),V=('am_liam',1.1,.98),Y=('af_heart',1.09,.97),S=('am_onyx',1,.9),Z=('am_puck',1.1,1.0),Y2=('af_bella',1.08,1.0),V2=('am_fenrir',1.1,1.0),M2=('af_nicole',1.06,1.1))
+FEELS=dict(tell=(1,1),low=(.95,.93),whisper=(.92,.8),fear=(1.04,1.03),panic=(1.1,1.18),angry=(1.03,1.12),awe=(.96,1),joy=(1.05,1.1),cold=(.92,1),sad=(.93,.92),hero=(1.02,1.14))
+def clean(w,l,md):
+    v,pt,sp0=NAT[w];sp,gn=FEELS[md]
+    a,sr=k.create(l,voice=v,speed=sp0*sp/pt**.6,lang='en-us');i=np.where(abs(a)>.008)[0];a=a[max(0,i[0]-700):i[-1]+2400].astype(np.float64)
+    if pt!=1:
+        from scipy.signal import resample_poly
+        a=resample_poly(a,100,round(100*pt))
+    y=a/np.sqrt((a[abs(a)>.02*abs(a).max()]**2).mean())*.13*gn
+    if w=='S':
+        from scipy.signal import butter,sosfilt
+        y=sosfilt(butter(3,[320,3300],'band',fs=sr,output='sos'),y)*1.5
+    e=min(240,len(y)//4);y[:e]*=np.linspace(0,1,e);y[-900:]*=np.linspace(1,0,900)
+    return y,sr
 def say(w,l,md):
+    if w=='Q':return np.zeros(int(md*24000)),24000
+    if CLEAN:return clean(w,l,md)
     v,pt=VOICE[w];sp,ph,rg,tm,wh,gn,dr=MOOD[md]
     a,sr=k.create(l,voice=v,speed=sp,lang='en-us');i=np.where(abs(a)>.01)[0];a=a[max(0,i[0]-400):i[-1]+1500].astype(np.float64)
     f0,t=pw.harvest(a,sr,f0_floor=60,f0_ceil=500);S=pw.cheaptrick(a,f0,t,sr);ap=pw.d4c(a,f0,t,sr)
@@ -32,7 +50,8 @@ def say(w,l,md):
     if tm>.03:y=y*(1+.12*np.sin(2*np.pi*6.3*np.arange(len(y))/sr))
     e=min(300,len(y)//4);y[:e]*=np.linspace(0,1,e);y[-e:]*=np.linspace(1,0,e)
     return y,sr
-def run(P,crowd=None):
+def run(P,crowd=None,clean=False):
+    global CLEAN;CLEAN=clean
     for p,L in P.items():
         out=[np.zeros(2400)];t=.1;T=[]
         for segs,gap in L:
@@ -43,7 +62,7 @@ def run(P,crowd=None):
                     for v2,o in(('F',500),('E',1100),('D',800)):
                         z,_=say(v2,l,'dark');z=np.interp(np.linspace(0,len(z)-1,len(y)),np.arange(len(z)),z);y=y+.5*np.concatenate([np.zeros(o),z])[:len(y)]
                 if w=='Z':
-                    for v2,o in(('Y',400),('F',900),('V',650),('K',1300)):
+                    for v2,o in((('Y',250),('V2',500),('Y2',650)) if CLEAN else (('Y',400),('F',900),('V',650),('K',1300))):
                         z,_=say(v2,l,md);z=np.interp(np.linspace(0,len(z)-1,len(y)),np.arange(len(z)),z);y=y+.55*np.concatenate([np.zeros(o),z])[:len(y)]
                 if w in('B','C'):
                     q=np.arange(int(.7*sr))/sr;ir=r.normal(size=len(q))*np.exp(-q*8);y=np.concatenate([y,np.zeros(int(.25*sr))]);wt=fftconvolve(y,ir)[:len(y)];y=y+wt/abs(wt).max()*abs(y).max()*.3

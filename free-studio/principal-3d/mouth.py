@@ -8,6 +8,8 @@ for p in(1,2,3):
     o=np.array(o);r=np.array(r);n=np.percentile(o[o>.01],88);e=np.clip((o/n-.12)/.88,0,1)**.7
     e=np.array([.2*e[max(0,i-1)]+.6*e[i]+.2*e[min(N-1,i+1)] for i in range(N)])
     v=e>.1;lo,hi=np.percentile(r[v],[15,85]);wd=np.clip((r-lo)/(hi-lo),0,1);wd=np.convolve(wd,[.25,.5,.25],'same')
+    for l in J['lines']:
+        if l['who']=='Q':e[int(l['s']*30):int(l['e']*30)]=0
     # pauses inside each line
     G=[]
     for l in J['lines']:

@@ -8,6 +8,8 @@
 - Put strong emotion in every video: characters speak their own lines (scream, cry, whisper), faces cry, shake and get angry, close-ups on big moments, and silence or a heartbeat before a scare. Never let one calm voice tell everything. See `free-studio/emotion/README.md`.
 - Put a short text hook in big words on the screen for the first 3 seconds of every new video. It opens a question, and the answer comes late in the video. See `free-studio/topics/lessons.md`.
 - Do not use too many emotions. From the fourth story on, each part gets one big emotional moment, and the rest is normal, natural acting. Tears, shaking and screams are rare (owner, December 27, 2026).
+- Do not tell everything (owner, December 27, 2026). The storyteller says little and never explains a secret. Show it in a silent shot, let the viewer guess, and keep at least one question open until the end of each part.
+- Voices must sound normal: use the clean Kokoro voice (`clean=True` in `free-studio/emotion/act.py`), with no pitch changing tool, no fake whisper and no choppy commas.
 - Stop when the story stops: about one second after the last line. No closing question and no "Watch Part 2" screen in the video. Put the question in the description. See `free-studio/topics/lessons.md`.
 - Mix the story types. Do not make only scary stories. Rotate through:
   - Funny
@@ -28,4 +30,5 @@
 - Claude manages the channel: stories, titles, captions, hashtags, pictures and schedule. No need to ask about each step.
 - Always show the owner each new video before it is uploaded, and ask if the hook is strong. Upload only after the owner says the hook is okay.
 - Every day, find the topic that is hot and going viral in many videos, make the next story from it, and message the owner to check the video. Take only the idea. Never copy a title, script, character or scene. Keep notes in `free-studio/topics/README.md`.
+- Every day the owner sends the views and the "viewed vs swiped away" numbers of the last video. Find what was wrong and fix it in the very next video that is not public yet, not in the next story. Show the fixed video to the owner before it goes up. Keep notes in `free-studio/topics/results.md`.
 - Never pay, upgrade or enter a card.

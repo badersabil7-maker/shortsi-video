@@ -10,11 +10,11 @@ for p in(1,2,3):
         i=max(0,int(s*sr));a=a[:N-i];m[i:i+len(a)]+=a*v
     def pluck(fr,d=.7):q=q_(d);return sum(a*np.sin(2*np.pi*fr*k*q)*np.exp(-q*c) for k,a,c in((1,1,5),(2,.5,8),(3,.25,12),(4,.1,16)))
     kick=np.sin(2*np.pi*(50+70*np.exp(-q_(.25)*30))*q_(.25))*np.exp(-q_(.25)*14);hat=f(r.normal(size=int(.05*sr)),6000,12000)*np.exp(-q_(.05)*80)
-    dark=(L[{1:7,2:10,3:11}[p]]['s']+(.6 if p==1 else 0),D)
+    dark=(L[{1:7,2:3,3:3}[p]]['s'],D)
     # retro game tune: square-wave melody, bouncing bass and drums
     sq=lambda fr,d,c=6:(lambda q:f(np.sign(np.sin(2*np.pi*fr*q)),120,5200)*np.exp(-q*c))(q_(d))
     B=60/126/2;bs=[131,131,196,131,175,175,196,196];ch=[(523,659,784,1047),(523,659,784,988),(440,523,698,880),(494,587,784,988)];pat=[0,2,1,3,2,1,0,2];k=0;x=.05
-    while x<D-1:
+    while x<min(D-1,dark[0]):
         if not(dark[0]<=x<dark[1]):
             c=ch[(k//16)%4];add(pluck(bs[(k//8)%8]/(1 if k%2 else 2),.4),x,.16)
             if k%16 not in(7,13,15):add(pluck(c[pat[k%8]],.5),x,.06)
@@ -52,24 +52,24 @@ for p in(1,2,3):
     S=lambda i:L[i]['s'];E_=lambda i:L[i]['e']
     def cheer(a,b,v=.14):crowd(a,b,v);[add(f(r.normal(size=int(.03*sr)),900,3800)*np.exp(-q_(.03)*150),a+r.random()*(b-a),v*1.6) for _ in range(int((b-a)*26))]
     if p==1:
-        add(boom(),.05,.4);add(whoosh(.4),S(2)-.1,.18);add(ding(),S(2)+1.7,.08);pow_(S(3),.3);steps(S(4)+.1,E_(4)+.1,.33)
-        arp(win,S(5)-.05,.12);cheer(S(5)+.4,E_(6)+.2,.13)
-        for y in(E_(6)+.45,E_(6)+.45+.0):pass
-        add(ring(),S(7)+.75,.16);add(ring(),S(7)+1.85,.16);add(thunk(),S(8)-.25,.5)
-        add(rumble(.7),S(9)+.5,.7);add(thunk(),S(9)+1.15,.8);add(whoosh(.5),S(10)+.25,.15);add(ding(1568),S(10)+1.2,.08)
+        add(boom(),.05,.4);add(whoosh(.4),S(2)-.1,.16)
+        arp(win,S(5)-.05,.11);cheer(S(5)+.4,E_(6)+.2,.12)
+        add(ring(),S(7)+.1,.17);add(ring(),S(7)+1.2,.17);add(thunk(),S(8)-.2,.5)
+        for y in(.35,.8):add(sq(425,.3,.01)*.5,E_(9)+.05+y*.6,.05)
+        add(rumble(.7),S(10)+.5,.7);add(thunk(),S(10)+1.15,.8);add(whoosh(.5),S(11)+.25,.15)
     if p==2:
-        add(boom(),.05,.5);add(whoosh(.5),1.45,.18);pow_(S(2),.3);add(whoosh(.35),S(3)-.1,.18)
-        add(thunk(),S(4)+.6,.9);add(rumble(1.0),S(4)+1.2,1.1);add(ding(2093),S(6)-.1,.12);add(thunk(),S(7)+1.45,.9);add(ding(1568),S(7)+1.5,.12)
-        add(rumble(max(.5,S(10)-S(8))),S(8),1.0)
-        for j in range(14):add(sq(520-18*j,.05,20),S(8)+.2+j*.2,.05)
-        add(ding(2093),S(10)+.1,.16);add(rumble(.8),S(10)+.3,.7)
-        cheer(S(12),E_(12)+.25,.14)
+        add(boom(),.05,.4);add(whoosh(.35),1.9,.2);add(whoosh(.35),S(3)-.05,.18)
+        add(thunk(),S(4)+.6,.9);add(rumble(1.0),S(4)+1.2,1.1);add(ding(2093),S(6)-.1,.12);add(thunk(),S(7)+1.35,.9);add(ding(1568),S(7)+1.4,.12)
+        add(rumble(S(10)-S(8)),S(8),.8)
+        for j in range(12):add(sq(520-18*j,.05,20),S(8)+.2+j*.22,.04)
+        add(ding(2093),S(10)+.2,.16);add(rumble(.9),S(10)+.35,.7)
+        cheer(S(12)+.1,E_(12)+.3,.1)
     if p==3:
-        cheer(.0,S(1)-.1,.07);arp(win[:4],S(1),.09);add(ding(),S(2)+.1,.07);arp(win,S(3)+.5,.1);cheer(S(3)+.5,E_(3)+.2,.12)
-        add(whoosh(.4),S(5)+.4,.14);add(ding(1568),S(6)-.02,.12);pow_(S(7),.3)
-        for y in(S(9)-.1,S(9)+.6,S(9)+1.2):add(ring(),y,.07)
-        steps(S(10),S(10)+1.2,.14);add(rumble(.6),S(10)+.75,.9);add(thunk(),S(10)+1.32,1.2);arp(win[:4],S(10)+1.45,.1)
-        add(whoosh(.5),S(12)+.9,.15)
+        cheer(.0,S(1)-.1,.06);add(whoosh(.4),S(3)+.3,.14)
+        for y in(.2,.75,1.2):add(f(r.normal(size=int(.09*sr)),2500,8000),S(7)+y,.05)
+        for y in(S(8)-.1,S(8)+.65,S(8)+1.3):add(ring(),y,.07)
+        steps(S(9),S(9)+1.2,.14);add(rumble(.6),S(9)+.75,.9);add(thunk(),S(9)+1.32,1.2)
+        add(whoosh(.5),S(11)+.5,.12)
     exec(CU);cues('prin',p)
     v,_=sf.read(f'voice{p}.wav');v=resample_poly(v,2,1)[:N];v=np.pad(v,(0,N-len(v)))
     e=np.convolve(abs(v),np.ones(4800)/4800,'same');y=v+m*(1-.6*np.clip(e*9,0,1));y*=np.minimum(1,(D-t)*4)
