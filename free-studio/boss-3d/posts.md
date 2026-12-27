@@ -1,6 +1,6 @@
 # Posts for My Father Was a Secret Mafia Boss
 
-Planned for January 2, 3 and 4, 10 PM Saudi time, The Untold Story. Not scheduled. Upload only after the owner has watched the videos and said the hook is okay.
+Scheduled for January 2, 3 and 4, 10 PM Saudi time, The Untold Story. Approved by the owner on December 27, 2026.
 
 ## Part 1, boss_part1.mp4
 
