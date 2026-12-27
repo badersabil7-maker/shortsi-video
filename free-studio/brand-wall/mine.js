@@ -26,7 +26,10 @@ const count=(z=0,s=1)=>{CT.visible=true;HO.updateMatrixWorld(true);HO.userData.h
 const slot1=(o,k=1)=>{o.visible=true;o.position.set(...S1);o.scale.setScalar(k);sg1.visible=true;sg1.position.set(S1[0],S1[1],WZ+.25);sg1.material.opacity=.35+.25*Math.sin(PT*7)};
 const pop=(u,d=0)=>{const x=cl((u-d)*4);return x<=0?.001:x+Math.sin(x*PI)*.28};
 const P={};
-P[1]=(t,i,k,u,Z)=>{
+// line 1: the secret goal, close to the camera
+P[1]=(t,i,k,u,Z)=>{if(i!=1)return P0(t,i>1?i-1:i,k,u,Z);
+go(HO);put(HO,0,0,1.5,0);pose(HO,t,{talk:1,smile:.7,eye:1.05,brow:.6,hz:.07,lx:.25*Math.sin(t*1.6)});arm(HO,1,-.75,.16,-.35,0);view(-.2+.2*k,2.0,7.5-k*.4,0,1.98,1.2,37);count();lit(p1,1.5,2.7,4.4,7,'#ffe0b8')};
+const P0=(t,i,k,u,Z)=>{
 if(i==0){go(HO);put(HO,0,0,1.0,0);pose(HO,t,{talk:1,eye:1.15,brow:.6});const h=ease((t-2.0)*3);HO.userData.arm.forEach((a,j)=>{const s=j?1:-1;a.rotation.set(mix(-.35,-.2,h),0,s*mix(.3,1.35,h));a.userData.f.rotation.set(mix(-.9,-.2,h),0,s*.25*h)});view(.35-.5*k,2.3,8.5-k*.5,0,2.42,-.4,41);count();lit(p1,1.6,3,4,7,'#ffe0b8')}
 else if(i==1){go(HO);const q=ease(k*1.6);put(HO,-.2,0,-.6,.5);HO.visible=false;s_you.scale.setScalar(1);slot1(s_you,pop(u,.35));view(mix(.2,S1[0]+.3,q),mix(3.6,S1[1]-.1,q),mix(5.2,1.0,q),mix(-.3,S1[0]+.12,q),mix(3.6,S1[1]-.03,q),WZ,38);lit(p1,S1[0]+.4,S1[1]+.2,-1,5,'#ffe8a0')}
 else if(i==2){go();slot1(s_you,1);const d=pop(u,.5);tag.visible=true;tag.position.set(S1[0]+.02,S1[1]-.02,WZ+.34);tag.scale.setScalar(.6*d);tag.rotation.set(0,0,-.16+.2*Math.exp(-u*2)*Math.sin(u*11));view(S1[0]+.12-.06*k,S1[1]-.05,-.15-.1*k,S1[0]+.04,S1[1]-.03,WZ,38);lit(p1,S1[0]+.4,S1[1]+.3,-.9,5,'#ffe8a0')}

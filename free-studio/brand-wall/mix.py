@@ -51,11 +51,12 @@ for p in(1,):
         q=q_(b-a);add(f(r.normal(size=len(q)),500,2400)*np.minimum(1,q*3)*np.minimum(1,(b-a-q)*2)*(1+.25*np.sin(2*np.pi*3.1*q)),a,v)
     S=lambda i:L[i]['s'];E_=lambda i:L[i]['e']
     def cheer(a,b,v=.14):crowd(a,b,v);[add(f(r.normal(size=int(.03*sr)),900,3800)*np.exp(-q_(.03)*150),a+r.random()*(b-a),v*1.6) for _ in range(int((b-a)*26))]
-    add(boom(),.05,.45);add(boom(),E_(0)-.55,.35);add(whoosh(.45),S(1)-.15,.2);add(ding(2093),S(1)+.4,.12)
-    add(thunk(),S(2)+.5,.9);arp(win,S(2)+.55,.1);add(ding(1568),S(3)+.45,.12)
-    add(whoosh(.35),S(4)-.1,.16);add(ding(2093),S(4)+.95,.16);add(ding(2637),S(4)+1.05,.12)
-    add(whoosh(.4),S(5)-.1,.14);add(whoosh(.3),S(6)-.05,.14);add(ding(1568),S(6)+.4,.14)
-    add(whoosh(.7),S(8)-.05,.2)
+    add(whoosh(.3),S(1)-.12,.16);add(ding(1568),S(1)+.8,.12);add(ding(1976),S(1)+.95,.1)
+    add(boom(),.05,.45);add(boom(),E_(0)-.55,.35);add(whoosh(.45),S(2)-.15,.2);add(ding(2093),S(2)+.4,.12)
+    add(thunk(),S(3)+.5,.9);arp(win,S(3)+.55,.1);add(ding(1568),S(4)+.45,.12)
+    add(whoosh(.35),S(5)-.1,.16);add(ding(2093),S(5)+.95,.16);add(ding(2637),S(5)+1.05,.12)
+    add(whoosh(.4),S(6)-.1,.14);add(whoosh(.3),S(7)-.05,.14);add(ding(1568),S(7)+.4,.14)
+    add(whoosh(.7),S(9)-.05,.2)
     v,_=sf.read(f'voice{p}.wav');v=resample_poly(v,2,1)[:N];v=np.pad(v,(0,N-len(v)))
     e=np.convolve(abs(v),np.ones(4800)/4800,'same');y=v+m*(1-.6*np.clip(e*9,0,1));y*=np.minimum(1,np.minimum(t,D-t)*400)
     sf.write(f'raw{p}.wav',np.tanh(y*1.1)*.9,sr)

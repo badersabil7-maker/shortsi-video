@@ -139,7 +139,10 @@ const count=(z=0,s=1)=>{CT.visible=true;HO.updateMatrixWorld(true);HO.userData.h
 const slot1=(o,k=1)=>{o.visible=true;o.position.set(...S1);o.scale.setScalar(k);sg1.visible=true;sg1.position.set(S1[0],S1[1],WZ+.25);sg1.material.opacity=.35+.25*Math.sin(PT*7)};
 const pop=(u,d=0)=>{const x=cl((u-d)*4);return x<=0?.001:x+Math.sin(x*PI)*.28};
 const P={};
-P[1]=(t,i,k,u,Z)=>{
+// line 1: the secret goal, close to the camera
+P[1]=(t,i,k,u,Z)=>{if(i!=1)return P0(t,i>1?i-1:i,k,u,Z);
+go(HO);put(HO,0,0,1.5,0);pose(HO,t,{talk:1,smile:.7,eye:1.05,brow:.6,hz:.07,lx:.25*Math.sin(t*1.6)});arm(HO,1,-.75,.16,-.35,0);view(-.2+.2*k,2.0,7.5-k*.4,0,1.98,1.2,37);count();lit(p1,1.5,2.7,4.4,7,'#ffe0b8')};
+const P0=(t,i,k,u,Z)=>{
 if(i==0){go(HO);put(HO,0,0,1.0,0);pose(HO,t,{talk:1,eye:1.15,brow:.6});const h=ease((t-2.0)*3);HO.userData.arm.forEach((a,j)=>{const s=j?1:-1;a.rotation.set(mix(-.35,-.2,h),0,s*mix(.3,1.35,h));a.userData.f.rotation.set(mix(-.9,-.2,h),0,s*.25*h)});view(.35-.5*k,2.3,8.5-k*.5,0,2.42,-.4,41);count();lit(p1,1.6,3,4,7,'#ffe0b8')}
 else if(i==1){go(HO);const q=ease(k*1.6);put(HO,-.2,0,-.6,.5);HO.visible=false;s_you.scale.setScalar(1);slot1(s_you,pop(u,.35));view(mix(.2,S1[0]+.3,q),mix(3.6,S1[1]-.1,q),mix(5.2,1.0,q),mix(-.3,S1[0]+.12,q),mix(3.6,S1[1]-.03,q),WZ,38);lit(p1,S1[0]+.4,S1[1]+.2,-1,5,'#ffe8a0')}
 else if(i==2){go();slot1(s_you,1);const d=pop(u,.5);tag.visible=true;tag.position.set(S1[0]+.02,S1[1]-.02,WZ+.34);tag.scale.setScalar(.6*d);tag.rotation.set(0,0,-.16+.2*Math.exp(-u*2)*Math.sin(u*11));view(S1[0]+.12-.06*k,S1[1]-.05,-.15-.1*k,S1[0]+.04,S1[1]-.03,WZ,38);lit(p1,S1[0]+.4,S1[1]+.3,-.9,5,'#ffe8a0')}
@@ -157,10 +160,10 @@ function closeUp(t,p,c){PEOPLE.forEach(q=>{if(q!==p)q.visible=false});p.visible=
 function feel(c,t,u,k){let kk=k;if(c.rx)for(const x of c.rx)if(x.on(t,u,k)){closeUp(t,x.p,x);kk=cl(u/2.5)}
 const pu=c.push??.06,a=c.hand??.012,s=(c.shake||0)*Math.exp(-u*(c.dec??2.5))+(c.keep||0),bt=c.beat?Math.exp(-((t*1.5)%1)*6)*.018*c.beat:0;cam.fov*=(1-pu*ease(kk))*(1-(c.hit?.09*c.hit*Math.exp(-u*7):0))*(1-bt);cam.position.x+=a*(Math.sin(t*1.9)+.6*Math.sin(t*3.7+1))+s*Math.sin(t*61);cam.position.y+=a*(Math.sin(t*2.3+2)+.5*Math.sin(t*4.1))+s*Math.sin(t*47);cam.rotation.z+=.006*Math.sin(t*1.3)*(a/.012)+(c.roll||0)*ease(k)+s*.25*Math.sin(t*39);cam.updateProjectionMatrix()}
 const PEOPLE=[ME,...mine.filter(o=>o.userData.head&&o.userData.eye)];
-const FEEL={1:{0:{push:.07,hand:0},1:{push:.05},2:{hit:.7},3:{hit:.4,push:.05},4:{push:.08,hand:.012},5:{push:.05,hand:.01},6:{hit:.4,push:.05},7:{push:.1,hand:.01},8:{push:0,hand:0}}};
+const FEEL={1:{0:{push:.07,hand:0},1:{push:.05,hand:.01},2:{push:.05},3:{hit:.7},4:{hit:.4,push:.05},5:{push:.08,hand:.012},6:{push:.05,hand:.01},7:{hit:.4,push:.05},8:{push:.1,hand:.01},9:{push:0,hand:0}}};
 // ---- post
 const cv=document.getElementById('c'),g=cv.getContext('2d'),s0=Object.assign(document.createElement('canvas'),{width:270,height:480}),h1=s0.getContext('2d'),gr=Object.assign(document.createElement('canvas'),{width:270,height:480});{const q=gr.getContext('2d'),d=q.createImageData(270,480);for(let i=0;i<d.data.length;i+=4){const v=rnd(i*.37)*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}q.putImageData(d,0,0)}
-const HOT=/zero|right here|free|comment|a deal|mention|one slot|number one/i,END={1:'Watch Part 2',2:'Watch Part 3',3:'Is he the new boss?'},COL={};let C2=[],Z=[],EN=0,PN=1;
+const HOT=/zero|secret goal|slot is filled|right here|free|comment|a deal|mention|one slot|number one/i,END={1:'Watch Part 2',2:'Watch Part 3',3:'Is he the new boss?'},COL={};let C2=[],Z=[],EN=0,PN=1;
 window.load=(p,J)=>{PN=p;Z=J.lines;EN=J.dur;VO=J.m;voice(J.m);C2=[];for(const L0 of Z)for(const l of L0.seg||[L0]){const w=l.text.replace(/one hundred/gi,'100').split(' ');let a=[],c=[];for(const x of w){c.push(x);if(c.join(' ').length>13||/[.,:?!]$/.test(x)){a.push(c.join(' '));c=[]}}if(c.length)a.push(c.join(' '));const n=a.reduce((q,x)=>q+x.length+2,0);let t=l.s;for(const x of a){const d=(l.e-l.s)*(x.length+2)/n;C2.push([t,t+d+.05,x,COL[l.who]]);t+=d}}};
 const label=(s,y,sz,c,p=1)=>{g.save();g.font=`800 ${sz}px Poppins`;p=Math.min(p,1000/(g.measureText(s).width+sz*.2));g.translate(W/2,y);g.scale(p,p);{const w=g.measureText(s).width;if(w>960){sz*=960/w;g.font=`800 ${sz}px Poppins`}}g.textAlign='center';g.lineJoin='round';g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=18;g.shadowOffsetY=6;g.lineWidth=sz*.2;g.strokeStyle='#120a26';g.strokeText(s,0,0);g.shadowColor='transparent';g.fillStyle=c;g.fillText(s,0,0);g.restore()};
 window.frame=(t)=>{PT=t;const i=Math.max(0,Z.filter(l=>t>=l.s-.12).length-1),a=i?Z[i].s-.12:0,b=Z[i+1]?Z[i+1].s-.12:EN;EMO.clear();const kk=cl((t-a)/(b-a)),fe=(FEEL[PN]||{})[i]||{};if(fe.e)for(const[p,o]of fe.e(t,t-a,kk))EMO.set(p,o);const r=P[PN](t,i,cl((t-a)/(b-a)),t-a,Z)||{};feel(fe,t,t-a,kk);R.render(sc,cam);

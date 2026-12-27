@@ -3,10 +3,13 @@
 - A wall with 100 slots. Our red hoodie boy stands in front of it, the same in every video, with a counter over his head (0/100).
 - Slot 1 is free for the first real brand that comments. Every slot after that needs a deal.
 - One brand gets one slot every day.
-- Do not say "when the wall is full" (owner). Say "Mention the brand you want on this wall!"
+- Ask for brands like this: "Mention the brand you want on this wall!"
 - Every video is a loop (owner): the last words run into the first line, the last frame matches the first, and the music has no fade.
+- Secret goal (owner): the boy says "I have a secret goal. And I'll reveal it when every slot is filled." The goal is only for the owner and is never told in a video, title, description or comment before the wall is full.
+- No car on screen.
+- Same boy in every video.
 - Never show a brand that did not agree. Paid slots are marked as paid promotion on YouTube.
-- Video 1 is `wall_day0.mp4`. Show it to the owner before posting.
+- Video 1 is `100_slots_video1.mp4`. Show it to the owner before posting.
 
 ## Video 1
 
@@ -15,6 +18,7 @@ Title: 100 brands. I have 0. Who's first? 😳
 Description:
 This wall has 100 empty slots. Slot #1 is FREE for the first real brand that comments. 👇
 After that, every slot needs a deal. One brand. One slot. Every day.
+I have a secret goal. I'll reveal it when every slot is filled. 🤫
 Mention the brand you want on this wall!
 
 #brands #business #smallbusiness #shorts
