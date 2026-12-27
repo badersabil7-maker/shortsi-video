@@ -2,7 +2,7 @@
 import numpy as np, json, sys, soundfile as sf, pyworld as pw
 from scipy.signal import fftconvolve
 from kokoro_onnx import Kokoro
-VOICE=dict(N=('am_michael',1),K=('am_puck',1.2),C=('am_puck',1.2),M=('af_bella',1),MB=('af_heart',.97),B=('am_onyx',.84),F=('am_puck',1.08),V=('am_liam',1.12),D=('am_onyx',.9),A=('af_bella',1),P=('am_fenrir',.95),G=('am_onyx',.88),E=('am_liam',1.1))
+VOICE=dict(N=('am_michael',1),K=('am_puck',1.2),C=('am_puck',1.2),M=('af_bella',1),MB=('af_heart',.97),B=('am_onyx',.84),F=('am_puck',1.08),V=('am_liam',1.12),D=('am_onyx',.9),A=('af_bella',1),P=('am_fenrir',.95),G=('am_onyx',.88),E=('am_liam',1.1),R=('bf_emma',.9),X=('am_eric',.93),W=('am_fenrir',1.02))
 # mood: speed, pitch, melody range, tremble, whisper, loudness, drive
 MOOD=dict(
  tell=(1.06,1,1.3,0,0,1,0),   low=(.93,.94,1.15,.004,.25,.82,0),  whisper=(.92,1,1,.004,.85,.72,0),
