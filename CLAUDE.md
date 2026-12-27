@@ -7,6 +7,7 @@
 - Every sentence gets its own moving shot. Cut lines that only explain.
 - Put strong emotion in every video: characters speak their own lines (scream, cry, whisper), faces cry, shake and get angry, close-ups on big moments, and silence or a heartbeat before a scare. Never let one calm voice tell everything. See `free-studio/emotion/README.md`.
 - Put a short text hook in big words on the screen for the first 3 seconds of every new video. It opens a question, and the answer comes late in the video. See `free-studio/topics/lessons.md`.
+- Do not use too many emotions. From the fourth story on, each part gets one big emotional moment, and the rest is normal, natural acting. Tears, shaking and screams are rare (owner, December 27, 2026).
 - Stop when the story stops: about one second after the last line. No closing question and no "Watch Part 2" screen in the video. Put the question in the description. See `free-studio/topics/lessons.md`.
 - Mix the story types. Do not make only scary stories. Rotate through:
   - Funny
