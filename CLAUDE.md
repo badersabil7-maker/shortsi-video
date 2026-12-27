@@ -18,6 +18,7 @@
 - The main character (the storyteller) is always the same boy in every story: same face, same brown hair, same red hoodie, blue pants and white shoes. In code this is `person()` with no options in `free-studio/bell-3d/lib.js`. Never change his look, and never give another character the same look.
 - Use original characters only. Nothing that looks like LEGO, Roblox or another brand.
 - Make Shorts only for now. Start long videos after the channel gets some views and subscribers.
+- Main audience: the United States. Use simple American English, places, money and school life that US viewers know, and choose topics that are popular in the US. Judge posting times by US time (10 PM Saudi is 2 PM New York in winter).
 - Channel: The Untold Story.
 
 # How we work (from the channel owner, December 26, 2026)
