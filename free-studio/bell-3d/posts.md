@@ -40,9 +40,9 @@ Title: My mother asked: which one of you is my son? 😱 (Part 3)
 
 Description:
 
-Two boys. One face. One mother who can't tell. 👀
+He came home. His mother said her son was already in bed. 👀
 
-Was the bell hunting them, or warning them? 👇 Who do you think is still real?
+"That is not your mother." 😨 So who opened the door? 👇 Tell me your theory.
 
 Watch Part 1 and Part 2 on the channel. Subscribe before the bell rings. 🔔
 
