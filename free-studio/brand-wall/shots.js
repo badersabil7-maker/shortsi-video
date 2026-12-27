@@ -135,7 +135,8 @@ const bubT=mkb('1','COMMENT','YOUR BRAND'),bubT2=mkb('@','MENTION','THE BRAND');
 const BUB=mesh(PL(1.9,.967),new T.MeshBasicMaterial({map:bubT,transparent:true,toneMapped:false}),0,0,0,{cast:false});sc.add(BUB);mine.push(BUB);const BU2=mesh(PL(1.9,.967),new T.MeshBasicMaterial({map:bubT2,transparent:true,toneMapped:false}),0,0,0,{cast:false});sc.add(BU2);mine.push(BU2);
 LG.s=['#c8d0ff','#4a3a8a',.95,'#fff0dc',1.9,'#8fb0ff',2.2,'#2b2f78',0,.26,1.1];
 const S1=[sx(1),sy(1),WZ+.03],go=(...act)=>{on(WL,'s',...act);sky.visible=false;fB.visible=false;fA.visible=true;[CT,s_you,s_q,tag,sg1,BUB,BU2].forEach(o=>o.visible=false);VG=.36};
-const count=(z=0,s=1)=>{CT.visible=true;HO.updateMatrixWorld(true);HO.userData.head.getWorldPosition(v3);CT.position.set(v3.x,v3.y+1.42+.02*Math.sin(PT*2.4),v3.z+z);CT.scale.setScalar(s);CT.quaternion.copy(cam.quaternion)};
+const lastT=()=>PT>Z[Z.length-1].s-.12?PT-EN:PT;
+const count=(z=0,s=1)=>{const PT=lastT();CT.visible=true;HO.updateMatrixWorld(true);HO.userData.head.getWorldPosition(v3);CT.position.set(v3.x,v3.y+1.42+.02*Math.sin(PT*2.4),v3.z+z);CT.scale.setScalar(s);CT.quaternion.copy(cam.quaternion)};
 const slot1=(o,k=1)=>{o.visible=true;o.position.set(...S1);o.scale.setScalar(k);sg1.visible=true;sg1.position.set(S1[0],S1[1],WZ+.25);sg1.material.opacity=.35+.25*Math.sin(PT*7)};
 const pop=(u,d=0)=>{const x=cl((u-d)*4);return x<=0?.001:x+Math.sin(x*PI)*.28};
 const P={};
@@ -151,7 +152,7 @@ else if(i==4){go(HO);const f=u>.95;fB.visible=f;fA.visible=!f;slot1(s_you,1);put
 else if(i==6){go(HO);slot1(s_q,1);put(HO,0,0,1.5,0);pose(HO,t,{talk:1,smile:.4,eye:1.12,brow:.6});arm(HO,0,-.75,-.16,-.35,0);const b=pop(u,.35);BU2.visible=true;BU2.position.set(0,3.02+.03*Math.sin(t*3),1.5);BU2.scale.setScalar(b*.8);view(-.35+.25*k,1.95,6.9-k*.4,0,2.1,1.2,37);lit(p1,-1.5,2.7,4.4,7,'#ffe0b8')}
 else if(i==5){go(HO);slot1(s_you,1);const q=ease(k);put(HO,0,0,.9,0);pose(HO,t,{talk:1,eye:1.1,brow:.4});HO.userData.arm.forEach((a,j)=>{const s=j?1:-1;a.rotation.set(-.55,0,s*.55);a.userData.f.rotation.set(-.7,0,-s*.1)});view(mix(-1.5,1.2,q),2.5,mix(8.0,8.4,q),0,2.65,-.6,42);count();lit(p1,1.4,3,4,7,'#ffe0b8')}
 else if(i==7){go(HO);slot1(s_q,1);put(HO,0,0,1.6,0);pose(HO,t,{talk:1,smile:.7,eye:1.12,brow:.7,hz:.06});arm(HO,1,-1.35,.05,-.15,0);view(.1,2.0,5.9-k*.5,0,2.12,1.3,38);count();lit(p1,1.3,2.5,4.2,7,'#ffe0b8')}
-else{const q=ease(Math.min(1,k*1.15)),lt=mix(t,t-EN,q);go(HO);put(HO,0,0,mix(1.6,1.0,q),0);pose(HO,lt,{talk:1,eye:1.15,brow:.6});HO.userData.arm.forEach((a,j)=>{const s=j?1:-1;a.rotation.set(-.35,0,s*.3);a.userData.f.rotation.set(-.9,0,s*0)});view(mix(.1,.35,q),mix(2.0,2.3,q),mix(5.4,8.5,q),0,mix(2.12,2.42,q),mix(1.3,-.4,q),mix(38,41,q));count();lit(p1,mix(1.3,1.6,q),mix(2.5,3,q),mix(4.2,4,q),7,'#ffe0b8')}
+else{const lt=t-EN,d=-lt*.103;go(HO);put(HO,0,0,1.0,0);pose(HO,lt,{talk:1,vt:t,eye:1.15,brow:.6});HO.userData.arm.forEach((a,j)=>{const s=j?1:-1;a.rotation.set(-.35,0,s*.3);a.userData.f.rotation.set(-.9,0,0)});view(.35+d,2.3,8.5+d,0,2.42,-.4,41);count();lit(p1,1.6,3,4,7,'#ffe0b8')}
 };
 
 // ---- feelings: acted faces, close-ups, breathing camera

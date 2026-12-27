@@ -9,7 +9,7 @@
 - No car on screen.
 - Same boy in every video.
 - Never show a brand that did not agree. Paid slots are marked as paid promotion on YouTube.
-- Video 1 is `100_slots_video1.mp4`. Show it to the owner before posting.
+- Video 1 is `100_slots_video1_fixed.mp4`. Show it to the owner before posting.
 
 ## Video 1
 
