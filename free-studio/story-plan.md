@@ -12,3 +12,7 @@ Cancelled by the owner on December 26, 2026: My Homework Robot. Do not make it.
 No blood, no gore and no real crime groups. Upload only after the owner has watched the videos.
 
 On December 27, 2026 the owner said the emotions were too flat and asked for emotion in all videos. All nine parts were remade. The owner approved all nine new versions on December 27, 2026 ("post all").
+
+# On hold (owner, December 27, 2026)
+
+The owner cancelled all scheduled uploads and the daily topic check for The Untold Story. Do not upload or schedule anything until the owner says so. New project: the 100 slots wall, see `brand-wall/README.md`.
