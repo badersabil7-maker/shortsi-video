@@ -2,7 +2,7 @@
 import numpy as np, json, sys, soundfile as sf, pyworld as pw
 from scipy.signal import fftconvolve
 from kokoro_onnx import Kokoro
-VOICE=dict(N=('am_michael',1),K=('am_puck',1.2),C=('am_puck',1.2),M=('af_bella',1),MB=('af_heart',.97),B=('am_onyx',.84),F=('am_puck',1.08),V=('am_liam',1.12),D=('am_onyx',.9),A=('af_bella',1),P=('am_fenrir',.95),G=('am_onyx',.88),E=('am_liam',1.1),R=('bf_emma',.9),X=('am_eric',.93),W=('am_fenrir',1.02),S=('am_fenrir',.84))
+VOICE=dict(N=('am_michael',1),K=('am_puck',1.2),C=('am_puck',1.2),M=('af_bella',1),MB=('af_heart',.97),B=('am_onyx',.84),F=('am_puck',1.08),V=('am_liam',1.12),D=('am_onyx',.9),A=('af_bella',1),P=('am_fenrir',.95),G=('am_onyx',.88),E=('am_liam',1.1),R=('bf_emma',.9),X=('am_eric',.93),W=('am_fenrir',1.02),S=('am_fenrir',.84),Y=('af_bella',1.2),Z=('am_puck',1.05))
 # mood: speed, pitch, melody range, tremble, whisper, loudness, drive
 MOOD=dict(
  tell=(1.06,1,1.3,0,0,1,0),   low=(.93,.94,1.15,.004,.25,.82,0),  whisper=(.92,1,1,.004,.85,.72,0),
@@ -42,6 +42,9 @@ def run(P,crowd=None):
                 if w=='G' and l.startswith('Good'):
                     for v2,o in(('F',500),('E',1100),('D',800)):
                         z,_=say(v2,l,'dark');z=np.interp(np.linspace(0,len(z)-1,len(y)),np.arange(len(z)),z);y=y+.5*np.concatenate([np.zeros(o),z])[:len(y)]
+                if w=='Z':
+                    for v2,o in(('Y',400),('F',900),('V',650),('K',1300)):
+                        z,_=say(v2,l,md);z=np.interp(np.linspace(0,len(z)-1,len(y)),np.arange(len(z)),z);y=y+.55*np.concatenate([np.zeros(o),z])[:len(y)]
                 if w in('B','C'):
                     q=np.arange(int(.7*sr))/sr;ir=r.normal(size=len(q))*np.exp(-q*8);y=np.concatenate([y,np.zeros(int(.25*sr))]);wt=fftconvolve(y,ir)[:len(y)];y=y+wt/abs(wt).max()*abs(y).max()*.3
                 seg.append(dict(who=w,text=l,s=round(t,3),e=round(t+len(y)/sr,3)));pa=pz[0] if pz else 0
