@@ -4,6 +4,7 @@
 - Slot 1 is free for the first real brand that comments. Every slot after that needs a deal.
 - One brand gets one slot every day.
 - Do not say "when the wall is full" (owner). Say "Mention the brand you want on this wall!"
+- Every video is a loop (owner): the last words run into the first line, the last frame matches the first, and the music has no fade.
 - Never show a brand that did not agree. Paid slots are marked as paid promotion on YouTube.
 - Video 1 is `wall_day0.mp4`. Show it to the owner before posting.
 

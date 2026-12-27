@@ -7,14 +7,14 @@ def q_(d):return np.arange(int(d*sr))/sr
 for p in(1,):
     J=json.load(open(f't{p}.json'));D=J['dur'];L=J['lines'];N=int(D*sr);t=np.arange(N)/sr;m=np.zeros(N)
     def add(a,s,v):
-        i=max(0,int(s*sr));a=a[:N-i];m[i:i+len(a)]+=a*v
+        i=int(s*sr)%N;a=a[:N];k=min(len(a),N-i);m[i:i+k]+=a[:k]*v;m[:len(a)-k]+=a[k:]*v
     def pluck(fr,d=.7):q=q_(d);return sum(a*np.sin(2*np.pi*fr*k*q)*np.exp(-q*c) for k,a,c in((1,1,5),(2,.5,8),(3,.25,12),(4,.1,16)))
     kick=np.sin(2*np.pi*(50+70*np.exp(-q_(.25)*30))*q_(.25))*np.exp(-q_(.25)*14);hat=f(r.normal(size=int(.05*sr)),6000,12000)*np.exp(-q_(.05)*80)
     dark=(D,D)
     # retro game tune: square-wave melody, bouncing bass and drums
     sq=lambda fr,d,c=6:(lambda q:f(np.sign(np.sin(2*np.pi*fr*q)),120,5200)*np.exp(-q*c))(q_(d))
-    B=60/126/2;bs=[131,131,196,131,175,175,196,196];ch=[(523,659,784,1047),(523,659,784,988),(440,523,698,880),(494,587,784,988)];pat=[0,2,1,3,2,1,0,2];k=0;x=.05
-    while x<min(D-1,dark[0]):
+    B=D/(8*round(D/(60/126/2)/8));bs=[131,131,196,131,175,175,196,196];ch=[(523,659,784,1047),(523,659,784,988),(440,523,698,880),(494,587,784,988)];pat=[0,2,1,3,2,1,0,2];k=0;x=0
+    while x<D-.01:
         if not(dark[0]<=x<dark[1]):
             c=ch[(k//16)%4];add(pluck(bs[(k//8)%8]/(1 if k%2 else 2),.4),x,.16)
             if k%16 not in(7,13,15):add(pluck(c[pat[k%8]],.5),x,.06)
@@ -55,7 +55,7 @@ for p in(1,):
     add(thunk(),S(2)+.5,.9);arp(win,S(2)+.55,.1);add(ding(1568),S(3)+.45,.12)
     add(whoosh(.35),S(4)-.1,.16);add(ding(2093),S(4)+.95,.16);add(ding(2637),S(4)+1.05,.12)
     add(whoosh(.4),S(5)-.1,.14);add(whoosh(.3),S(6)-.05,.14);add(ding(1568),S(6)+.4,.14)
-    add(whoosh(.5),E_(7)+.05,.2);add(ding(2093),E_(7)+.35,.14)
+    add(whoosh(.7),S(8)-.05,.2)
     v,_=sf.read(f'voice{p}.wav');v=resample_poly(v,2,1)[:N];v=np.pad(v,(0,N-len(v)))
-    e=np.convolve(abs(v),np.ones(4800)/4800,'same');y=v+m*(1-.6*np.clip(e*9,0,1));y*=np.minimum(1,(D-t)*4)
+    e=np.convolve(abs(v),np.ones(4800)/4800,'same');y=v+m*(1-.6*np.clip(e*9,0,1));y*=np.minimum(1,np.minimum(t,D-t)*400)
     sf.write(f'raw{p}.wav',np.tanh(y*1.1)*.9,sr)
