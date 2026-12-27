@@ -14,8 +14,8 @@ MOOD=dict(
 k=Kokoro('models/k.onnx','models/v.bin');r=np.random.default_rng(2)
 CLEAN=False
 # clean voices: the free voice as it is. A child is a light voice played a little faster, nothing else is changed.
-NAT=dict(N=('am_michael',1,1.04),K=('am_puck',1.13,.97),V=('am_liam',1.1,.98),Y=('af_heart',1.09,.97),S=('am_onyx',1,.9),Z=('am_puck',1.1,1.0),Y2=('af_bella',1.08,1.0),V2=('am_fenrir',1.1,1.0),M2=('af_nicole',1.06,1.1))
-FEELS=dict(tell=(1,1),low=(.95,.93),whisper=(.92,.8),fear=(1.04,1.03),panic=(1.1,1.18),angry=(1.03,1.12),awe=(.96,1),joy=(1.05,1.1),cold=(.92,1),sad=(.93,.92),hero=(1.02,1.14))
+NAT=dict(N=('am_michael',1,1.04),K=('am_puck',1.13,.97),V=('am_liam',1.1,.98),Y=('af_heart',1.09,.97),S=('am_onyx',1,.9),Z=('am_puck',1.1,1.0),Y2=('af_bella',1.08,1.0),V2=('am_fenrir',1.1,1.0),M2=('af_nicole',1.06,1.1),M=('af_bella',1,.95),C=('am_puck',1.13,.9),B=('am_onyx',1,.95))
+FEELS=dict(tell=(1,1),low=(.95,.93),whisper=(.92,.8),fear=(1.04,1.03),panic=(1.1,1.18),angry=(1.03,1.12),awe=(.96,1),joy=(1.05,1.1),cold=(.92,1),sad=(.93,.92),hero=(1.02,1.14),cry=(.97,1),scream=(1.1,1.22),mon=(.88,1.25),dark=(.92,1))
 def clean(w,l,md):
     v,pt,sp0=NAT[w];sp,gn=FEELS[md]
     a,sr=k.create(l,voice=v,speed=sp0*sp/pt**.6,lang='en-us');i=np.where(abs(a)>.008)[0];a=a[max(0,i[0]-700):i[-1]+2400].astype(np.float64)
