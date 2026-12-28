@@ -36,8 +36,9 @@ Mention the brand you want on this wall!
 - Likely causes: the first frame is a wide, calm shot with a small boy, and the title that went up starts with "Mention the brand you want on th...", not the planned hook title.
 - Fix in video 2: open on a close-up with something already happening, 5 words or fewer on screen, the question in the first second, and about 20 seconds in total.
 
-## Video 2 (empty wall, 0/100)
+## Video 2 (Day 2, empty wall, 0/100)
 
-- File: `100_slots_video2_empty_wall.mp4`, 14.5 seconds, loop. The owner chose this one on December 28, 2026: no brand on the wall yet, mention your brand so the series can start.
-- Title: 100 slots. Still 0 brands. Who's first? 😳
+- File: `100_slots_day2.mp4`, 14 seconds, loop. No brand on the wall yet; mention your brand so the series can start.
+- Owner's changes (December 28, 2026): speak a very little bit faster, one emotional moment, and show the day number so people know which day it is. Voice speed is now 1.13 (video 1 was 1.04).
+- Title: Day 2: 100 slots. Still 0 brands. 😢
 - Not used: `100_slots_teaser_unused.mp4` ("Someone wants slot #1").

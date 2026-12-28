@@ -4,7 +4,7 @@ i1=next(i for i,l in enumerate(B) if l.startswith('// ---- feelings'))
 top='\n'.join(B[:i0+1]);tail='\n'.join(B[i1:])
 a=tail.index('const FEEL=');b=tail.index('// ---- post');tail=tail[:a]+open('feel.js').read()+tail[b:]
 import re
-tail=re.sub(r"const HOT=/[^\n]*?/i,","const HOT=/empty|zero|free|mention|number one/i,",tail)
+tail=re.sub(r"const HOT=/[^\n]*?/i,","const HOT=/day two|empty|zero|without you|free|mention|number one/i,",tail)
 tail=re.sub(r"COL=\{[^}]*\}","COL={}",tail)
 tail=tail.replace('PT=t;meH.visible=false;','PT=t;')
 tail=tail.replace('PEOPLE=[ME,BIG,','PEOPLE=[ME,')
@@ -15,3 +15,8 @@ hook='''if(t<HK[PN][2]){const h=HK[PN],o=cl((h[2]-t)*5),z=1+.10*Math.exp(-t*9);g
 '''
 assert tail.count(c)==1;tail=tail.replace(c,hook+c)
 open('shots.js','w').write(top+'\n'+open('mine.js').read()+'\n'+tail)
+
+# small DAY 2 badge for the whole video, after the big hook
+s=open('shots.js').read();c='const c=C2.filter(';assert s.count(c)==1
+s=s.replace(c,'''if(t>=HK[PN][2]-.2){const o=cl((t-HK[PN][2]+.2)*5);g.save();g.globalAlpha=o;g.translate(170,165);g.rotate(-.04);g.fillStyle='#e8203c';g.beginPath();g.roundRect(-120,-48,240,96,22);g.fill();g.fillStyle='#fff';g.font='800 62px Poppins';g.textAlign='center';g.textBaseline='middle';g.fillText('DAY 2',0,5);g.restore()}
+'''+c);open('shots.js','w').write(s)

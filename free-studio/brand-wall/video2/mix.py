@@ -10,7 +10,7 @@ for p in(1,):
         i=int(s*sr)%N;a=a[:N];k=min(len(a),N-i);m[i:i+k]+=a[:k]*v;m[:len(a)-k]+=a[k:]*v
     def pluck(fr,d=.7):q=q_(d);return sum(a*np.sin(2*np.pi*fr*k*q)*np.exp(-q*c) for k,a,c in((1,1,5),(2,.5,8),(3,.25,12),(4,.1,16)))
     kick=np.sin(2*np.pi*(50+70*np.exp(-q_(.25)*30))*q_(.25))*np.exp(-q_(.25)*14);hat=f(r.normal(size=int(.05*sr)),6000,12000)*np.exp(-q_(.05)*80)
-    dark=(D,D)
+    dark=(L[2]['s']-.2,L[3]['s']-.15)  # the music stops for the emotional line, only a heartbeat
     # retro game tune: square-wave melody, bouncing bass and drums
     sq=lambda fr,d,c=6:(lambda q:f(np.sign(np.sin(2*np.pi*fr*q)),120,5200)*np.exp(-q*c))(q_(d))
     B=D/(8*round(D/(60/126/2)/8));bs=[131,131,196,131,175,175,196,196];ch=[(523,659,784,1047),(523,659,784,988),(440,523,698,880),(494,587,784,988)];pat=[0,2,1,3,2,1,0,2];k=0;x=0
@@ -51,7 +51,7 @@ for p in(1,):
         q=q_(b-a);add(f(r.normal(size=len(q)),500,2400)*np.minimum(1,q*3)*np.minimum(1,(b-a-q)*2)*(1+.25*np.sin(2*np.pi*3.1*q)),a,v)
     S=lambda i:L[i]['s'];E_=lambda i:L[i]['e']
     def cheer(a,b,v=.14):crowd(a,b,v);[add(f(r.normal(size=int(.03*sr)),900,3800)*np.exp(-q_(.03)*150),a+r.random()*(b-a),v*1.6) for _ in range(int((b-a)*26))]
-    add(boom(),.05,.45);add(whoosh(.3),S(1)-.12,.16);add(boom(),E_(1)-.6,.35);add(whoosh(.3),S(2)-.1,.14)
+    add(boom(),.05,.45);add(whoosh(.3),S(1)-.12,.16);add(boom(),E_(1)-.6,.35);pass
     add(whoosh(.3),S(3)-.12,.18);add(thunk(),S(3)+.9,.9);arp(win,S(3)+.95,.1)
     add(whoosh(.3),S(4)-.1,.14);add(ding(1568),S(4)+.45,.14);add(ding(2093),S(5)+.4,.14);add(whoosh(.6),S(6)-.05,.18)
     v,_=sf.read(f'voice{p}.wav');v=resample_poly(v,2,1)[:N];v=np.pad(v,(0,N-len(v)))
