@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Softwatt lamp store</title>
+<meta name="claude:search" content="An online shop for mood lamps, projectors and night lights. Shoppers switch illustrated lamps on and off, filter and sort products, open details and fill a cart. Wine red and coral night-time look. Also: dropshipping store, ecommerce storefront, lighting shop.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Gabarito:wght@600;700&display=swap">
+<style>
+:root{color-scheme:dark;--wine:#2b0a18;--wine2:#4a1429;--coral:#ff7350;--pink:#f7b7b2;--ink:#ffeae0;--dim:#dbaeaa}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--wine);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Gabarito,system-ui,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,6vw,64px)}h2{font-size:clamp(30px,4vw,42px)}h3{font-size:20px}
+p{margin:0;max-width:62ch}a{color:inherit}
+button,select{font:600 16px Figtree,system-ui,sans-serif;color:inherit;min-height:44px;border-radius:99px;cursor:pointer}
+button{border:0;background:none;padding:0 18px}
+:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+.go{background:var(--coral);color:#2b0a18;display:inline-flex;align-items:center;justify-content:center;padding:0 24px;min-height:48px;border-radius:99px;font-weight:600;text-decoration:none}
+.go:hover{background:#ff8b6d}.go:disabled{opacity:.6}
+.in{width:min(1240px,100% - 32px);margin-inline:auto}
+header{position:sticky;top:0;z-index:5;background:var(--wine)}
+header .in{display:flex;align-items:center;gap:20px;min-height:64px}
+header b{font:700 25px Gabarito,system-ui;margin-right:auto}header b a,nav a{text-decoration:none}
+nav{display:flex;gap:20px}nav a:hover{text-decoration:underline}
+#open{background:var(--wine2)}
+.hero{background:linear-gradient(#5c1830,#a83a3a 82%);overflow:hidden}
+.hero .in{padding-top:clamp(30px,5vw,60px)}
+.hero p{margin:14px 0 22px;font-size:18px;max-width:44ch}
+.shelf{display:flex;justify-content:space-between;align-items:end;margin-top:8px}
+.shelf button{flex:1;padding:0;border-radius:20px}
+.shelf svg{width:100%;display:block;overflow:visible}
+.board{height:20px;background:#e0906f;box-shadow:0 20px 0 #2b0a18}
+.hint{background:var(--wine);padding:32px 0 0;color:var(--dim);font-size:15px}
+.glow{transition:opacity .3s}.off .glow{opacity:0}.off .body{filter:brightness(.62)}
+section.b{padding-block:clamp(36px,5vw,72px)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+.bar button{background:var(--wine2)}.bar [aria-pressed=true]{background:var(--pink);color:#2b0a18}
+select{background:var(--wine2);border:0;padding:0 14px;margin-left:auto}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 18px}
+.card{display:flex;flex-direction:column;gap:8px}
+.pic{padding:0;border-radius:18px;overflow:hidden;aspect-ratio:1;width:100%;display:block}
+.pic svg,.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.pic:hover svg{transform:scale(1.04)}.pic svg{transition:transform .25s}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card .add{background:var(--wine2);width:100%}.card .add:hover{background:var(--coral);color:#2b0a18}
+.pink{background:var(--pink);color:#2b0a18}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.facts strong{display:block;font:700 clamp(28px,4vw,42px)/1.1 Gabarito,system-ui;margin-bottom:6px}
+.help{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:32px}
+details{border-bottom:1px solid #7a3147}summary{cursor:pointer;padding:16px 0;font-weight:600;font-size:18px}details p{padding-bottom:18px;color:var(--dim)}
+footer{background:#1d0610;padding:32px 0;color:var(--dim);font-size:15px}footer .in{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between}
+dialog{border:0;color:var(--ink);background:var(--wine2);padding:0}dialog::backdrop{background:#14040bcc}
+#item{width:min(860px,100% - 32px);border-radius:24px;max-height:90dvh}
+#item>div{display:grid;grid-template-columns:1fr 1fr}
+#item .pic{border-radius:0;height:100%}#item .t{padding:28px;display:grid;gap:14px;align-content:center}
+#item ul{margin:0;padding-left:20px}
+#cart{margin:0 0 0 auto;height:100dvh;max-height:none;width:min(430px,100%)}
+#cart>div{height:100%;display:flex;flex-direction:column;padding:20px;gap:16px}
+#lines{flex:1;overflow:auto;display:grid;gap:16px;align-content:start}
+.line{display:grid;grid-template-columns:76px 1fr auto;gap:12px;align-items:center}.line .pic{border-radius:12px}
+.q button{padding:0;width:44px;background:var(--wine)}.q span{display:inline-block;width:32px;text-align:center}
+#msg:empty{display:none}#msg{color:var(--pink)}
+#thanks{background:var(--coral);color:#2b0a18;padding:18px 0;font-weight:600}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){nav{display:none}.facts,.help,#item>div{grid-template-columns:minmax(0,1fr)}#item .pic{aspect-ratio:1.4}.shelf button:nth-child(n+4){display:none}.grid{gap:24px 12px}.card .row{flex-wrap:wrap}select{margin-left:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="g"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".85"/><stop offset="1" stop-color="#ff9a5c" stop-opacity="0"/></radialGradient>
+<linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffd071"/><stop offset="1" stop-color="#ff5b4a"/></linearGradient>
+<linearGradient id="milk" x2="0" y2="1"><stop stop-color="#fff6e2"/><stop offset="1" stop-color="#ffc98f"/></linearGradient>
+<linearGradient id="cap" x2="0" y2="1"><stop stop-color="#f2593c"/><stop offset="1" stop-color="#ffb168"/></linearGradient>
+<linearGradient id="sea" x2="0" y2="1"><stop stop-color="#ff9fae"/><stop offset="1" stop-color="#8b2c6a"/></linearGradient>
+</defs></svg>
+<header><div class="in"><b><a href="#top">Softwatt</a></b><nav><a href="#shop">Shop</a><a href="#delivery">Delivery</a><a href="#help">Help</a></nav><button id="open">Cart (<span id="count">0</span>)</button></div></header>
+<main id="top">
+<div id="thanks" hidden><div class="in">Thank you. Your order is in, and Stripe will email your receipt if receipts are switched on.</div></div>
+<div class="hero"><div class="in"><h1>Lamps for after dark</h1><p>Projectors, night lights and table lamps that make a plain room feel like evening.</p><a class="go" href="#shop">Shop the lamps</a><div class="shelf" id="shelf"></div></div><div class="board"></div></div>
+<div class="hint"><div class="in">Tap a lamp on the shelf to switch it on or off.</div></div>
+<section class="b" id="shop"><div class="in"><h2>All lamps</h2><div class="bar"><span id="types" style="display:contents"></span><select id="sort" aria-label="Sort lamps"><option value="">Featured</option><option value="up">Price: low to high</option><option value="down">Price: high to low</option></select></div><div class="grid" id="grid"><p>Loading lamps…</p></div></div></section>
+<section class="b pink" id="delivery"><div class="in"><h2 style="margin-bottom:28px">Delivery, plainly</h2><div class="facts"><div><strong id="ship"></strong>flat shipping on small orders.</div><div><strong id="free"></strong>and over ships free.</div><div><strong>7 to 15 days</strong>is the usual wait, because lamps ship straight from our suppliers.</div></div></div></section>
+<section class="b" id="help"><div class="in help"><div><h2>Help</h2><p style="margin-top:12px;color:var(--dim)">Email hello@example.com with your order number.</p></div><div>
+<details open><summary>Where does my order ship from?</summary><p>From the supplier who makes or stocks it, often overseas. Items in one order can arrive in separate parcels.</p></details>
+<details><summary>Can I return something?</summary><p>Yes, within 30 days of delivery, unused and in its box. Email us first and we will send the return address.</p></details>
+<details><summary>What if it arrives broken?</summary><p>Send a photo within 14 days of delivery and we will replace or refund it.</p></details>
+<details><summary>What happens to my details?</summary><p>Stripe handles your payment, so we never see your card number. We share your name, address and phone number with the supplier so they can deliver.</p></details></div></div></section>
+</main>
+<footer><div class="in"><span>Softwatt</span><span>Preview store: products, prices, delivery times and policies are samples.</span></div></footer>
+<dialog id="item" aria-label="Lamp details"><div id="detail"></div></dialog>
+<dialog id="cart" aria-label="Your cart"><div><div class="row"><h2>Your cart</h2><button data-close>Close</button></div><div id="lines"></div><div id="sum"></div><p id="msg" role="status"></p><button class="go" id="pay">Check out</button></div></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const halo=(x,y,r)=>`<circle class="glow" cx="${x}" cy="${y}" r="${r}" fill="url(#g)"/>`;
+const art={
+moon:halo(100,96,96)+`<g class="body"><circle cx="100" cy="100" r="52" fill="url(#milk)"/><g fill="#e9a66f" opacity=".5"><circle cx="82" cy="82" r="11"/><circle cx="118" cy="98" r="15"/><circle cx="88" cy="122" r="8"/><circle cx="112" cy="68" r="6"/></g><path d="M66 140q34 24 68 0l8 40h-12l-6-20H76l-6 20H58z" fill="#7d3b26"/><path d="M66 140q34 24 68 0l1 6q-35 22-70 0z" fill="#b8633d"/></g>`,
+sunset:`<circle class="glow" cx="118" cy="76" r="66" fill="url(#sun)"/><g class="body"><path d="M58 174V122" stroke="#1d0610" stroke-width="7"/><rect x="32" y="172" width="54" height="8" rx="4" fill="#1d0610"/><g transform="rotate(-32 58 118)"><rect x="34" y="102" width="46" height="30" rx="8" fill="#1d0610"/><rect x="38" y="106" width="36" height="5" rx="2" fill="#7a3147"/><rect x="78" y="99" width="9" height="36" rx="4" fill="#ffb168"/></g></g>`,
+mushroom:halo(100,112,96)+`<g class="body"><path d="M84 104h32l8 70H76z" fill="url(#milk)"/><rect x="66" y="172" width="68" height="8" rx="4" fill="#b8402f"/><path d="M34 112C34 24 166 24 166 112q-66 18-132 0z" fill="url(#cap)"/><path d="M54 88q6-34 34-40" fill="none" stroke="#ffd9c0" stroke-width="7" stroke-linecap="round" opacity=".7"/></g>`,
+jelly:halo(100,100,98)+`<g class="body"><rect x="62" y="38" width="76" height="126" fill="url(#sea)"/><path d="M74 90c0-28 42-28 42 0zM98 132c0-20 30-20 30 0z" fill="#ffe3d1"/><path d="M80 92q-6 14 0 28M91 92q6 16 0 32M102 92q-6 14 0 26M112 92q5 10 0 22M104 134q-4 8 0 18M114 134q4 8 0 20M123 134q-3 8 0 14" stroke="#ffe3d1" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M70 44v112" stroke="#fff" stroke-width="4" opacity=".4"/><rect x="56" y="28" width="88" height="14" rx="5" fill="#1d0610"/><rect x="54" y="160" width="92" height="20" rx="5" fill="#1d0610"/></g>`,
+stars:halo(100,100,96)+`<g class="glow" fill="#ffe9c4">${[[22,40,3],[48,20,4],[78,44,2.5],[104,16,3],[132,38,4],[166,24,3],[182,62,2.5],[28,84,2.5],[60,72,3.5],[146,74,3],[176,102,3],[16,122,3]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g><g class="body"><circle cx="100" cy="126" r="42" fill="#e4573f"/><path d="M61 112a42 42 0 0 1 78 0z" fill="#ffd9a0"/><path d="M70 146q30 22 60 0" stroke="#a02d2b" stroke-width="7" fill="none"/><path d="M70 160h60l10 20H60z" fill="#1d0610"/></g>`,
+cloud:halo(100,120,98)+`<g class="body"><path d="M48 180a33 33 0 0 1-2-66 40 40 0 0 1 74-20 32 32 0 0 1 40 30 28 28 0 0 1-6 56z" fill="url(#milk)"/><path d="M78 142q5 6 10 0M112 142q5 6 10 0M94 152q6 7 12 0" stroke="#8f2a35" stroke-width="3.5" fill="none" stroke-linecap="round"/></g>`,
+flame:halo(100,114,96)+`<g class="body"><path d="M66 66C66 16 134 16 134 66" fill="none" stroke="#1d0610" stroke-width="6"/><rect x="64" y="74" width="72" height="92" fill="#ffb98a" opacity=".45"/><path d="M100 88c26 28 24 72 0 72s-28-36-8-50c2-8 6-12 8-22z" fill="url(#sun)"/><path d="M101 122c12 14 10 34-1 34s-13-16-4-24z" fill="#fff1c9"/><path d="M56 76l16-18h56l16 18z" fill="#1d0610"/><path d="M66 74v92M134 74v92" stroke="#1d0610" stroke-width="6"/><rect x="56" y="162" width="88" height="18" rx="5" fill="#1d0610"/></g>`,
+pleat:halo(100,86,98)+`<g class="body"><path d="M94 104h12v26H94z" fill="#7d3b26"/><ellipse cx="100" cy="150" rx="36" ry="28" fill="#c2412f"/><path d="M72 142q6-14 20-16" stroke="#ffb7a0" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="74" y="172" width="52" height="8" rx="3" fill="#7d241f"/><path d="M72 30h56l34 80H38z" fill="url(#milk)"/><path d="${[0,1,2,3,4,5,6,7].map(i=>`M${76+i*7} 30L${46+i*15.4} 110`).join('')}" stroke="#e58d5f" stroke-width="2.5"/></g>`};
+const pic=p=>p.image?`<img src="${esc(p.image)}" alt="">`:`<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M0 180h200v20H0z" fill="#1d0610" opacity=".28"/>${art[p.id]||''}</svg>`;
+let D,type='All',cart={};
+try{cart=JSON.parse(localStorage.getItem('softwatt-cart'))||{}}catch{}
+const money=c=>new Intl.NumberFormat('en-US',{style:'currency',currency:D.currency,minimumFractionDigits:c%100?2:0}).format(c/100);
+const find=id=>D.products.find(p=>p.id===id);
+const grid=()=>{
+ let L=D.products.filter(p=>type==='All'||p.type===type);const s=$('sort').value;
+ if(s)L=[...L].sort((a,b)=>s==='up'?a.price-b.price:b.price-a.price);
+ $('types').innerHTML=['All',...new Set(D.products.map(p=>p.type))].map(t=>`<button data-type="${esc(t)}" aria-pressed="${t===type}">${esc(t)}</button>`).join('');
+ $('grid').innerHTML=L.map(p=>`<article class="card"><button class="pic" data-view="${esc(p.id)}" aria-label="View ${esc(p.name)}" style="background:${esc(p.ground)}">${pic(p)}</button><div class="row"><h3>${esc(p.name)}</h3><span>${money(p.price)}</span></div><button class="add" data-add="${esc(p.id)}" aria-label="Add ${esc(p.name)} to cart">Add to cart</button></article>`).join('')};
+const drawCart=()=>{
+ const ids=Object.keys(cart),n=ids.reduce((s,i)=>s+cart[i],0),sub=ids.reduce((s,i)=>s+find(i).price*cart[i],0),left=D.freeShippingOverCents-sub,ship=left>0?D.shippingCents:0;
+ $('count').textContent=n;$('pay').disabled=!n;
+ $('lines').innerHTML=n?ids.map(i=>{const p=find(i);return`<div class="line"><div class="pic" style="background:${esc(p.ground)}">${pic(p)}</div><div><b>${esc(p.name)}</b><div class="q"><button data-q="-1" data-id="${esc(i)}" aria-label="One fewer ${esc(p.name)}">−</button><span>${cart[i]}</span><button data-q="1" data-id="${esc(i)}" aria-label="One more ${esc(p.name)}">+</button></div></div><span>${money(p.price*cart[i])}</span></div>`}).join(''):'<p>Nothing here yet. Add a lamp and it will show up.</p>';
+ $('sum').innerHTML=n?`<div class="row"><span>Subtotal</span><span>${money(sub)}</span></div><div class="row"><span>Shipping</span><span>${ship?money(ship):'Free'}</span></div><div class="row"><h3>Total</h3><h3>${money(sub+ship)}</h3></div>${left>0?`<p>Add ${money(left)} more for free shipping.</p>`:''}`:''};
+const change=(id,d)=>{const q=Math.min(10,(cart[id]||0)+d);if(q>0)cart[id]=q;else delete cart[id];$('msg').textContent='';try{localStorage.setItem('softwatt-cart',JSON.stringify(cart))}catch{}drawCart()};
+const view=p=>{$('detail').innerHTML=`<div class="pic" style="background:${esc(p.ground)}">${pic(p)}</div><div class="t"><h2>${esc(p.name)}</h2><h3>${money(p.price)}</h3><p>${esc(p.blurb)}</p><ul>${p.specs.map(s=>`<li>${esc(s)}</li>`).join('')}</ul><button class="go" data-add="${esc(p.id)}">Add to cart</button><button data-close>Keep looking</button></div>`;$('item').showModal()};
+const pay=async()=>{
+ $('pay').disabled=true;$('msg').textContent='Opening secure checkout…';
+ try{const r=await fetch('api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items:Object.entries(cart).map(([id,qty])=>({id,qty}))})}),j=await r.json().catch(()=>({}));
+  if(j.url){location.href=j.url;return}$('msg').textContent=j.error||'Checkout is not connected in this preview.'}
+ catch{$('msg').textContent='Checkout is not connected in this preview.'}
+ $('pay').disabled=false};
+document.addEventListener('click',e=>{
+ if(e.target.tagName==='DIALOG')return e.target.close();
+ const b=e.target.closest('button');if(!b||!D)return;const d=b.dataset;
+ if(d.lamp){b.setAttribute('aria-pressed',!b.classList.toggle('off'))}
+ if(d.type){type=d.type;grid();document.querySelector('#types [aria-pressed=true]').focus()}
+ if(d.view)view(find(d.view));
+ if(d.add){change(d.add,1);$('item').close();if(!$('cart').open)$('cart').showModal()}
+ if(d.q)change(d.id,+d.q);
+ if('close'in d)b.closest('dialog').close();
+ if(b.id==='open')$('cart').showModal();
+ if(b.id==='pay')pay()});
+$('sort').onchange=()=>D&&grid();
+fetch('products.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{D=j;
+ for(const i in cart)if(!find(i)||!(Number.isInteger(cart[i])&&cart[i]>0&&cart[i]<11))delete cart[i];
+ if(location.hash==='#thanks'){cart={};try{localStorage.removeItem('softwatt-cart')}catch{}$('thanks').hidden=false}
+ $('shelf').innerHTML=['mushroom','sunset','moon','flame','pleat'].map(find).filter(Boolean).map(p=>`<button data-lamp="1" aria-pressed="true" aria-label="${esc(p.name)} light"><svg viewBox="0 0 200 180" aria-hidden="true">${art[p.id]}</svg></button>`).join('');
+ $('ship').textContent=money(D.shippingCents);$('free').textContent=money(D.freeShippingOverCents);grid();drawCart()
+}).catch(()=>{$('grid').textContent='The lamps did not load. Refresh the page to try again.'});
+}
+</script></body></html>

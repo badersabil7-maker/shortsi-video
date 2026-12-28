@@ -1,0 +1,17 @@
+{
+  "store": "Softwatt",
+  "currency": "usd",
+  "shippingCents": 595,
+  "freeShippingOverCents": 6000,
+  "shipTo": ["US", "CA", "GB", "AU"],
+  "products": [
+    {"id":"moon","name":"Moon globe","type":"Table lamps","price":3400,"ground":"#6b1f38","blurb":"A textured moon on a wooden stand. Tap it to move from warm to cool white.","specs":["15 cm globe","USB rechargeable","Touch dimmer","Wooden stand included"]},
+    {"id":"sunset","name":"Sunset projector","type":"Projectors","price":2900,"ground":"#8f2a35","blurb":"Throws a wide orange disc on the wall. The one people ask about in the background of your videos.","specs":["Head turns 180 degrees","USB powered","Metal body","Disc grows with distance"]},
+    {"id":"mushroom","name":"Mushroom lamp","type":"Table lamps","price":4200,"ground":"#f7b7b2","blurb":"A rounded glass-look shade that spreads light down over the table instead of into your eyes.","specs":["24 cm tall","Three brightness levels","USB-C cable included","Good for a bedside"]},
+    {"id":"jelly","name":"Jellyfish tank","type":"Table lamps","price":3900,"ground":"#4d1730","blurb":"Two silicone jellyfish drift up and down in a lit tank. Just add water.","specs":["Colour-changing light","USB or battery power","Auto-off timer","Fill with distilled water"]},
+    {"id":"stars","name":"Star projector","type":"Projectors","price":4600,"ground":"#35101f","blurb":"Covers the ceiling in slow-moving stars. Set the timer and fall asleep under it.","specs":["Covers a bedroom ceiling","Remote control","Sleep timer","USB powered"]},
+    {"id":"cloud","name":"Cloud night light","type":"Night lights","price":2200,"ground":"#f0835f","blurb":"A squishy silicone cloud that turns on with a pat. Soft enough for small hands.","specs":["Soft silicone shell","Pat to switch on","USB rechargeable","Dimmable"]},
+    {"id":"flame","name":"Flicker lantern","type":"Night lights","price":2700,"ground":"#a83a2e","blurb":"An LED flame that moves like a real one, with no heat, smoke or wax.","specs":["LED flame effect","Carry handle","USB rechargeable","For indoor use"]},
+    {"id":"pleat","name":"Pleated lamp","type":"Table lamps","price":4900,"ground":"#e9a08f","blurb":"A folded fabric shade on a round ceramic-look base. Looks good switched off, too.","specs":["28 cm tall","Fabric shade","Warm white bulb included","In-line switch"]}
+  ]
+}
