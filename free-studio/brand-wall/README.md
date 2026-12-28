@@ -29,3 +29,9 @@ Mention the brand you want on this wall!
 - Open on the most surprising moment of that story, so the first line is still a strong hook. Keep the story to about 10 to 15 seconds, then the logo goes on the wall and the counter goes up.
 - Use only true facts that the brand sent or confirmed. Never invent a back story.
 - Make people wait for the end (owner, December 28, 2026). Open a question in the first line, keep the brand's name and logo hidden during the story, and reveal them only when the logo goes on the wall. End right after the reveal.
+
+## Results
+
+- Video 1, YouTube, about 12 hours after posting (December 28, 2026): 55 views, 2 likes, 21.4% stayed, 78.6% swiped away, average view 0:10 of 0:27. Instagram: 112 views, 2 comments. Small sample.
+- Likely causes: the first frame is a wide, calm shot with a small boy, and the title that went up starts with "Mention the brand you want on th...", not the planned hook title.
+- Fix in video 2: open on a close-up with something already happening, 5 words or fewer on screen, the question in the first second, and about 20 seconds in total.
