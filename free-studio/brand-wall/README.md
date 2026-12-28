@@ -28,3 +28,4 @@ Mention the brand you want on this wall!
 - Start each brand video with the back story of the brand (owner, December 28, 2026).
 - Open on the most surprising moment of that story, so the first line is still a strong hook. Keep the story to about 10 to 15 seconds, then the logo goes on the wall and the counter goes up.
 - Use only true facts that the brand sent or confirmed. Never invent a back story.
+- Make people wait for the end (owner, December 28, 2026). Open a question in the first line, keep the brand's name and logo hidden during the story, and reveal them only when the logo goes on the wall. End right after the reveal.
