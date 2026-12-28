@@ -35,7 +35,7 @@ const open1=(t,vt)=>{go(HO,CD);put(HO,0,0,1.5,0);pose(HO,t,{talk:1,vt,sad:.25,ey
 P[1]=(t,i,k,u,Z)=>{HO.scale.setScalar(1);CD.visible=false;
 if(i==0)open1(t,t);
 else if(i==1){go(HO);put(HO,0,0,1.0,0);pose(HO,t,{talk:1,eye:1.12,brow:.5});HO.userData.arm.forEach((a,j)=>{const s=j?1:-1;a.rotation.set(-.3,0,s*1.15);a.userData.f.rotation.set(-.3,0,s*.2)});view(mix(-.9,.6,k),2.4,mix(7.0,9.0,ease(k)),0,2.5,-.3,41);count();lit(p1,1.6,3,4,7,'#ffe0b8')}
-else if(i==2){const q=ease(u/1.6);go(HO);put(HO,0,0,1.5,0);pose(HO,t,{talk:1,sad:.9,cry:mix(0,.55,ease((u-.5)*1.6)),eye:1.12,brow:.35,ly:-.3*(1-q),hx:mix(.12,.02,q)});view(-.12+.1*k,1.8,mix(6.6,4.9,ease(k)),0,mix(1.8,1.86,q),1.2,38);lit(p1,-1.4,2.6,4.4,5,'#b8c8ff')}
+else if(i==2){const q=ease(u/1.6);go(HO);put(HO,0,0,1.5,0);pose(HO,t,{talk:1,sad:.9,eye:1.12,brow:.35,ly:-.3*(1-q),hx:mix(.12,.02,q)});view(-.12+.1*k,1.8,mix(6.6,4.9,ease(k)),0,mix(1.8,1.86,q),1.2,38);lit(p1,-1.4,2.6,4.4,5,'#b8c8ff')}
 else if(i==3){go();slot1(s_you,1);const d=pop(u,.9);tag.visible=true;tag.position.set(S1[0]+.02,S1[1]-.02,WZ+.34);tag.scale.setScalar(.6*d);tag.rotation.set(0,0,-.16);view(S1[0]+.12-.06*k,S1[1]-.05,-.15-.1*k,S1[0]+.04,S1[1]-.03,WZ,38);lit(p1,S1[0]+.4,S1[1]+.3,-.9,5,'#ffe8a0')}
 else if(i==4){go(HO);put(HO,0,0,1.5,0);pose(HO,t,{talk:1,smile:.7,eye:1.12,brow:.6,hz:.05});arm(HO,1,-.75,.16,-.35,0);const b=pop(u,.4);BU2.visible=true;BU2.position.set(0,3.02+.03*Math.sin(t*3),1.5);BU2.scale.setScalar(b*.8);view(-.25+.2*k,1.95,6.9-k*.4,0,2.1,1.2,37);lit(p1,-1.5,2.7,4.4,7,'#ffe0b8')}
 else if(i==5){go(HO);put(HO,0,0,1.6,0);pose(HO,t,{talk:1,smile:.7,eye:1.12,brow:.7,hz:.06});arm(HO,1,-1.35,.05,-.15,0);view(.1,1.85,6.4-k*.4,0,1.8,1.3,38);count();lit(p1,1.3,2.5,4.2,7,'#ffe0b8')}

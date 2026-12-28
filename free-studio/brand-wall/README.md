@@ -38,7 +38,8 @@ Mention the brand you want on this wall!
 
 ## Video 2 (Day 2, empty wall, 0/100)
 
-- File: `100_slots_day2.mp4`, 14 seconds, loop. No brand on the wall yet; mention your brand so the series can start.
+- File: `100_slots_day2_no_tears.mp4`, 14 seconds, loop. No brand on the wall yet; mention your brand so the series can start.
 - Owner's changes (December 28, 2026): speak a very little bit faster, one emotional moment, and show the day number so people know which day it is. Voice speed is now 1.13 (video 1 was 1.04).
+- No crying or tears, only an emotional face (owner, December 28, 2026).
 - Title: Day 2: 100 slots. Still 0 brands. 😢
 - Not used: `100_slots_teaser_unused.mp4` ("Someone wants slot #1").
