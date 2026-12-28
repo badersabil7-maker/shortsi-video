@@ -35,3 +35,8 @@ Mention the brand you want on this wall!
 - Video 1, YouTube, about 12 hours after posting (December 28, 2026): 55 views, 2 likes, 21.4% stayed, 78.6% swiped away, average view 0:10 of 0:27. Instagram: 112 views, 2 comments. Small sample.
 - Likely causes: the first frame is a wide, calm shot with a small boy, and the title that went up starts with "Mention the brand you want on th...", not the planned hook title.
 - Fix in video 2: open on a close-up with something already happening, 5 words or fewer on screen, the question in the first second, and about 20 seconds in total.
+
+## Video 2 (teaser, 0/100)
+
+- File: `100_slots_video2.mp4`, 19 seconds, loop. A small brand commented; its name stays hidden and nothing is promised until it says yes.
+- Title: Someone wants slot #1. Guess who? 😳
