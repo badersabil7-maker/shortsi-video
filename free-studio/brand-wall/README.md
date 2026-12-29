@@ -36,6 +36,7 @@ Mention the brand you want on this wall!
 - Likely causes: the first frame is a wide, calm shot with a small boy, and the title that went up starts with "Mention the brand you want on th...", not the planned hook title.
 - Fix in video 2: open on a close-up with something already happening, 5 words or fewer on screen, the question in the first second, and about 20 seconds in total.
 - Video 2 (Day 2), YouTube, about 14 hours after posting (December 29, 2026): 32.1% stayed, 67.9% swiped away, average view 0:27 on a 14-second video, so many people watched the loop twice (small numbers). The channel has 12 subscribers and 10 comments. The close-up start, the day number, the shorter length and the loop stay.
+- Views reported by the owner on December 29, 2026: video 1 has 71, Day 2 has 580.
 - Problem: people commented channels, not brands. Fix in Day 3: say clearly that the wall is only for brands and show what a brand is.
 
 ## Video 2 (Day 2, empty wall, 0/100)
