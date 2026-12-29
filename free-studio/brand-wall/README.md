@@ -35,6 +35,8 @@ Mention the brand you want on this wall!
 - Video 1, YouTube, about 12 hours after posting (December 28, 2026): 55 views, 2 likes, 21.4% stayed, 78.6% swiped away, average view 0:10 of 0:27. Instagram: 112 views, 2 comments. Small sample.
 - Likely causes: the first frame is a wide, calm shot with a small boy, and the title that went up starts with "Mention the brand you want on th...", not the planned hook title.
 - Fix in video 2: open on a close-up with something already happening, 5 words or fewer on screen, the question in the first second, and about 20 seconds in total.
+- Video 2 (Day 2), YouTube, about 14 hours after posting (December 29, 2026): 32.1% stayed, 67.9% swiped away, average view 0:27 on a 14-second video, so many people watched the loop twice (small numbers). The channel has 12 subscribers and 10 comments. The close-up start, the day number, the shorter length and the loop stay.
+- Problem: people commented channels, not brands. Fix in Day 3: say clearly that the wall is only for brands and show what a brand is.
 
 ## Video 2 (Day 2, empty wall, 0/100)
 
@@ -43,3 +45,8 @@ Mention the brand you want on this wall!
 - No crying or tears, only an emotional face (owner, December 28, 2026).
 - Title: Day 2: 100 slots. Still 0 brands. 😢
 - Not used: `100_slots_teaser_unused.mp4` ("Someone wants slot #1").
+
+## Video 3 (Day 3, brands, not channels, 0/100)
+
+- File: `100_slots_day3.mp4`, about 18 seconds, loop. The first words are "I need your help!" (owner, December 29, 2026). Then: brands only, a brand sells something, tag one or comment your own.
+- Title: Day 3: I need your help. 😳
