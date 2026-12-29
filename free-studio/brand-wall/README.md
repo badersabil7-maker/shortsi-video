@@ -49,7 +49,7 @@ Mention the brand you want on this wall!
 
 ## Video 3 (Day 3, thank you, 0/100)
 
-- File: `100_slots_day3_thank_you.mp4`, 16 seconds, loop. The first words are "I need your help!" (owner, December 29, 2026). Then he thanks everyone who supported the last video, says no brand commented on it, and asks people to help get the attention of brands.
+- File: `100_slots_day3_final.mp4`, 16 seconds, loop. The first words are "I need your help!" (owner, December 29, 2026). Then he thanks everyone who supported the last video, says no brand commented on it, and asks people to help get the attention of brands.
 - Never tell viewers off, for example "you are commenting channels, not brands". The owner finds that rude. Thank them, then ask nicely.
 - Title: Day 3: I need your help.
-- No emojis in titles, descriptions, captions, comments or messages to brands (owner, December 29, 2026).
+- No emojis in titles, descriptions, captions, comments or messages to brands (owner, December 29, 2026). No emoji pictures in the videos either; the red heart on the thank you card is okay.
