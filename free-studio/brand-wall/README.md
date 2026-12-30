@@ -58,3 +58,10 @@ Mention the brand you want on this wall!
 - Never tell viewers off, for example "you are commenting channels, not brands". The owner finds that rude. Thank them, then ask nicely.
 - Title: Day 3: I need your help.
 - No emojis in titles, descriptions, captions, comments or messages to brands (owner, December 29, 2026). No emoji pictures in the videos either; the red heart on the thank you card is okay.
+
+## Video 4 (Day 4, who answered, 0/100)
+
+- File: `100_slots_day4.mp4`, 19 seconds, loop. A little longer than Day 2 for more watch time (owner, December 30, 2026).
+- Hook: "I started messaging brands. Guess how many answered!" The answer (zero) comes near the end. The joke in the middle: his phone buzzes, but it is his mom.
+- Only true numbers. The owner had messaged one or two brands and nobody had answered, so the video never says a bigger number.
+- Title: I messaged brands. Guess how many answered. (Day 4)
