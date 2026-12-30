@@ -37,6 +37,11 @@ Mention the brand you want on this wall!
 - Fix in video 2: open on a close-up with something already happening, 5 words or fewer on screen, the question in the first second, and about 20 seconds in total.
 - Video 2 (Day 2), YouTube, about 14 hours after posting (December 29, 2026): 32.1% stayed, 67.9% swiped away, average view 0:27 on a 14-second video, so many people watched the loop twice (small numbers). The channel has 12 subscribers and 10 comments. The close-up start, the day number, the shorter length and the loop stay.
 - Views reported by the owner on December 29, 2026: video 1 has 71, Day 2 has 580.
+- Screenshots from the owner, December 30, 2026 (YouTube):
+  - Day 1: average view 0:12 of 0:27 (46.4%). Big drop at about 4 seconds, when the hook ends and the secret goal line starts.
+  - Day 2: average view 0:27 of 0:14 (185.1%), 611 views in 48 hours. Slow, steady line with no big drop, so the loop works. Views came in the first 5 hours, then almost stopped.
+  - Day 3, about 13 hours after posting: 24.3% stayed, 75.7% swiped away. Worse start than Day 2 (32.1%). Day 2 opened on a problem ("my wall is still empty"), Day 3 opened by asking for help.
+  - For Day 4: open on a problem or a question that makes people curious, never on a request. Keep about 14 seconds, the loop and the day number. Something must move in the first frame.
 - Problem: people commented channels, not brands. Fix in Day 3: say clearly that the wall is only for brands and show what a brand is.
 
 ## Video 2 (Day 2, empty wall, 0/100)
