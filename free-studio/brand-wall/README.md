@@ -70,8 +70,9 @@ Mention the brand you want on this wall!
 
 ## Video 5 (Day 5, guess the brand, 0/100)
 
-- File: `100_slots_day5.mp4`, 21 seconds, loop. New format: a true story about a famous brand, with the name hidden until the end. It works even when no brand has answered yet.
-- Hook: "A student drew this logo for thirty-five dollars. Guess the brand!" The answer (Nike) comes at about 16 seconds.
-- Facts checked on December 31, 2026 (Nike's own site, ESPN, NPR, Wikipedia): Carolyn Davidson, a Portland State student, was paid $35 in 1971. Phil Knight did not love the design but thought it would grow on him. In 1983 he gave her a gold ring with a diamond and 500 shares.
+- File: `100_slots_day5_simple.mp4`, 21 seconds, loop. New format: a true story about a famous brand, with the name hidden until the end. It works even when no brand has answered yet.
+- Hook: "This logo cost only thirty-five dollars. Guess the brand!" The answer (Nike) comes at about 16 seconds.
+- Keep brand stories simple (owner, December 31, 2026: the first version was too scrambled). One story, in time order, one fact per sentence, and always clear who is who. Leave out extra facts, even good ones.
+- Facts checked on December 31, 2026 (Nike's own site, ESPN, NPR, Wikipedia): Carolyn Davidson, a Portland State student, was paid $35 in 1971.
 - Say the brand name only. Never show the real logo, never put the brand on the wall, and never suggest it is a sponsor.
-- Title: A student drew this logo for $35. Guess the brand. (Day 5)
+- Title: This logo cost only $35. Guess the brand. (Day 5)

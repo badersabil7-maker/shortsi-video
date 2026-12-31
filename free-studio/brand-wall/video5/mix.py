@@ -53,7 +53,7 @@ for p in(1,):
     def cheer(a,b,v=.14):crowd(a,b,v);[add(f(r.normal(size=int(.03*sr)),900,3800)*np.exp(-q_(.03)*150),a+r.random()*(b-a),v*1.6) for _ in range(int((b-a)*26))]
     add(boom(),.05,.4);add(whoosh(.3),.02,.16)
     for y in(1,2,3,4):add(whoosh(.3),S(y)-.12,.15)
-    arp((440,370,311),S(1)+1.0,.08,.14);arp((523,659,784),S(2)+1.1,.08,.1);add(ding(2093),S(3)+1.6,.14);add(ding(2637),S(3)+1.8,.12);add(thunk(),S(4)+.1,.5);arp((659,784,988,1319),S(4)+.7,.09)
+    add(ding(1568),S(1)+.3,.1);add(ding(1760),S(2)+.3,.1);add(ding(2093),E_(3)-.7,.14);add(ding(2637),E_(3)-.55,.12);arp((523,659,784,1047),S(4)+.6,.09)
     add(whoosh(.5),S(6)-.2,.25);add(boom(),S(6)+.08,.6);arp(win,S(6)+.15,.11);add(whoosh(.4),S(7)-.12,.18);add(ding(1568),S(7)+.6,.1);add(whoosh(.5),S(8)-.05,.16)
     v,_=sf.read(f'voice{p}.wav');v=resample_poly(v,2,1)[:N];v=np.pad(v,(0,N-len(v)))
     e=np.convolve(abs(v),np.ones(4800)/4800,'same');y=v+m*(1-.6*np.clip(e*9,0,1));y*=np.minimum(1,np.minimum(t,D-t)*400)
