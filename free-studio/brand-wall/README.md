@@ -67,3 +67,11 @@ Mention the brand you want on this wall!
 - Hook: "I started messaging brands. Guess how many answered!" The answer (zero) comes near the end. The joke in the middle: his phone buzzes, but it is his mom.
 - Only true numbers. The owner had messaged one or two brands and nobody had answered, so the video never says a bigger number.
 - Title: I messaged brands. Guess how many answered. (Day 4)
+
+## Video 5 (Day 5, guess the brand, 0/100)
+
+- File: `100_slots_day5.mp4`, 21 seconds, loop. New format: a true story about a famous brand, with the name hidden until the end. It works even when no brand has answered yet.
+- Hook: "A student drew this logo for thirty-five dollars. Guess the brand!" The answer (Nike) comes at about 16 seconds.
+- Facts checked on December 31, 2026 (Nike's own site, ESPN, NPR, Wikipedia): Carolyn Davidson, a Portland State student, was paid $35 in 1971. Phil Knight did not love the design but thought it would grow on him. In 1983 he gave her a gold ring with a diamond and 500 shares.
+- Say the brand name only. Never show the real logo, never put the brand on the wall, and never suggest it is a sponsor.
+- Title: A student drew this logo for $35. Guess the brand. (Day 5)
