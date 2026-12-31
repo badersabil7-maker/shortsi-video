@@ -41,6 +41,8 @@ Mention the brand you want on this wall!
   - Day 1: average view 0:12 of 0:27 (46.4%). Big drop at about 4 seconds, when the hook ends and the secret goal line starts.
   - Day 2: average view 0:27 of 0:14 (185.1%), 611 views in 48 hours. Slow, steady line with no big drop, so the loop works. Views came in the first 5 hours, then almost stopped.
   - Day 3, about 13 hours after posting: 24.3% stayed, 75.7% swiped away. Worse start than Day 2 (32.1%). Day 2 opened on a problem ("my wall is still empty"), Day 3 opened by asking for help.
+  - December 31, 2026: Day 3 has 157 views in 48 hours, average view 0:17 of 0:16 (110.5%). Biggest drop at about 4 to 5 seconds, at the end of the thank you line.
+  - December 31, 2026: Day 4, about 19 hours after posting: 36.3% stayed (best so far), average view 0:20 of 0:19. The guessing hook works. Keep it.
   - For Day 4: open on a problem or a question that makes people curious, never on a request. Keep about 14 seconds, the loop and the day number. Something must move in the first frame.
 - Problem: people commented channels, not brands. Fix in Day 3: say clearly that the wall is only for brands and show what a brand is.
 
