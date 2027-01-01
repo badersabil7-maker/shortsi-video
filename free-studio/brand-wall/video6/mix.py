@@ -10,7 +10,7 @@ for p in(1,):
         i=int(s*sr)%N;a=a[:N];k=min(len(a),N-i);m[i:i+k]+=a[:k]*v;m[:len(a)-k]+=a[k:]*v
     def pluck(fr,d=.7):q=q_(d);return sum(a*np.sin(2*np.pi*fr*k*q)*np.exp(-q*c) for k,a,c in((1,1,5),(2,.5,8),(3,.25,12),(4,.1,16)))
     kick=np.sin(2*np.pi*(50+70*np.exp(-q_(.25)*30))*q_(.25))*np.exp(-q_(.25)*14);hat=f(r.normal(size=int(.05*sr)),6000,12000)*np.exp(-q_(.05)*80)
-    dark=(L[6]['s']-.1,L[7]['s'])  # quiet with a heartbeat before the name
+    dark=(L[5]['s']-.1,L[6]['s'])  # quiet with a heartbeat before the name
     # retro game tune: square-wave melody, bouncing bass and drums
     sq=lambda fr,d,c=6:(lambda q:f(np.sign(np.sin(2*np.pi*fr*q)),120,5200)*np.exp(-q*c))(q_(d))
     B=D/(8*round(D/(60/126/2)/8));bs=[131,131,196,131,175,175,196,196];ch=[(523,659,784,1047),(523,659,784,988),(440,523,698,880),(494,587,784,988)];pat=[0,2,1,3,2,1,0,2];k=0;x=0
@@ -52,10 +52,11 @@ for p in(1,):
     S=lambda i:L[i]['s'];E_=lambda i:L[i]['e']
     def cheer(a,b,v=.14):crowd(a,b,v);[add(f(r.normal(size=int(.03*sr)),900,3800)*np.exp(-q_(.03)*150),a+r.random()*(b-a),v*1.6) for _ in range(int((b-a)*26))]
     add(boom(),.05,.4);add(whoosh(.3),.02,.16)
-    for y in(1,2,3,4,5,8):add(whoosh(.3),S(y)-.12,.15)
-    h_=(E_(3)-S(3))*.45;add(ding(1568),S(2)+.3,.1);arp((392,330),S(3)+.75,.1,.14);arp((392,330,262),S(3)+h_+1.0,.1,.14);add(thunk(),S(3)+.7,.4);add(thunk(),S(3)+h_+.95,.4)
-    for j_ in range(1,6):add(ding(1100+j_*170),S(4)+(E_(4)-S(4))*.14*j_,.09)
-    arp((659,784,988,1319),S(5)+.9,.09);add(whoosh(.5),S(7)-.2,.25);add(boom(),S(7)+.08,.6);arp(win,S(7)+.15,.11);arp((523,659,784,1047),S(8)+(E_(8)-S(8))*.68,.09);add(whoosh(.5),S(9)-.05,.16)
+    for y in(1,2,3,4,7,8):add(whoosh(.3),S(y)-.12,.15)
+    h_=(E_(2)-S(2))*.45;add(ding(1568),S(1)+.3,.1);arp((392,330),S(2)+.75,.1,.14);arp((392,330,262),S(2)+h_+1.0,.1,.14);add(thunk(),S(2)+.7,.4);add(thunk(),S(2)+h_+.95,.4)
+    for j_ in range(1,6):add(ding(1100+j_*170),S(3)+(E_(3)-S(3))*.14*j_,.09)
+    arp((659,784,988,1319),S(4)+.9,.09);add(whoosh(.5),S(6)-.2,.25);add(boom(),S(6)+.08,.6);arp(win,S(6)+.15,.11);arp((523,659,784,1047),S(8)+(E_(8)-S(8))*.55,.09);add(whoosh(.5),S(9)-.05,.16)
+    arp((440,370,311),S(7)+1.1,.09,.14)
     v,_=sf.read(f'voice{p}.wav');v=resample_poly(v,2,1)[:N];v=np.pad(v,(0,N-len(v)))
     e=np.convolve(abs(v),np.ones(4800)/4800,'same');y=v+m*(1-.6*np.clip(e*9,0,1));y*=np.minimum(1,np.minimum(t,D-t)*400)
     sf.write(f'raw{p}.wav',np.tanh(y*1.1)*.9,sr)
