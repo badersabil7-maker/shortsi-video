@@ -76,3 +76,11 @@ Mention the brand you want on this wall!
 - Facts checked on December 31, 2026 (Nike's own site, ESPN, NPR, Wikipedia): Carolyn Davidson, a Portland State student, was paid $35 in 1971.
 - Say the brand name only. Never show the real logo, never put the brand on the wall, and never suggest it is a sponsor.
 - Title: This logo cost only $35. Guess the brand. (Day 5)
+
+## Video 6 (Day 6, guess the brand, 0/100)
+
+- File: `100_slots_day6.mp4`, 24 seconds, loop. Still no brands, a true story, and a new ending (owner, January 1, 2027).
+- Hook: "This man failed five thousand times. Guess the brand!" The answer (Dyson) comes at about 19 seconds.
+- Ending: "He is not on my wall. But he didn't stop, so I won't stop!" It says clearly that the famous brand is not on the wall, so nobody thinks we are lying.
+- Facts checked on January 1, 2027 (Dyson's own story page, Wikipedia): James Dyson made 5,127 prototypes of his bagless vacuum, and by his own words 5,126 of them failed.
+- Title: This man failed 5,000 times. Guess the brand. (Day 6)
